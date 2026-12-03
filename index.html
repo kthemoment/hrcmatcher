@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SKYRC MINI-Z 800HV STUDIO (v6.0)</title>
+  <title>SKYRC MINI-Z 800HV STUDIO (v6.1)</title>
   <style>
     :root {
       --bg-0: #06080d;
@@ -497,7 +497,7 @@
       <div>
         <div class="brand-title">
           <span>SKYRC MINI-Z 800HV FLEET STUDIO</span>
-          <span class="pill pill-cyan">v6.0</span>
+          <span class="pill pill-cyan">v6.1</span>
           <span class="pill pill-green" id="hdrFleetSummary">0 ONLINE / 3 UNITS</span>
         </div>
       </div>
@@ -589,6 +589,7 @@
         <div class="flex-row" style="margin-bottom:10px; justify-content:space-between; background:rgba(0,229,255,0.05); border:1px solid rgba(0,229,255,0.22); border-radius:8px; padding:8px 10px;">
           <div class="flex-row" style="gap:7px;">
             <span class="mono" style="font-size:11px; color:var(--cyan); font-weight:800;">800HV 賽前一鍵快速預設：</span>
+            <button class="btn btn-xs btn-purple" id="btnPreset_NEW_FAST_MATCH_CD1" onclick="applyQuickCmdPreset('NEW_FAST_MATCH_CD1')" title="約 75 分鐘一次過完成新電喚醒 + 實戰放電測容：Cycle 先充後放 1 次 (C→D×1) · 1.00A 充 (-ΔV 4mV) · 休 5Min · 1.80A 恆流放至 0.90V · 50°C（完成自動存 -D 供配對）">新電極速配對 (C→D×1)</button>
             <button class="btn btn-xs" id="btnPreset_NEW_09A_CHG" onclick="applyQuickCmdPreset('NEW_09A_CHG')" title="Step 1：Mode 0 充電 · 0.90A Fixed · 目標 1.65V · -ΔV 5mV · Trickle 0mA · 90Min · 55°C（完成自動存 -C）">新電 0.9A 首充 (-C)</button>
             <button class="btn btn-xs" id="btnPreset_MATCH_10A_DIS" onclick="applyQuickCmdPreset('MATCH_10A_DIS')" title="Step 2：Mode 1 放電 · 1.00A 恆流無降流 · 截止 0.90V · 60°C（完成自動存 -D 供配對）">1.0A 恆流測配放電 (-D)</button>
             <button class="btn btn-xs" id="btnPreset_RACE_12A_PEAK" onclick="applyQuickCmdPreset('RACE_12A_PEAK')" title="Step 3：落場前 35–40 分鐘 · Mode 0 充電 · 1.20A Fixed · 目標 1.65V · -ΔV 4mV · Trickle 0mA · 55°C（微溫落場爆發力最強）">賽前 1.2A 衝頂 (-C)</button>
@@ -1428,6 +1429,7 @@ const I18N_EXACT = {
   '意外斷線自動重連': 'BLE Auto-Reconnect',
   '立即儲存已勾選槽位': 'Save Checked Slots Now',
   '800HV 賽前一鍵快速預設：': '800HV Race Quick Presets:',
+  '新電極速配對 (C→D×1)': 'Fast New-Cell Match (C→D×1)',
   '新電 0.9A 首充 (-C)': 'New Cell 0.9A Init (-C)',
   '1.0A 恆流測配放電 (-D)': '1.0A Match Discharge (-D)',
   '賽前 1.2A 衝頂 (-C)': 'Pre-Race 1.2A Peak (-C)',
@@ -3837,6 +3839,25 @@ function updateSlotMetricsFromSample(unit, slot, { vMv, cMa, capMah, hwElapsedSe
 /* ==================== PURE NATIVE MODE COMMAND DISPATCHER (MANUAL SAVE) ==================== */
 
 const QUICK_CMD_PRESETS = {
+  NEW_FAST_MATCH_CD1: {
+    label: '新電極速配對 (C→D×1)',
+    modeCode: '3',
+    cycleSeq: '1',
+    cycleCount: '1',
+    chgA: '1.00',
+    disA: '1.80',
+    inCutV: '1.65',
+    outCutV: '0.90',
+    capLimit: '1000',
+    deltaV: '4',
+    trickleMa: '0',
+    currentMode: 'FIXED',
+    timerMin: '90',
+    tempCut: '50',
+    noLinear: true,
+    summary: '已載入【新電極速配對】：Cycle 先充後放 1 次 (C→D×1) · 1.00A 充 (-ΔV=4mV) · 休 5Min · 1.80A 放至 0.90V · 50°C（約 75 分鐘完成自動存 -D 供配對）',
+    summaryEn: 'Loaded [Fast New-Cell Match]: Cycle C→D ×1 · 1.00A Chg (-ΔV=4mV) · 5m Rest · 1.80A Dis to 0.90V · 50°C (~75m auto-saves -D for Matcher)'
+  },
   NEW_09A_CHG: {
     label: '新電 0.9A 首充 (-C)',
     modeCode: '0',
@@ -3905,6 +3926,8 @@ function applyQuickCmdPreset(presetKey, silent = false) {
   setVal('cmdDeltaV', cfg.deltaV);
   setVal('cmdTrickleMa', cfg.trickleMa);
   setVal('cmdCurrentMode', cfg.currentMode);
+  if (cfg.cycleSeq !== undefined) setVal('cmdCycleSeq', cfg.cycleSeq);
+  if (cfg.cycleCount !== undefined) setVal('cmdCycleCount', cfg.cycleCount);
   setVal('cmdTimerMin', cfg.timerMin);
   setVal('cmdTempCut', cfg.tempCut);
 
@@ -3927,7 +3950,9 @@ function applyQuickCmdPreset(presetKey, silent = false) {
     const btn = document.getElementById('btnPreset_' + k);
     if (btn) {
       const active = k === presetKey;
-      const colorCls = k === 'MATCH_10A_DIS' ? ' btn-amber' : (k === 'RACE_12A_PEAK' ? ' btn-green' : ' btn-cyan');
+      const colorCls = k === 'NEW_FAST_MATCH_CD1'
+        ? ' btn-purple'
+        : (k === 'MATCH_10A_DIS' ? ' btn-amber' : (k === 'RACE_12A_PEAK' ? ' btn-green' : ' btn-cyan'));
       btn.className = 'btn btn-xs' + (active ? colorCls : '');
     }
   });
@@ -3938,11 +3963,12 @@ function applyQuickCmdPreset(presetKey, silent = false) {
   if (noteEl) {
     noteEl.style.color = 'var(--green)';
     const sumTxt = state.lang === 'en'
-      ? (presetKey === 'NEW_09A_CHG'
-          ? 'Loaded [New Cell 0.9A Init]: Mode 0 Charge · 0.90A Fixed · 1.65V · -ΔV=5mV · Trickle=OFF · 90Min · 55°C (-C)'
-          : presetKey === 'MATCH_10A_DIS'
-            ? 'Loaded [1.0A Match Discharge]: Mode 1 Discharge · 1.00A Constant · Cut 0.90V · 60°C (-D)'
-            : 'Loaded [Pre-Race 1.2A Peak]: Mode 0 Charge · 1.20A Fixed · 1.65V · -ΔV=4mV · Trickle=OFF · 60Min · 55°C (-C)')
+      ? (cfg.summaryEn ||
+          (presetKey === 'NEW_09A_CHG'
+            ? 'Loaded [New Cell 0.9A Init]: Mode 0 Charge · 0.90A Fixed · 1.65V · -ΔV=5mV · Trickle=OFF · 90Min · 55°C (-C)'
+            : presetKey === 'MATCH_10A_DIS'
+              ? 'Loaded [1.0A Match Discharge]: Mode 1 Discharge · 1.00A Constant · Cut 0.90V · 60°C (-D)'
+              : 'Loaded [Pre-Race 1.2A Peak]: Mode 0 Charge · 1.20A Fixed · 1.65V · -ΔV=4mV · Trickle=OFF · 60Min · 55°C (-C)'))
       : cfg.summary;
     noteEl.textContent = sumTxt;
   }
@@ -3973,7 +3999,7 @@ function onNativeModeChange() {
   show('wrapCycleCfg', m === '3');
   show('wrapMaxBoostCfg', m === '4');
   show('wrapTempCut', true);
-  show('wrapNoLinearChk', m === '1');
+  show('wrapNoLinearChk', m === '1' || m === '3');
 
   const lblCap = document.getElementById('lblCapLimit');
   if (lblCap) {
@@ -4046,7 +4072,7 @@ function gatherCurrentCmdParams() {
     capacityMah,
     inStopMv,
     outStopMv,
-    outStopMa: (modeCode === 1 && noLinear) ? dischargeMa : 100,
+    outStopMa: ((modeCode === 1 || modeCode === 3) && noLinear) ? dischargeMa : 100,
     deltaVMv,
     trickleMa,
     currentMode,
