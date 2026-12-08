@@ -2,7 +2,7 @@
 <html lang="zh-Hant-HK">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>SKYRC MINI-Z 800HV STUDIO (v6.1)</title>
   <style>
     :root {
@@ -43,6 +43,7 @@
       font-size: 13px;
       line-height: 1.45;
       min-height: 100vh;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
       -webkit-font-smoothing: antialiased;
     }
 
@@ -60,7 +61,7 @@
       background: rgba(12, 16, 24, 0.95);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 10px 18px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) calc(18px + env(safe-area-inset-right, 0px)) 10px calc(18px + env(safe-area-inset-left, 0px));
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -2460,6 +2461,7 @@ async function bindBleDeviceToUnit(unitId, device, uniqueSvcs, isAutoRetry = fal
   unit.ble.txChar = txChar;
   unit.ble.rxBuf = [];
   unit.connected = true;
+  if (typeof window.__nativeSyncKeepAwake === 'function') window.__nativeSyncKeepAwake(true);
   unit._octa9AReplied = false;
   unit._octa9AWorkingArgs = [];
   unit._octa9APreferredArg = 0x01;
@@ -2916,6 +2918,7 @@ function disconnectUnitBle(unitId, reasonLabel = '中斷連線自動儲存', isM
 
   // Mark disconnected BEFORE calling gatt.disconnect() so synchronous gattserverdisconnected events never double-run
   unit.connected = false;
+  if (typeof window.__nativeSyncKeepAwake === 'function') window.__nativeSyncKeepAwake(state.units.some(u => u.connected));
   unit._awaiting9AReply = false;
   unit.octaEasyMode = false;
 
@@ -7138,6 +7141,10 @@ function showToast(text, level = 'info') {
 }
 
 function downloadText(content, filename, mime) {
+  if (typeof window.__nativeDownloadText === 'function') {
+    window.__nativeDownloadText(content, filename, mime);
+    return;
+  }
   const blob = new Blob([content], { type: mime });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);

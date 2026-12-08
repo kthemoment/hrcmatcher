@@ -1,0 +1,19 @@
+{
+  "appId": "com.kthemoment.hrcmatcher",
+  "appName": "SkyRC 800HV Studio",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#06080d",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "BluetoothLe": {
+      "displayStrings": {
+        "scanning": "Scanning for SkyRC chargers...",
+        "cancel": "Cancel",
+        "availableDevices": "Available BLE Chargers",
+        "noDeviceFound": "No BLE charger found"
+      }
+    }
+  }
+}

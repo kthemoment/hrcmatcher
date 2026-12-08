@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SkyRC 800HV Studio</string>
+    <string name="title_activity_main">SkyRC 800HV Studio</string>
+    <string name="package_name">com.kthemoment.hrcmatcher</string>
+    <string name="custom_url_scheme">com.kthemoment.hrcmatcher</string>
+</resources>
