@@ -2340,7 +2340,10 @@ async function connectUnitBle(unitId) {
 
   if (!navigator.bluetooth) {
     checkEnvironment();
-    showToast('目前瀏覽器不支援 Web Bluetooth，請用 Chrome / Edge 開啟', 'error');
+    showToast(tr(
+      '目前瀏覽器不支援 Web Bluetooth，電腦/Android 請用 Chrome / Edge，iOS / iPadOS 請用 Bluefy 開啟',
+      'Web Bluetooth is not supported in this browser. Use Chrome / Edge on PC/Android, or Bluefy on iOS / iPadOS.'
+    ), 'error');
     return;
   }
 
@@ -3116,7 +3119,7 @@ async function writeUnitBle(unitId, uint8Arr, note = '', quietPoll = false) {
   if (!unit.connected || !unit.ble.txChar) return false;
 
   try {
-    if (unit.ble.txChar.properties.writeWithoutResponse) {
+    if (unit.ble.txChar.properties && unit.ble.txChar.properties.writeWithoutResponse && typeof unit.ble.txChar.writeValueWithoutResponse === 'function') {
       await unit.ble.txChar.writeValueWithoutResponse(uint8Arr);
     } else {
       await unit.ble.txChar.writeValue(uint8Arr);
@@ -7130,8 +7133,8 @@ function checkEnvironment() {
   if (!navigator.bluetooth) {
     banner.style.display = 'flex';
     msg.innerHTML = tr(
-      '目前瀏覽器未支援 Web Bluetooth（Safari 不支援）。請使用 <b>Google Chrome</b> 或 <b>Microsoft Edge</b> 開啟。',
-      'Web Bluetooth is not supported in this browser (Safari unsupported). Please open in <b>Google Chrome</b> or <b>Microsoft Edge</b>.'
+      '目前瀏覽器未支援 Web Bluetooth（Safari / iOS 版 Chrome 不支援）。電腦與 Android 請使用 <b>Google Chrome</b> 或 <b>Microsoft Edge</b>；iPhone / iPad（iOS / iPadOS）請於 App Store 下載 <b>Bluefy – Web BLE Browser</b> 開啟此 HTTPS 網址。',
+      'Web Bluetooth is not supported in this browser (Safari & iOS Chrome unsupported). Use <b>Google Chrome</b> or <b>Microsoft Edge</b> on PC/Android, or open this HTTPS URL in <b>Bluefy – Web BLE Browser</b> on iPhone / iPad (iOS / iPadOS).'
     );
   } else {
     banner.style.display = 'none';
