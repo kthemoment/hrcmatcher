@@ -2236,6 +2236,41 @@ function parseBleUuid(u) {
   return s.toLowerCase();
 }
 
+function toFullBleUuid(u) {
+  if (typeof u === 'number' && Number.isInteger(u) && u >= 0 && u <= 0xFFFF) {
+    return `0000${u.toString(16).toLowerCase().padStart(4, '0')}-0000-1000-8000-00805f9b34fb`;
+  }
+  const s = String(u || '').trim().toLowerCase();
+  const m16 = s.match(/^(?:0x)?([0-9a-f]{4})$/);
+  if (m16) return `0000${m16[1]}-0000-1000-8000-00805f9b34fb`;
+  return s;
+}
+
+function shortBleUuid(uuid) {
+  const s = String(uuid || '').trim().toLowerCase();
+  const m128 = s.match(/^0000([0-9a-f]{4})-0000-1000-8000-00805f9b34fb$/);
+  if (m128) return m128[1].toUpperCase();
+  const m16 = s.match(/^(?:0x)?([0-9a-f]{4})$/);
+  if (m16) return m16[1].toUpperCase();
+  return s.slice(0, 8).toUpperCase();
+}
+
+function expandBleUuidCandidates(list) {
+  const out = [];
+  const add = (v) => { if (v !== null && v !== undefined && v !== '' && !out.includes(v)) out.push(v); };
+  for (const item of (list || [])) {
+    const full = toFullBleUuid(item);
+    const m = full.match(/^0000([0-9a-f]{4})-0000-1000-8000-00805f9b34fb$/);
+    add(full);
+    if (m) {
+      add(parseInt(m[1], 16));
+      add(m[1]);
+      add(m[1].toUpperCase());
+    }
+  }
+  return out;
+}
+
 const AUTO_RECONN_DELAYS_MS = [1800, 3000, 4500, 6500, 9000, 12000, 15000, 18000];
 
 function cancelUnitAutoReconnect(unitId, silent = false) {
@@ -2349,31 +2384,45 @@ async function connectUnitBle(unitId) {
 
   const prof = state.protoProfiles[unit.modelKey];
   const candidateServices = [
-    parseBleUuid(prof.primaryService),
-    ...(prof.fallbackServices || []).map(parseBleUuid),
-    0xFFE0, 0xFF00, 0xFFF0,
+    toFullBleUuid(prof.primaryService),
+    ...(prof.fallbackServices || []).map(toFullBleUuid),
     '0000ffe0-0000-1000-8000-00805f9b34fb',
     '0000ff00-0000-1000-8000-00805f9b34fb',
     '0000fff0-0000-1000-8000-00805f9b34fb'
-  ];
+  ].filter(Boolean);
   const uniqueSvcs = Array.from(new Set(candidateServices));
 
+  let connStage = 'requestDevice';
   try {
     appendHexLog(unit.unitId, unit.nickname, 'SYS', [], `開啟藍牙選單 (${MODEL_DEFS[unit.modelKey].name})...`);
 
-    const device = await navigator.bluetooth.requestDevice({
-      acceptAllDevices: true,
-      optionalServices: uniqueSvcs
-    });
+    let device = null;
+    try {
+      device = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: uniqueSvcs
+      });
+    } catch (reqErr) {
+      const isCancel = reqErr && (reqErr.name === 'NotFoundError' || reqErr.name === 'AbortError' || /cancel/i.test(String(reqErr.message || reqErr)));
+      if (isCancel) throw reqErr;
+      // Fallback for iOS WebBLE browsers that reject optionalServices options shape
+      device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
+    }
 
     unit._lastUniqueSvcs = uniqueSvcs;
+    connStage = 'bindGatt';
     await bindBleDeviceToUnit(unitId, device, uniqueSvcs, false);
   } catch (err) {
-    if (err && err.name === 'NotFoundError') {
+    const isCancel = err && (err.name === 'NotFoundError' || err.name === 'AbortError' || /cancel/i.test(String(err.message || err)));
+    if (isCancel) {
       showToast(`已取消 ${unit.nickname} 藍牙配對視窗`, 'info');
     } else {
-      appendHexLog(unit.unitId, unit.nickname, 'ERR', [], `連線錯誤: ${err.message || err}`);
-      showToast(`${unit.nickname} 連線失敗: ${err.message || err}`, 'error');
+      const stageTag = (err && err._bleStage) ? err._bleStage : connStage;
+      const errDetail = (err && (err.message || err.name))
+        ? `${err.name && !String(err.message || '').startsWith(err.name) ? err.name + ': ' : ''}${err.message || ''}`
+        : String(err || 'Unknown BLE error');
+      appendHexLog(unit.unitId, unit.nickname, 'ERR', [], `連線錯誤 [${stageTag}]: ${errDetail}`);
+      showToast(`${unit.nickname} 連線失敗 [${stageTag}]: ${errDetail}`, 'error');
     }
   }
 }
@@ -2382,23 +2431,22 @@ async function bindBleDeviceToUnit(unitId, device, uniqueSvcs, isAutoRetry = fal
   const unit = state.units.find(u => u.unitId === unitId);
   if (!unit || !device) return false;
 
-  const dup = state.units.find(other => other.unitId !== unitId && other.connected && other.ble.device && other.ble.device.id === device.id);
+  const dup = device.id && state.units.find(other => other.unitId !== unitId && other.connected && other.ble.device && other.ble.device.id === device.id);
   if (dup) {
     showToast(`此藍牙裝置已連接於「${dup.nickname}」，請選擇另一部叉電器！`, 'warn');
     return false;
   }
 
   const prof = state.protoProfiles[unit.modelKey] || DEFAULT_PROTOCOL_PROFILES[unit.modelKey];
-  const svcList = uniqueSvcs || [
-    parseBleUuid(prof.primaryService),
-    ...(prof.fallbackServices || []).map(parseBleUuid),
-    0xFFE0, 0xFF00, 0xFFF0,
+  const svcList = (uniqueSvcs && uniqueSvcs.length) ? uniqueSvcs : [
+    toFullBleUuid(prof.primaryService),
+    ...(prof.fallbackServices || []).map(toFullBleUuid),
     '0000ffe0-0000-1000-8000-00805f9b34fb',
     '0000ff00-0000-1000-8000-00805f9b34fb',
     '0000fff0-0000-1000-8000-00805f9b34fb'
-  ];
+  ].filter(Boolean);
 
-  const dupOwner = state.units.find(u => u.unitId !== unitId && u.connected && u.ble && u.ble.device && u.ble.device.id === device.id);
+  const dupOwner = device.id && state.units.find(u => u.unitId !== unitId && u.connected && u.ble && u.ble.device && u.ble.device.id === device.id);
   if (dupOwner) {
     const msg = `你揀選嘅 #Charger 已經連接緊「${dupOwner.nickname}${dupOwner.hwSerial ? ' · ' + dupOwner.hwSerial : ''}」！請再按一次「連接藍牙」，並揀清單入面【另一個 #Charger】`;
     appendHexLog(unit.unitId, unit.nickname, 'ERR', [], msg);
@@ -2406,78 +2454,189 @@ async function bindBleDeviceToUnit(unitId, device, uniqueSvcs, isAutoRetry = fal
     return false;
   }
 
-  if (!device._skyrcDisconnectBound) {
+  if (!device._skyrcDisconnectBound && typeof device.addEventListener === 'function') {
     device.addEventListener('gattserverdisconnected', () => {
       const owner = state.units.find(u =>
-        (u.ble.device && u.ble.device.id === device.id) ||
-        (u.connected && u.ble.lastDevice && u.ble.lastDevice.id === device.id)
+        (u.ble.device && (u.ble.device === device || (device.id && u.ble.device.id === device.id))) ||
+        (u.connected && u.ble.lastDevice && (u.ble.lastDevice === device || (device.id && u.ble.lastDevice.id === device.id)))
       );
       if (owner) onUnitBleDisconnected(owner.unitId);
     });
     device._skyrcDisconnectBound = true;
   }
 
-  const server = await device.gatt.connect();
+  const wrapStageErr = (stage, err) => {
+    const e = (err instanceof Error) ? err : new Error(String(err || 'BLE Error'));
+    e._bleStage = stage;
+    return e;
+  };
 
-  let allSvcs = [];
-  try { allSvcs = await server.getPrimaryServices(); } catch (_) {}
-  if (!allSvcs.length) {
-    for (const cand of Array.from(new Set(svcList))) {
+  let server;
+  try {
+    if (!device.gatt || typeof device.gatt.connect !== 'function') {
+      throw new Error('裝置不支援 GATT 連線');
+    }
+    server = await device.gatt.connect();
+  } catch (err) {
+    throw wrapStageErr('gatt.connect', err);
+  }
+
+  const prefSvcStr = shortBleUuid(prof.primaryService || 'ffe0').toLowerCase();
+  const rxHint = shortBleUuid(prof.notifyChar || 'ffe1').toLowerCase();
+  const txHint = shortBleUuid(prof.writeChar || 'ffe1').toLowerCase();
+  const svcCandidates = expandBleUuidCandidates(svcList);
+
+  const discoverServicesOnce = async () => {
+    let found = [];
+    if (typeof server.getPrimaryServices === 'function') {
       try {
-        const s = await server.getPrimaryService(cand);
-        if (s) allSvcs.push(s);
+        const res = await server.getPrimaryServices();
+        if (Array.isArray(res)) found = res.filter(Boolean);
       } catch (_) {}
     }
+    const hasSkyrc = found.some(s => {
+      const sh = shortBleUuid(s && s.uuid).toLowerCase();
+      return sh === prefSvcStr || sh === 'ffe0' || sh === 'ff00' || sh === 'fff0';
+    });
+    if (!hasSkyrc && typeof server.getPrimaryService === 'function') {
+      for (const cand of svcCandidates) {
+        try {
+          const s = await server.getPrimaryService(cand);
+          if (s && !found.some(x => toFullBleUuid(x.uuid) === toFullBleUuid(s.uuid))) {
+            found.push(s);
+            break;
+          }
+        } catch (_) {}
+      }
+    }
+    return found;
+  };
+
+  let allSvcs = await discoverServicesOnce();
+  if (!allSvcs.length) {
+    // Give iOS CoreBluetooth / Bluefy a brief settle delay before one retry
+    await sleepMs(350);
+    allSvcs = await discoverServicesOnce();
   }
-  if (!allSvcs.length) throw new Error('找不到 SkyRC 藍牙服務 (0xFFE0 / 0xFF00)');
+  if (!allSvcs.length) throw wrapStageErr('getServices', new Error('找不到 SkyRC 藍牙服務 (0xFFE0 / 0xFF00)'));
 
   const gattTree = [];
   let chosenSvc = null, rxChar = null, txChar = null;
-  const prefSvcStr = String(prof.primaryService || 'ffe0').replace(/^0x/i, '').toLowerCase();
-  const rxHint = String(prof.notifyChar || 'ffe1').replace(/^0x/i, '').toLowerCase();
-  const txHint = String(prof.writeChar || 'ffe1').replace(/^0x/i, '').toLowerCase();
+  const SKIP_SIG_SVCS = new Set(['1800', '1801', '180a', '180f']);
+  const svcRank = (s) => {
+    const sh = shortBleUuid(s && s.uuid).toLowerCase();
+    if (sh === prefSvcStr) return 4;
+    if (sh === 'ffe0' || sh === 'ff00' || sh === 'fff0') return 3;
+    if (SKIP_SIG_SVCS.has(sh)) return 0;
+    return 1;
+  };
+  allSvcs.sort((a, b) => svcRank(b) - svcRank(a));
 
-  allSvcs.sort((a, b) => (b.uuid.toLowerCase().includes(prefSvcStr) ? 1 : 0) - (a.uuid.toLowerCase().includes(prefSvcStr) ? 1 : 0));
+  const charCandidates = expandBleUuidCandidates([
+    prof.notifyChar || '0xFFE1',
+    prof.writeChar || '0xFFE1',
+    '0xFFE1', '0xFFE2', '0xFF01', '0xFF02', '0xFFF1', '0xFFF2'
+  ]);
 
   for (const svc of allSvcs) {
-    const chars = await svc.getCharacteristics();
+    const svcShort = shortBleUuid(svc && svc.uuid);
+    const svcShortLo = svcShort.toLowerCase();
+    if (SKIP_SIG_SVCS.has(svcShortLo)) continue;
+
+    let chars = [];
+    try {
+      if (typeof svc.getCharacteristics === 'function') {
+        const got = await svc.getCharacteristics();
+        if (Array.isArray(got)) chars = got.filter(Boolean);
+      }
+    } catch (_) {}
+
+    if (!chars.length && typeof svc.getCharacteristic === 'function') {
+      for (const candChar of charCandidates) {
+        try {
+          const ch = await svc.getCharacteristic(candChar);
+          if (ch && !chars.some(x => toFullBleUuid(x.uuid) === toFullBleUuid(ch.uuid))) {
+            chars.push(ch);
+          }
+        } catch (_) {}
+      }
+    }
+    if (!chars.length) continue;
+
     const cDesc = chars.map(c => {
+      const props = (c && c.properties) ? c.properties : {};
       const p = [];
-      if (c.properties.read) p.push('R');
-      if (c.properties.write) p.push('W');
-      if (c.properties.writeWithoutResponse) p.push('WNR');
-      if (c.properties.notify) p.push('N');
-      return `${c.uuid.slice(4, 8).toUpperCase()}[${p.join('/')}]`;
+      if (props.read) p.push('R');
+      if (props.write) p.push('W');
+      if (props.writeWithoutResponse) p.push('WNR');
+      if (props.notify) p.push('N');
+      if (props.indicate) p.push('I');
+      return `${shortBleUuid(c.uuid)}[${p.join('/') || '?'}]`;
     });
-    gattTree.push(`Svc 0x${svc.uuid.slice(4, 8).toUpperCase()} -> ${cDesc.join(', ')}`);
+    gattTree.push(`Svc 0x${svcShort} -> ${cDesc.join(', ')}`);
 
     let candRx = null, candTx = null;
+    // Pass 1: exact UUID match against profile hints (works even when Bluefy omits c.properties)
     for (const c of chars) {
-      const cu = c.uuid.toLowerCase();
-      if (!candRx && (cu.includes(rxHint) || c.properties.notify || c.properties.indicate)) candRx = c;
-      if (!candTx && (cu.includes(txHint) || c.properties.writeWithoutResponse || c.properties.write)) candTx = c;
+      const cs = shortBleUuid(c.uuid).toLowerCase();
+      const cu = String(c.uuid || '').toLowerCase();
+      if (!candRx && (cs === rxHint || cu.includes(rxHint))) candRx = c;
+      if (!candTx && (cs === txHint || cu.includes(txHint))) candTx = c;
+    }
+    // Pass 2: property-based fallback
+    for (const c of chars) {
+      const props = (c && c.properties) ? c.properties : {};
+      if (!candRx && (props.notify || props.indicate)) candRx = c;
+      if (!candTx && (props.writeWithoutResponse || props.write)) candTx = c;
+    }
+    // Pass 3: known SkyRC UART service fallback when iOS Bluefy hides characteristic properties
+    if (!candRx && (svcShortLo === prefSvcStr || svcShortLo === 'ffe0' || svcShortLo === 'ff00' || svcShortLo === 'fff0')) {
+      candRx = chars[0];
+      candTx = candTx || chars[0];
     }
     if (!rxChar && candRx) {
       chosenSvc = svc;
       rxChar = candRx;
       txChar = candTx || candRx;
+      break;
     }
   }
 
-  if (!rxChar) throw new Error('找不到支援 Notify 的 BLE Characteristic');
+  if (!rxChar) throw wrapStageErr('getCharacteristics', new Error('找不到支援 Notify 的 BLE Characteristic'));
 
-  await rxChar.startNotifications();
   if (rxChar._skyrcNotifyHandler) {
     try { rxChar.removeEventListener('characteristicvaluechanged', rxChar._skyrcNotifyHandler); } catch (_) {}
   }
   rxChar._skyrcOwnerUnitId = unitId;
   rxChar._skyrcNotifyHandler = (ev) => {
-    const dv = ev.target.value;
-    const chunk = [];
-    for (let i = 0; i < dv.byteLength; i++) chunk.push(dv.getUint8(i));
-    onUnitRxBytes(rxChar._skyrcOwnerUnitId || unitId, chunk);
+    const raw = (ev && ev.target && ev.target.value) || (ev && ev.value) || rxChar.value;
+    if (!raw) return;
+    if (raw instanceof DataView) {
+      const bytes = new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength);
+      if (bytes.length) onUnitRxBytes(rxChar._skyrcOwnerUnitId || unitId, Array.from(bytes));
+      return;
+    }
+    if (raw instanceof Uint8Array) {
+      if (raw.length) onUnitRxBytes(rxChar._skyrcOwnerUnitId || unitId, Array.from(raw));
+      return;
+    }
+    if (raw instanceof ArrayBuffer) {
+      const bytes = new Uint8Array(raw);
+      if (bytes.length) onUnitRxBytes(rxChar._skyrcOwnerUnitId || unitId, Array.from(bytes));
+      return;
+    }
+    if (typeof raw.byteLength === 'number' && typeof raw.getUint8 === 'function') {
+      const chunk = [];
+      for (let i = 0; i < raw.byteLength; i++) chunk.push(raw.getUint8(i));
+      if (chunk.length) onUnitRxBytes(rxChar._skyrcOwnerUnitId || unitId, chunk);
+    }
   };
   rxChar.addEventListener('characteristicvaluechanged', rxChar._skyrcNotifyHandler);
+  try {
+    await rxChar.startNotifications();
+  } catch (err) {
+    throw wrapStageErr('startNotifications', err);
+  }
 
   unit._handedOffToUnitId = null;
   unit._manualBleDisconnect = false;
@@ -3119,14 +3278,30 @@ async function writeUnitBle(unitId, uint8Arr, note = '', quietPoll = false) {
   if (!unit.connected || !unit.ble.txChar) return false;
 
   try {
-    if (unit.ble.txChar.properties && unit.ble.txChar.properties.writeWithoutResponse && typeof unit.ble.txChar.writeValueWithoutResponse === 'function') {
-      await unit.ble.txChar.writeValueWithoutResponse(uint8Arr);
+    const tx = unit.ble.txChar;
+    const txProps = (tx && tx.properties) ? tx.properties : {};
+    if (txProps.writeWithoutResponse && typeof tx.writeValueWithoutResponse === 'function') {
+      try {
+        await tx.writeValueWithoutResponse(uint8Arr);
+      } catch (wnrErr) {
+        if (typeof tx.writeValue === 'function') {
+          await tx.writeValue(uint8Arr);
+        } else if (typeof tx.writeValueWithResponse === 'function') {
+          await tx.writeValueWithResponse(uint8Arr);
+        } else {
+          throw wnrErr;
+        }
+      }
+    } else if (typeof tx.writeValue === 'function') {
+      await tx.writeValue(uint8Arr);
+    } else if (typeof tx.writeValueWithResponse === 'function') {
+      await tx.writeValueWithResponse(uint8Arr);
     } else {
-      await unit.ble.txChar.writeValue(uint8Arr);
+      throw new Error('BLE characteristic does not support write');
     }
     return true;
   } catch (e) {
-    if (!quietPoll) appendHexLog(unit.unitId, unit.nickname, 'ERR', [], `TX Error: ${e.message}`);
+    if (!quietPoll) appendHexLog(unit.unitId, unit.nickname, 'ERR', [], `TX Error: ${(e && e.message) ? e.message : e}`);
     return false;
   }
 }
