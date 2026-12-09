@@ -487,6 +487,17 @@
 
     .flex-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     label.chk { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11.5px; color: var(--text-1); cursor: pointer; }
+    .zoom-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--bg-0);
+      border: 1px solid var(--border-hi);
+      border-radius: 7px;
+      padding: 2px;
+    }
+    .zoom-group .btn { border: none; padding: 3px 8px; min-width: 28px; }
+    .zoom-group .zoom-readout { min-width: 44px; font-variant-numeric: tabular-nums; }
   </style>
 </head>
 <body>
@@ -505,6 +516,11 @@
     </div>
 
     <div class="flex-row">
+      <div class="zoom-group" title="放大或縮小字體與介面 (Alt + / Alt - / Alt 0)">
+        <button class="btn btn-xs" id="btnZoomOut" onclick="stepUiZoom(-10)" title="縮小字體 (Alt -)" aria-label="Zoom out">A−</button>
+        <button class="btn btn-xs zoom-readout" id="btnZoomReset" onclick="resetUiZoom()" title="重設為 100% (Alt 0)" aria-label="Reset zoom to 100%">100%</button>
+        <button class="btn btn-xs" id="btnZoomIn" onclick="stepUiZoom(10)" title="放大字體 (Alt +)" aria-label="Zoom in">A+</button>
+      </div>
       <div class="flex-row" style="gap:2px; background:var(--bg-0); border:1px solid var(--border-hi); border-radius:7px; padding:2px;" title="切換介面語言 / Switch Language">
         <button class="btn btn-xs btn-cyan" id="btnLangZh" onclick="setAppLang('zh')" style="border:none; padding:3px 9px;">繁體</button>
         <button class="btn btn-xs" id="btnLangEn" onclick="setAppLang('en')" style="border:none; padding:3px 9px;">EN</button>
@@ -1049,7 +1065,8 @@ const LS_KEYS = {
   AUTO_RECONNECT: 'skyrc_miniz_800hv_autoreconn_ble_v36',
   CELL_ID_CFG: 'skyrc_miniz_800hv_cellid_inc_v37',
   APP_LANG: 'skyrc_miniz_800hv_lang_v45',
-  VAULT_VIEW_MODE: 'skyrc_miniz_800hv_vault_view_v51'
+  VAULT_VIEW_MODE: 'skyrc_miniz_800hv_vault_view_v51',
+  UI_ZOOM: 'skyrc_miniz_800hv_ui_zoom_v61'
 };
 
 const MAX_UNITS_PER_MODEL = 5;
@@ -1312,9 +1329,20 @@ function buildSuffixedCellId(rawId, kind, enableSuffix = true) {
   return enableSuffix ? `${base}-${k}` : cleanRaw;
 }
 
+const UI_ZOOM_MIN = 70;
+const UI_ZOOM_MAX = 160;
+const UI_ZOOM_STEP = 10;
+
 const state = {
   lang: (function() {
     try { return localStorage.getItem(LS_KEYS.APP_LANG) === 'en' ? 'en' : 'zh'; } catch (_) { return 'zh'; }
+  })(),
+  uiZoom: (function() {
+    try {
+      const n = parseInt(localStorage.getItem(LS_KEYS.UI_ZOOM), 10);
+      if (Number.isFinite(n)) return Math.min(UI_ZOOM_MAX, Math.max(UI_ZOOM_MIN, n));
+    } catch (_) {}
+    return 100;
   })(),
   activeTab: 'fleet',
   unitFilter: 'ALL',
@@ -1355,6 +1383,10 @@ const sleepMs = (ms) => new Promise(res => setTimeout(res, ms));
 
 /* ==================== BILINGUAL I18N ENGINE (繁體中文 / ENGLISH) ==================== */
 const I18N_EXACT = {
+  '放大或縮小字體與介面 (Alt + / Alt - / Alt 0)': 'Zoom UI & Font Size (Alt + / Alt - / Alt 0)',
+  '縮小字體 (Alt -)': 'Smaller Font / Zoom Out (Alt -)',
+  '重設為 100% (Alt 0)': 'Reset Zoom to 100% (Alt 0)',
+  '放大字體 (Alt +)': 'Larger Font / Zoom In (Alt +)',
   '自動跟隨叉電器名稱': 'Auto Charger Name',
   '套用編號': 'Apply IDs',
   '前綴自動採用每部叉電器的名稱': 'Prefix automatically uses each charger unit name',
@@ -7162,6 +7194,60 @@ function fmtTime(ts) {
   return `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
+function applyUiZoom(pct, persist = true) {
+  const clamped = Math.min(UI_ZOOM_MAX, Math.max(UI_ZOOM_MIN, Math.round(Number(pct) || 100)));
+  state.uiZoom = clamped;
+  const scale = clamped / 100;
+  const supportsZoom = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' ? CSS.supports('zoom', '1.1') : true;
+  if (supportsZoom) {
+    document.documentElement.style.zoom = clamped === 100 ? '' : String(scale);
+    document.body.style.transform = '';
+    document.body.style.transformOrigin = '';
+    document.body.style.width = '';
+  } else {
+    document.documentElement.style.zoom = '';
+    document.body.style.transform = clamped === 100 ? '' : `scale(${scale})`;
+    document.body.style.transformOrigin = clamped === 100 ? '' : 'top left';
+    document.body.style.width = clamped === 100 ? '' : `${(100 / scale).toFixed(4)}%`;
+  }
+  if (persist) {
+    try { localStorage.setItem(LS_KEYS.UI_ZOOM, String(clamped)); } catch (_) {}
+  }
+  const btnReset = document.getElementById('btnZoomReset');
+  const btnOut = document.getElementById('btnZoomOut');
+  const btnIn = document.getElementById('btnZoomIn');
+  if (btnReset) {
+    btnReset.textContent = `${clamped}%`;
+    btnReset.className = clamped === 100 ? 'btn btn-xs zoom-readout' : 'btn btn-xs btn-cyan zoom-readout';
+  }
+  if (btnOut) btnOut.disabled = clamped <= UI_ZOOM_MIN;
+  if (btnIn) btnIn.disabled = clamped >= UI_ZOOM_MAX;
+}
+
+function stepUiZoom(delta) {
+  applyUiZoom((state.uiZoom || 100) + delta, true);
+}
+
+function resetUiZoom() {
+  applyUiZoom(100, true);
+}
+
+window.addEventListener('keydown', (e) => {
+  if (!e.altKey || e.ctrlKey || e.metaKey) return;
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+  if (e.key === '+' || e.key === '=' || e.code === 'Equal' || e.code === 'NumpadAdd') {
+    e.preventDefault();
+    stepUiZoom(UI_ZOOM_STEP);
+  } else if (e.key === '-' || e.key === '_' || e.code === 'Minus' || e.code === 'NumpadSubtract') {
+    e.preventDefault();
+    stepUiZoom(-UI_ZOOM_STEP);
+  } else if (e.key === '0' || e.code === 'Digit0' || e.code === 'Numpad0') {
+    e.preventDefault();
+    resetUiZoom();
+  }
+});
+
 function releaseAllBleOnUnload() {
   state.units.forEach(u => {
     u.slots.forEach(s => autoSaveSlotIfActive(u, s, '關閉頁面自動儲存', true));
@@ -7180,6 +7266,7 @@ window.addEventListener('pagehide', releaseAllBleOnUnload);
 window.addEventListener('beforeunload', releaseAllBleOnUnload);
 
 window.addEventListener('DOMContentLoaded', () => {
+  applyUiZoom(state.uiZoom, false);
   loadCellIdConfigFromStorage();
   applyStaticDomLanguage();
   initDefaultFleet();
