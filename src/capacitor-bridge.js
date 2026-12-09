@@ -316,6 +316,15 @@ function isLikelySkyRcDevice(name, uuids) {
 
 let activeScannerCloseFn = null;
 
+function t(zh, en) {
+  if (typeof window.tr === 'function') {
+    try {
+      return window.tr(zh, en);
+    } catch (_) {}
+  }
+  return zh;
+}
+
 function openNativeBlePickerModal() {
   return new Promise(async (resolve, reject) => {
     try {
@@ -331,12 +340,16 @@ function openNativeBlePickerModal() {
     let scanTimer = null;
     let settled = false;
 
+    const rootZoom = parseFloat(document.documentElement.style.zoom) || 1;
+    const inverseZoomCss = rootZoom !== 1 ? `zoom:${(1 / rootZoom).toFixed(4)};` : '';
+
     const backdrop = document.createElement('div');
     backdrop.id = 'nativeBleScannerBackdrop';
     backdrop.style.cssText = [
       'position:fixed;inset:0;z-index:9999;background:rgba(4,7,13,0.82);',
       'backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;',
-      'padding:16px;',
+      'padding:calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)) 16px;',
+      inverseZoomCss,
     ].join('');
 
     const card = document.createElement('div');
@@ -352,10 +365,10 @@ function openNativeBlePickerModal() {
       'padding:14px 16px;border-bottom:1px solid #222e45;display:flex;align-items:center;justify-content:space-between;gap:8px;';
     header.innerHTML = `
       <div>
-        <div style="font-weight:800;font-size:14px;color:#00e5ff;">選擇 SkyRC BLE 叉電器</div>
-        <div id="nativeBleScanStatus" style="font-size:11px;color:#9eb0ce;margin-top:2px;">正在掃描附近藍牙裝置...</div>
+        <div style="font-weight:800;font-size:14px;color:#00e5ff;">${t('選擇 SkyRC BLE 叉電器', 'Select SkyRC BLE Charger')}</div>
+        <div id="nativeBleScanStatus" style="font-size:11px;color:#9eb0ce;margin-top:2px;">${t('正在掃描附近藍牙裝置...', 'Scanning nearby BLE devices...')}</div>
       </div>
-      <button id="nativeBleBtnClose" type="button" style="background:#192233;border:1px solid #34486b;color:#ecf2fc;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;">取消</button>
+      <button id="nativeBleBtnClose" type="button" style="background:#192233;border:1px solid #34486b;color:#ecf2fc;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;">${t('取消', 'Cancel')}</button>
     `;
 
     const toolbar = document.createElement('div');
@@ -364,9 +377,9 @@ function openNativeBlePickerModal() {
     toolbar.innerHTML = `
       <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#9eb0ce;cursor:pointer;">
         <input id="nativeBleShowAll" type="checkbox" style="accent-color:#00e5ff;" />
-        顯示全部藍牙裝置（含無名稱）
+        ${t('顯示全部藍牙裝置（含無名稱）', 'Show all BLE devices (incl. unnamed)')}
       </label>
-      <button id="nativeBleBtnRescan" type="button" style="background:rgba(0,229,255,0.14);border:1px solid rgba(0,229,255,0.45);color:#00e5ff;border-radius:7px;padding:4px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">重新掃描</button>
+      <button id="nativeBleBtnRescan" type="button" style="background:rgba(0,229,255,0.14);border:1px solid rgba(0,229,255,0.45);color:#00e5ff;border-radius:7px;padding:4px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">${t('重新掃描', 'Rescan')}</button>
     `;
 
     const listEl = document.createElement('div');
@@ -395,7 +408,10 @@ function openNativeBlePickerModal() {
         } catch (_) {}
       }
       if (statusEl && !settled) {
-        statusEl.textContent = `掃描完成 · 已找到 ${foundMap.size} 個裝置`;
+        statusEl.textContent = t(
+          `掃描完成 · 已找到 ${foundMap.size} 個裝置`,
+          `Scan complete · ${foundMap.size} device(s) found`
+        );
       }
     }
 
@@ -425,7 +441,9 @@ function openNativeBlePickerModal() {
       if (!items.length) {
         listEl.innerHTML = `
           <div style="text-align:center;padding:34px 12px;color:#627494;font-size:12px;line-height:1.6;">
-            ${scanning ? '正在搜尋 #Charger / SkyRC BLE 裝置...' : '未找到藍牙裝置，請確認叉電器已開機並按「重新掃描」'}
+            ${scanning
+              ? t('正在搜尋 #Charger / SkyRC BLE 裝置...', 'Searching for #Charger / SkyRC BLE devices...')
+              : t('未找到藍牙裝置，請確認叉電器已開機並按「重新掃描」', 'No BLE devices found. Ensure charger is powered on and tap "Rescan".')}
           </div>
         `;
         return;
@@ -487,7 +505,7 @@ function openNativeBlePickerModal() {
     async function startScan() {
       await stopScanSafe();
       scanning = true;
-      statusEl.textContent = '正在掃描附近 BLE 叉電器...';
+      statusEl.textContent = t('正在掃描附近 BLE 叉電器...', 'Scanning nearby BLE chargers...');
       renderList();
 
       try {
@@ -519,7 +537,7 @@ function openNativeBlePickerModal() {
         }, 18000);
       } catch (err) {
         scanning = false;
-        statusEl.textContent = `掃描失敗: ${err?.message || err}`;
+        statusEl.textContent = t(`掃描失敗: ${err?.message || err}`, `Scan failed: ${err?.message || err}`);
       }
     }
 
@@ -585,13 +603,13 @@ function installNativeBridge() {
       await Share.share({
         title: safeName,
         url: written.uri,
-        dialogTitle: `匯出 ${safeName}`,
+        dialogTitle: t(`匯出 ${safeName}`, `Export ${safeName}`),
       });
     } catch (err) {
       const msg = String(err?.message || err || '');
       if (/cancel/i.test(msg)) return;
       if (typeof window.showToast === 'function') {
-        window.showToast(`匯出檔案失敗: ${msg}`, 'error');
+        window.showToast(t(`匯出檔案失敗: ${msg}`, `Export failed: ${msg}`), 'error');
       }
     }
   };
