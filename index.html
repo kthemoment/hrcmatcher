@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SKYRC MINI-Z 800HV STUDIO (v6.1)</title>
+  <title>SKYRC MINI-Z 800HV STUDIO (v6.2)</title>
   <style>
     :root {
       --bg-0: #06080d;
@@ -498,6 +498,17 @@
     }
     .zoom-group .btn { border: none; padding: 3px 8px; min-width: 28px; }
     .zoom-group .zoom-readout { min-width: 44px; font-variant-numeric: tabular-nums; }
+    .unit-card.no-record { border-style: dashed; opacity: 0.88; }
+    .unit-rank-badge {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255, 224, 102, 0.14);
+      border: 1px solid rgba(255, 224, 102, 0.4);
+      color: var(--yellow);
+    }
   </style>
 </head>
 <body>
@@ -509,7 +520,7 @@
       <div>
         <div class="brand-title">
           <span>SKYRC MINI-Z 800HV FLEET STUDIO</span>
-          <span class="pill pill-cyan">v6.1</span>
+          <span class="pill pill-cyan">v6.2</span>
           <span class="pill pill-green" id="hdrFleetSummary">0 ONLINE / 3 UNITS</span>
         </div>
       </div>
@@ -588,7 +599,7 @@
               <input type="checkbox" id="chkAutoSaveVault" checked onchange="onAutoSaveToggleChange(this.checked)" />
               <span class="pill pill-green" id="pillAutoSaveBadge">自動儲存 + 同號覆蓋</span>
             </label>
-            <label class="chk" style="margin-left:4px;" title="充電自動在電池名尾加 -C、放電自動加 -D（例如 KSH-01-C / KSH-01-D），同電芯充放分開保存唔會互相洗走！">
+            <label class="chk" style="margin-left:4px;" title="充電自動在電池名尾加 -C、放電自動加 -D（例如 001-C / 001-D），同電芯充放分開保存唔會互相洗走！">
               <input type="checkbox" id="chkAutoSuffixCD" checked onchange="onAutoSuffixToggleChange(this.checked)" />
               <span class="pill pill-cyan" id="pillAutoSuffixBadge">自動加 -C(充) / -D(放)</span>
             </label>
@@ -617,20 +628,24 @@
         <div class="flex-row" style="margin-bottom:10px; justify-content:space-between; background:rgba(255,176,32,0.06); border:1px solid rgba(255,176,32,0.26); border-radius:8px; padding:8px 10px; gap:8px;">
           <div class="flex-row" style="gap:7px; flex-wrap:wrap; align-items:center;">
             <span class="mono" style="font-size:11px; color:var(--amber); font-weight:800;">Cell ID 電池命名：</span>
-            <span class="pill pill-cyan" id="autoChargerPrefixBadge" title="前綴自動採用每部叉電器的名稱">自動跟隨叉電器名稱</span>
+            <select id="cellIdStyleSelect" onchange="onCellIdStyleChange(this.value)" style="padding:4px 7px; font-weight:700; color:var(--cyan);" title="選擇電池編號模式：純數字跨機順序排位（推薦）或跟隨叉電器名稱">
+              <option value="PURE_NUM" selected>純數字排位 (001, 002…)</option>
+              <option value="CHARGER_PREFIX">跟隨叉電器名稱</option>
+            </select>
+            <span class="pill pill-cyan" id="autoChargerPrefixBadge" title="按機台排序 (#1→#N) 及槽位順序 (CH1→CH8) 統一派號，並保留 -C / -D 後綴">001-C / 001-D</span>
             <span class="mono" style="font-size:11px; color:var(--text-1);">起始/下一號:</span>
             <input type="number" class="input" id="cellIdNextNumInput" value="1" min="1" max="9999" step="1" oninput="onCellIdConfigChange()" style="width:66px; padding:4px 7px; font-weight:800; color:var(--yellow);" title="起始或下一排自動遞增號碼" />
-            <button class="btn btn-xs btn-cyan" onclick="applyCellNameToCheckedSlots()" title="立即按「叉電器名稱 + 序號」寫入目前已勾選槽位">套用編號</button>
-            <label class="chk" style="margin-left:4px;" title="勾選 = +1 自動遞增模式（新一批自動 1–4 → 5–8 → 9–12）；取消勾選 = Fix ID 固定編號模式">
+            <button class="btn btn-xs btn-cyan" onclick="applyCellNameToCheckedSlots()" title="立即按「機台順序 (#1→#N) + 槽位順序 (CH1→CH8)」為已勾選槽位填入編號">套用編號</button>
+            <label class="chk" style="margin-left:4px;" title="勾選 = +1 自動遞增模式（新一批自動 001–004 → 005–008 → 009–012）；取消勾選 = Fix ID 固定編號模式">
               <input type="checkbox" id="chkCellIdPlusOne" checked onchange="onCellIdPlusOneToggle(this.checked)" />
               <span class="pill pill-amber" id="pillCellIdModeBadge">Check +1 自動遞增</span>
             </label>
-            <label class="chk" title="同批電池先放後充 (-D → -C) 或先充後放 (-C → -D) 時自動保留同一編號（例如 KSH-01-D 再跑充電會自動用 KSH-01-C，唔會跳去 05）">
+            <label class="chk" title="同批電池先放後充 (-D → -C) 或先充後放 (-C → -D) 時自動保留同一編號（例如 001-D 再跑充電會自動用 001-C，唔會跳去 005）">
               <input type="checkbox" id="chkKeepSameIdCD" checked onchange="onKeepSameIdCDToggle(this.checked)" />
               <span class="pill pill-cyan" id="pillKeepSameCD">同電 C↔D 保號</span>
             </label>
             <button class="btn btn-xs" onclick="reuseLastBatchIdsForCD()" title="如將上一批電池拎出吹風攤凍後放回叉機做相反充/放，按此一鍵還原上一批編號（唔會影響下一號計數）">沿用上批號</button>
-            <button class="btn btn-xs btn-amber" onclick="checkVaultAndAssignNextPlusOne()" title="自動檢查電池庫內同名稱最大號碼並 +1 填入槽位，確保唔會覆蓋舊電池">Check +1 防撞號</button>
+            <button class="btn btn-xs btn-amber" onclick="checkVaultAndAssignNextPlusOne()" title="自動檢查電池庫內最大號碼並 +1 填入槽位，確保唔會覆蓋舊電池">Check +1 防撞號</button>
             <button class="btn btn-xs" onclick="resetCellIdCounter(1)" title="將號碼重置回 1">↺ 歸 1</button>
           </div>
           <span class="mono" id="cellIdModePreviewNote" style="font-size:10.5px; color:var(--amber); display:none;"></span>
@@ -1358,6 +1373,7 @@ const state = {
     } catch (_) { return true; }
   })(),
   cellIdMode: 'AUTO_INC_ALL',
+  cellIdStyle: 'PURE_NUM',
   keepSameIdOnCDFlip: true,
   lastBatchAssignedIds: [],
   cellIdPrefix: 'KSH',
@@ -1387,6 +1403,12 @@ const I18N_EXACT = {
   '縮小字體 (Alt -)': 'Smaller Font / Zoom Out (Alt -)',
   '重設為 100% (Alt 0)': 'Reset Zoom to 100% (Alt 0)',
   '放大字體 (Alt +)': 'Larger Font / Zoom In (Alt +)',
+  '純數字排位 (001, 002…)': 'Pure Numbers (001, 002…)',
+  '跟隨叉電器名稱': 'Charger Name Prefix',
+  '選擇電池編號模式：純數字跨機順序排位（推薦）或跟隨叉電器名稱': 'Cell ID mode: Global pure numbers across chargers (recommended) or charger name prefix',
+  '按機台排序 (#1→#N) 及槽位順序 (CH1→CH8) 統一派號，並保留 -C / -D 後綴': 'Sequential numbering by charger order (#1→#N) and channel (CH1→CH8), keeping -C / -D suffix',
+  '立即按「機台順序 (#1→#N) + 槽位順序 (CH1→CH8)」為已勾選槽位填入編號': 'Assign sequential IDs across checked slots in charger order (#1→#N, CH1→CH8)',
+  '自動檢查電池庫內最大號碼並 +1 填入槽位，確保唔會覆蓋舊電池': 'Check highest cell number in Vault and assign +1 to avoid collisions',
   '自動跟隨叉電器名稱': 'Auto Charger Name',
   '套用編號': 'Apply IDs',
   '前綴自動採用每部叉電器的名稱': 'Prefix automatically uses each charger unit name',
@@ -1863,11 +1885,23 @@ function persistFleetLayout() {
       instanceNum: u.instanceNum,
       nickname: u.nickname,
       pin: u.pin,
+      recordToVault: u.recordToVault !== false,
       lastBleDeviceId: u.lastBleDeviceId || '',
       cellIds: u.slots.map(s => s.cellId)
     }));
     localStorage.setItem(LS_KEYS.FLEET_CONFIG, JSON.stringify(slim));
   } catch (_) {}
+}
+
+function getNextFleetPureStartNum() {
+  let maxFleetNum = 0;
+  state.units.forEach(u => {
+    (u.slots || []).forEach(s => {
+      const num = extractTrailingCellNumber(s.cellId || '');
+      if (num > maxFleetNum) maxFleetNum = num;
+    });
+  });
+  return maxFleetNum > 0 ? (maxFleetNum + 1) : Math.max(1, state.cellIdNextNum || 1);
 }
 
 function createSlotState(unitId, modelKey, idx, savedCellId) {
@@ -1876,7 +1910,7 @@ function createSlotState(unitId, modelKey, idx, savedCellId) {
     unitId,
     slotIdx: idx,
     channel: `CH${idx + 1}`,
-    cellId: savedCellId || `${def.shortTag}-${idx + 1}`,
+    cellId: savedCellId || (state.cellIdStyle === 'PURE_NUM' ? formatPureNumberCellId(idx + 1) : `${def.shortTag}-${idx + 1}`),
     selected: true,
     status: 'STANDBY',
     modeLabel: 'Standby',
@@ -1925,9 +1959,13 @@ function createChargerUnit(modelKey, customOpts = {}) {
   const pin = customOpts.pin || state.protoProfiles.MC5000.defaultPin || '5793';
 
   const initPfx = normalizeNamePrefix(nickname);
-  const slots = Array.from({ length: def.slots }, (_, idx) =>
-    createSlotState(unitId, modelKey, idx, customOpts.cellIds ? customOpts.cellIds[idx] : `${initPfx}${String(idx + 1).padStart(2, '0')}`)
-  );
+  const pureStart = getNextFleetPureStartNum();
+  const slots = Array.from({ length: def.slots }, (_, idx) => {
+    const defaultId = state.cellIdStyle === 'PURE_NUM'
+      ? formatPureNumberCellId(pureStart + idx)
+      : `${initPfx}${String(idx + 1).padStart(2, '0')}`;
+    return createSlotState(unitId, modelKey, idx, customOpts.cellIds ? customOpts.cellIds[idx] : defaultId);
+  });
 
   const unit = {
     unitId,
@@ -1935,6 +1973,7 @@ function createChargerUnit(modelKey, customOpts = {}) {
     instanceNum,
     nickname,
     pin,
+    recordToVault: customOpts.recordToVault !== false,
     lastBleDeviceId: customOpts.lastBleDeviceId || '',
     connected: false,
     deviceName: '',
@@ -2010,8 +2049,41 @@ function addUnitByModel(modelKey) {
   const u = createChargerUnit(modelKey);
   if (!u) return;
   persistFleetLayout();
+  refreshCellIdModePreview();
   renderAll();
-  showToast(`已新增 ${u.nickname}（共 ${u.slots.length} 槽）`, 'success');
+  showToast(tr(`已新增 ${u.nickname}（共 ${u.slots.length} 槽）`, `Added ${u.nickname} (${u.slots.length} slots)`), 'success');
+}
+
+function toggleUnitRecordToVault(unitId) {
+  const u = state.units.find(x => x.unitId === unitId);
+  if (!u) return;
+  u.recordToVault = (u.recordToVault === false);
+  persistFleetLayout();
+  refreshCellIdModePreview();
+  renderFleetRegistry();
+  renderLiveSlotsGrid();
+  showToast(
+    u.recordToVault
+      ? tr(`${u.nickname}：已開啟【記錄入庫】（完成/停止及一鍵入庫將寫入電池庫）`, `${u.nickname}: Vault Recording ON`)
+      : tr(`${u.nickname}：已設為【不錄】（自動入庫、一鍵入庫及順序排號將略過此機）`, `${u.nickname}: Vault Recording OFF (skipped by auto-save, batch save & numbering)`),
+    u.recordToVault ? 'success' : 'warn'
+  );
+}
+
+function moveUnitOrder(unitId, delta) {
+  const idx = state.units.findIndex(x => x.unitId === unitId);
+  if (idx < 0) return;
+  const targetIdx = idx + delta;
+  if (targetIdx < 0 || targetIdx >= state.units.length) return;
+  const [moved] = state.units.splice(idx, 1);
+  state.units.splice(targetIdx, 0, moved);
+  persistFleetLayout();
+  refreshCellIdModePreview();
+  renderAll();
+  showToast(
+    tr(`已將 ${moved.nickname} 移至第 #${targetIdx + 1} 排位（純數字順序排號將依 #1→#${state.units.length} 分配）`, `Moved ${moved.nickname} to slot order #${targetIdx + 1}`),
+    'info'
+  );
 }
 
 function removeUnit(unitId) {
@@ -2859,19 +2931,23 @@ function reconcileUnitModelFromSku(unit, sku) {
   }
   const newPfx = normalizeNamePrefix(unit.nickname);
   const oldSlots = unit.slots || [];
+  let maxMorphNum = oldSlots.reduce((m, s) => Math.max(m, extractTrailingCellNumber(s?.cellId || '')), 0);
   const nextSlots = Array.from({ length: newDef.slots }, (_, idx) => {
     if (idx < oldSlots.length) {
       oldSlots[idx].slotIdx = idx;
       oldSlots[idx].channel = `CH${idx + 1}`;
       const curId = String(oldSlots[idx].cellId || '');
-      if (oldNick !== unit.nickname && (curId.startsWith(oldAutoPfx) || curId.toUpperCase().startsWith(oldDef.shortTag))) {
+      if (state.cellIdStyle !== 'PURE_NUM' && oldNick !== unit.nickname && (curId.startsWith(oldAutoPfx) || curId.toUpperCase().startsWith(oldDef.shortTag))) {
         const num = extractTrailingCellNumber(curId) || (idx + 1);
         const padW = num < 100 ? 2 : String(num).length;
         oldSlots[idx].cellId = `${newPfx}${String(num).padStart(padW, '0')}`;
       }
       return oldSlots[idx];
     }
-    const created = createSlotState(unit.unitId, targetKey, idx, `${newPfx}${String(idx + 1).padStart(2, '0')}`);
+    const nextExtraId = state.cellIdStyle === 'PURE_NUM'
+      ? formatPureNumberCellId(++maxMorphNum)
+      : `${newPfx}${String(idx + 1).padStart(2, '0')}`;
+    const created = createSlotState(unit.unitId, targetKey, idx, nextExtraId);
     if (unit.connected) created.status = 'IDLE';
     return created;
   });
@@ -4029,7 +4105,7 @@ function updateSlotMetricsFromSample(unit, slot, { vMv, cMa, capMah, hwElapsedSe
         : (slot.status === 'ERROR' ? `保護截止 (${slot.errorText || 'ERR'})` : '機身停止歸位');
       autoSaveSlotIfActive(unit, slot, reason);
     }
-  } else if (slot.status === 'DONE' && capMah >= 5 && state.autoSaveVault) {
+  } else if (slot.status === 'DONE' && capMah >= 5 && state.autoSaveVault && unit.recordToVault !== false) {
     // BLE Reconnect Recovery: Charger finished (`DONE`) while Bluetooth was disconnected!
     const def = MODEL_DEFS[unit.modelKey];
     const rawBase = (slot.cellId || slot.lastRunSnapshot?.cellId || `${def.shortTag}-${slot.channel}`).trim();
@@ -4356,6 +4432,7 @@ function onAutoSuffixToggleChange(enabled) {
       ? tr('自動加 -C(充) / -D(放)', 'Auto Suffix -C / -D')
       : tr('保持原電池名 (不加後綴)', 'Keep Raw ID (No Suffix)');
   }
+  refreshCellIdModePreview();
 }
 
 function onAutoReconnectToggleChange(enabled) {
@@ -4375,7 +4452,12 @@ function onAutoReconnectToggleChange(enabled) {
 
 function captureCheckedSlotsManual() {
   let saved = 0;
+  let skippedNoRec = 0;
   state.units.forEach(u => {
+    if (u.recordToVault === false) {
+      if (u.slots.some(s => s.selected && (s.hasLive || s.lastRunSnapshot))) skippedNoRec++;
+      return;
+    }
     u.slots.forEach(s => {
       if (s.selected && (s.hasLive || s.lastRunSnapshot) && (s.voltage !== null || s.lastRunSnapshot?.voltage !== null)) {
         saveSlotRecordToVault(u, s, false, '手動儲存');
@@ -4383,7 +4465,16 @@ function captureCheckedSlotsManual() {
       }
     });
   });
-  if (saved === 0) showToast('已勾選的槽位暫無可儲存的電池電壓數據', 'warn');
+  if (saved === 0) {
+    showToast(
+      skippedNoRec > 0
+        ? tr(`已勾選的 ${skippedNoRec} 部機台均設為【不錄】，未寫入電池庫`, `${skippedNoRec} selected charger(s) are set to No-Record; nothing saved`)
+        : tr('已勾選的槽位暫無可儲存的電池電壓數據', 'No telemetry data on checked slots to save'),
+      'warn'
+    );
+  } else if (skippedNoRec > 0) {
+    showToast(tr(`已儲存 ${saved} 槽（已略過 ${skippedNoRec} 部【不錄】機台）`, `Saved ${saved} slots (skipped ${skippedNoRec} No-Record unit(s))`), 'info');
+  }
 }
 
 async function waitForOcta9AClear(unit, maxWaitMs = 260) {
@@ -4442,6 +4533,11 @@ function loadCellIdConfigFromStorage() {
       } else if (parsed.mode) {
         state.cellIdMode = 'AUTO_INC_ALL';
       }
+      if (parsed.style === 'CHARGER_PREFIX' || parsed.style === 'PURE_NUM') {
+        state.cellIdStyle = parsed.style;
+      } else {
+        state.cellIdStyle = 'PURE_NUM';
+      }
       if (typeof parsed.keepSameCD === 'boolean') {
         state.keepSameIdOnCDFlip = parsed.keepSameCD;
       }
@@ -4463,6 +4559,7 @@ function persistCellIdConfig() {
   try {
     localStorage.setItem(LS_KEYS.CELL_ID_CFG, JSON.stringify({
       mode: state.cellIdMode,
+      style: state.cellIdStyle,
       keepSameCD: state.keepSameIdOnCDFlip,
       lastBatchIds: state.lastBatchAssignedIds || [],
       prefix: state.cellIdPrefix,
@@ -4475,6 +4572,12 @@ function normalizeNamePrefix(rawName) {
   const s = String(rawName ?? '').trim();
   if (!s) return '';
   return /[-_]$/.test(s) ? s : `${s}-`;
+}
+
+function formatPureNumberCellId(num) {
+  const safeN = Math.max(1, Math.floor(Number(num) || 1));
+  const padWidth = safeN < 1000 ? 3 : String(safeN).length;
+  return String(safeN).padStart(padWidth, '0');
 }
 
 function getUnitChargerNamePrefix(unitOrSlot) {
@@ -4492,6 +4595,9 @@ function getUnitChargerNamePrefix(unitOrSlot) {
 }
 
 function formatSequentialCellId(unitOrPrefix, num) {
+  if (state.cellIdStyle === 'PURE_NUM' && typeof unitOrPrefix !== 'string') {
+    return formatPureNumberCellId(num);
+  }
   const normPfx = (unitOrPrefix && typeof unitOrPrefix === 'object')
     ? getUnitChargerNamePrefix(unitOrPrefix)
     : normalizeNamePrefix(unitOrPrefix || getUnitChargerNamePrefix(null));
@@ -4499,15 +4605,29 @@ function formatSequentialCellId(unitOrPrefix, num) {
   return `${normPfx}${String(Math.max(1, Math.floor(num))).padStart(padWidth, '0')}`;
 }
 
+function onCellIdStyleChange(style) {
+  state.cellIdStyle = style === 'CHARGER_PREFIX' ? 'CHARGER_PREFIX' : 'PURE_NUM';
+  persistCellIdConfig();
+  refreshCellIdModePreview();
+  showToast(
+    state.cellIdStyle === 'PURE_NUM'
+      ? tr('已切換為【純數字跨機順序排位】：按機台 #1→#N 及槽位 CH1→CH8 統一派號（如 001-C / 001-D）', 'Switched to Pure Numbers (001, 002...) ordered across chargers #1→#N & CH1→CH8')
+      : tr('已切換為【跟隨叉電器名稱】前綴編號', 'Switched to Charger Name Prefix numbering'),
+    'info'
+  );
+}
+
 function refreshCellIdModePreview() {
   const chkEl = document.getElementById('chkCellIdPlusOne');
   const badgeEl = document.getElementById('pillCellIdModeBadge');
   const chkCdEl = document.getElementById('chkKeepSameIdCD');
   const pillCdEl = document.getElementById('pillKeepSameCD');
+  const styleSel = document.getElementById('cellIdStyleSelect');
   const autoPfxBadge = document.getElementById('autoChargerPrefixBadge');
   const nextEl = document.getElementById('cellIdNextNumInput');
   const isPlusOne = state.cellIdMode !== 'FIXED_SLOT';
 
+  if (styleSel) styleSel.value = state.cellIdStyle === 'CHARGER_PREFIX' ? 'CHARGER_PREFIX' : 'PURE_NUM';
   if (chkEl) chkEl.checked = isPlusOne;
   if (badgeEl) {
     badgeEl.className = isPlusOne ? 'pill pill-amber' : 'pill';
@@ -4521,11 +4641,15 @@ function refreshCellIdModePreview() {
   if (autoPfxBadge) {
     const sampleUnit = (state.unitFilter && state.unitFilter !== 'ALL')
       ? state.units.find(x => x.unitId === state.unitFilter)
-      : (state.units.find(x => x.connected) || state.units[0]);
+      : (state.units.find(x => x.recordToVault !== false && x.connected) || state.units.find(x => x.recordToVault !== false) || state.units[0]);
     const ex = formatSequentialCellId(sampleUnit, state.cellIdNextNum || 1);
-    autoPfxBadge.textContent = sampleUnit
-      ? `${sampleUnit.nickname} -> ${ex}`
-      : tr('自動跟隨叉電器名稱', 'Auto Charger Name');
+    if (state.cellIdStyle === 'PURE_NUM') {
+      autoPfxBadge.textContent = state.autoSuffixCD ? `${ex}-C / ${ex}-D` : `${ex}`;
+    } else {
+      autoPfxBadge.textContent = sampleUnit
+        ? `${sampleUnit.nickname} -> ${ex}`
+        : tr('自動跟隨叉電器名稱', 'Auto Charger Name');
+    }
   }
   if (nextEl && document.activeElement !== nextEl) nextEl.value = String(state.cellIdNextNum);
 }
@@ -4547,7 +4671,9 @@ function onKeepSameIdCDToggle(checked) {
 function onCellIdConfigChange() {
   const chkEl = document.getElementById('chkCellIdPlusOne');
   const chkCdEl = document.getElementById('chkKeepSameIdCD');
+  const styleSel = document.getElementById('cellIdStyleSelect');
   const nextEl = document.getElementById('cellIdNextNumInput');
+  if (styleSel) state.cellIdStyle = styleSel.value === 'CHARGER_PREFIX' ? 'CHARGER_PREFIX' : 'PURE_NUM';
   if (chkEl) state.cellIdMode = chkEl.checked ? 'AUTO_INC_ALL' : 'FIXED_SLOT';
   if (chkCdEl) state.keepSameIdOnCDFlip = chkCdEl.checked;
   if (nextEl) {
@@ -4560,23 +4686,25 @@ function onCellIdConfigChange() {
 
 function getTargetSlotsForNaming() {
   const targets = getScopedUnitsAndSlots();
-  const slotRefs = [];
+  const rawRefs = [];
   if (targets.length > 0) {
     targets.forEach(({ unit, slotIdxs }) => {
       slotIdxs.forEach(idx => {
         const sl = unit.slots[idx];
-        if (sl && !(unit.connected && sl.hasLive && sl.isEmpty)) slotRefs.push({ unit, sl });
+        if (sl && !(unit.connected && sl.hasLive && sl.isEmpty)) rawRefs.push({ unit, sl });
       });
     });
   } else {
     state.units.forEach(u => {
       if (state.unitFilter !== 'ALL' && state.unitFilter !== u.unitId) return;
       u.slots.forEach(sl => {
-        if (!(u.connected && sl.hasLive && sl.isEmpty)) slotRefs.push({ unit: u, sl });
+        if (!(u.connected && sl.hasLive && sl.isEmpty)) rawRefs.push({ unit: u, sl });
       });
     });
   }
-  return slotRefs;
+  // When both Recording and No-Record chargers are in scope, only number Recording chargers so No-Record units don't create numbering gaps
+  const recordingRefs = rawRefs.filter(({ unit }) => unit.recordToVault !== false);
+  return recordingRefs.length > 0 ? recordingRefs : rawRefs;
 }
 
 function applyCellNameToCheckedSlots(silent = false) {
@@ -4611,7 +4739,8 @@ function applyCellNameToCheckedSlots(silent = false) {
 
   if (!silent) {
     const spanTxt = applied.length > 1 ? `${applied[0]} .. ${applied[applied.length - 1]}` : applied[0];
-    showToast(tr(`已按叉電器名稱編號：${spanTxt}（下一號 #${state.cellIdNextNum}）`, `Assigned ${spanTxt} (Next #${state.cellIdNextNum})`), 'success');
+    const modeLbl = state.cellIdStyle === 'PURE_NUM' ? tr('純數字跨機排位', 'pure numbers') : tr('叉電器名稱', 'charger prefix');
+    showToast(tr(`已按${modeLbl}編號：${spanTxt}（下一號 #${state.cellIdNextNum}）`, `Assigned (${modeLbl}): ${spanTxt} (Next #${state.cellIdNextNum})`), 'success');
   }
   return applied;
 }
@@ -4709,6 +4838,10 @@ function vaultHasOnlyComplementaryKind(baseId, incomingKind) {
 
 function assignAutoIncrementCellIdsForSlots(unit, targetSlots, modeCode = 1, cycleMode = 0) {
   const incomingKind = (modeCode === 1 || (modeCode === 3 && (cycleMode === 1 || cycleMode === 2))) ? 'D' : 'C';
+  // If this charger is set to No-Record, never consume global sequential Cell ID numbers!
+  if (unit && unit.recordToVault === false) {
+    return [];
+  }
   if (!shouldAutoIncrementOnStart()) {
     targetSlots.forEach(sl => {
       sl._freshlyNamedPendingStart = false;
@@ -4751,7 +4884,7 @@ function assignAutoIncrementCellIdsForSlots(unit, targetSlots, modeCode = 1, cyc
 
     // 2. Smart Same-Cell C<->D Preservation:
     // If the battery stayed in the bay (!sl._wasEmptySinceStart) and is now running the opposite mode (D->C or C->D),
-    // keep the SAME physical Cell ID (e.g. KSH-01-D -> KSH-01-C) instead of jumping to KSH-05!
+    // keep the SAME physical Cell ID (e.g. 001-D -> 001-C) instead of jumping to 005!
     const sessionFlipMatch = state.keepSameIdOnCDFlip &&
       !sl._wasEmptySinceStart &&
       !sl._cdPairDone &&
@@ -4778,7 +4911,7 @@ function assignAutoIncrementCellIdsForSlots(unit, targetSlots, modeCode = 1, cyc
       return;
     }
 
-    // 3. New physical battery batch -> Charger name + sequential +1!
+    // 3. New physical battery batch -> Sequential +1 (Pure Number 001.. or Charger Prefix)!
     const newId = formatSequentialCellId(unit, state.cellIdNextNum);
     sl.cellId = newId;
     state.cellIdNextNum += 1;
@@ -5408,6 +5541,12 @@ function autoSaveSlotIfActive(unit, slot, reasonLabel = '自動儲存', silent =
     slot.runActive = false;
     return false;
   }
+  if (unit && unit.recordToVault === false) {
+    slot.runActive = false;
+    slot.runSaved = true;
+    appendHexLog(unit.unitId, unit.nickname, 'SYS', [], `已略過自動入庫（${unit.nickname} 設為【不錄】）`);
+    return false;
+  }
   if (!slot.runActive || slot.runSaved) {
     slot.runActive = false;
     return false;
@@ -5508,26 +5647,46 @@ function saveSlotRecordToVault(unit, slot, isAuto = false, reasonLabel = '', sil
 function captureSingleSlot(unitId, slotIdx) {
   const unit = state.units.find(u => u.unitId === unitId);
   if (!unit) return;
-  saveSlotRecordToVault(unit, unit.slots[slotIdx], false, '單槽手動儲存');
+  const reason = unit.recordToVault === false ? '單槽手動強制儲存' : '單槽手動儲存';
+  saveSlotRecordToVault(unit, unit.slots[slotIdx], false, reason);
 }
 
 function captureAllFleetActiveSlots() {
   let count = 0;
+  let skippedNoRec = 0;
   state.units.forEach(u => {
+    if (u.recordToVault === false) {
+      if (u.slots.some(s => (s.hasLive || s.lastRunSnapshot) && (s.voltage !== null || s.lastRunSnapshot?.voltage !== null))) skippedNoRec++;
+      return;
+    }
     u.slots.forEach(s => {
       if ((s.hasLive || s.lastRunSnapshot) && (s.voltage !== null || s.lastRunSnapshot?.voltage !== null)) {
         if (saveSlotRecordToVault(u, s, false, '全艦隊擷取')) count++;
       }
     });
   });
-  if (count === 0) showToast('目前沒有收到遙測數據的活躍槽位', 'warn');
+  if (count === 0) {
+    showToast(
+      skippedNoRec > 0
+        ? tr(`目前有數據的 ${skippedNoRec} 部機台均設為【不錄】，未寫入電池庫`, `${skippedNoRec} active unit(s) are set to No-Record; nothing saved`)
+        : tr('目前沒有收到遙測數據的活躍槽位', 'No active telemetry slots to save'),
+      'warn'
+    );
+  } else if (skippedNoRec > 0) {
+    showToast(tr(`已擷取 ${count} 槽入庫（已略過 ${skippedNoRec} 部【不錄】機台）`, `Saved ${count} slots (skipped ${skippedNoRec} No-Record unit(s))`), 'info');
+  }
 }
 
 function syncAllConnectedDoneSlotsManual() {
   let synced = 0;
   let runningCount = 0;
+  let skippedNoRec = 0;
   state.units.forEach(u => {
     if (!u.connected) return;
+    if (u.recordToVault === false) {
+      skippedNoRec++;
+      return;
+    }
     u.slots.forEach(s => {
       if (!s.hasLive || s.isEmpty) return;
       if (s.status === 'DONE' && (s.capacity || 0) >= 5) {
@@ -5545,7 +5704,12 @@ function syncAllConnectedDoneSlotsManual() {
   } else if (runningCount > 0) {
     showToast(tr(`目前有 ${runningCount} 槽仍在充放電進行中（尚未 DONE），完成時會自動入庫，不會中途覆蓋電池庫`, `${runningCount} slots are still running (not DONE yet); they will auto-save upon completion without overwriting Vault early`), 'info');
   } else {
-    showToast(tr('目前沒有在線且已完成 (DONE) 的槽位；如已拔出電池，可按列表右側「修正」輸入機身最終數值', 'No connected DONE slots found; if cells were removed, click Edit on the row to enter final values'), 'info');
+    showToast(
+      skippedNoRec > 0
+        ? tr(`目前沒有開啟【記錄】且已完成 (DONE) 的在線槽位（已略過 ${skippedNoRec} 部【不錄】機台）`, `No recording DONE slots found (skipped ${skippedNoRec} No-Record unit(s))`)
+        : tr('目前沒有在線且已完成 (DONE) 的槽位；如已拔出電池，可按列表右側「修正」輸入機身最終數值', 'No connected DONE slots found; if cells were removed, click Edit on the row to enter final values'),
+      'info'
+    );
   }
 }
 
@@ -5623,8 +5787,12 @@ function submitEditVaultCell(uid) {
 function autoNumberFleetCells(forcedPrefix, forcedStart, silent = false) {
   let n = Math.max(1, forcedStart !== undefined ? forcedStart : (state.cellIdNextNum || 1));
   const applied = [];
-  state.units.forEach(u => {
-    if (state.unitFilter !== 'ALL' && state.unitFilter !== u.unitId && forcedPrefix === undefined) return;
+  const scopedUnits = state.units.filter(u => !(state.unitFilter !== 'ALL' && state.unitFilter !== u.unitId && forcedPrefix === undefined));
+  const recordingUnits = scopedUnits.filter(u => u.recordToVault !== false);
+  const targetUnits = recordingUnits.length > 0 ? recordingUnits : scopedUnits;
+  const skippedNoRec = scopedUnits.length - targetUnits.length;
+
+  targetUnits.forEach(u => {
     u.slots.forEach(s => {
       if (u.connected && s.hasLive && s.isEmpty) return;
       const newId = forcedPrefix !== undefined
@@ -5649,7 +5817,9 @@ function autoNumberFleetCells(forcedPrefix, forcedStart, silent = false) {
     renderLiveSlotsGrid();
     if (applied.length > 0) {
       const spanTxt = applied.length > 1 ? `${applied[0]} .. ${applied[applied.length - 1]}` : applied[0];
-      showToast(tr(`已按叉電器名稱順序編號：${spanTxt}`, `Numbered by charger name: ${spanTxt}`), 'success');
+      const skipTxt = skippedNoRec > 0 ? tr(`（已略過 ${skippedNoRec} 部【不錄】機台）`, ` (skipped ${skippedNoRec} No-Record unit(s))`) : '';
+      const modeLbl = state.cellIdStyle === 'PURE_NUM' ? tr('純數字跨機順序排位', 'pure numbers') : tr('叉電器名稱', 'charger name');
+      showToast(tr(`已按${modeLbl}編號：${spanTxt}${skipTxt}`, `Numbered (${modeLbl}): ${spanTxt}${skipTxt}`), 'success');
     }
   }
 }
@@ -6429,36 +6599,51 @@ function renderFleetRegistry() {
   const unitsGrid = document.getElementById('fleetUnitsGrid');
   unitsGrid.innerHTML = state.units.length === 0
     ? `<div class="mono" style="grid-column:1 / -1; padding:14px 12px; text-align:center; color:var(--text-2); font-size:12px; border:1px dashed var(--border); border-radius:8px;">${tr('尚未新增叉電器 — 請點選上方「+ 新增」按鈕手動加入所需機台', 'No chargers added yet — click "+ Add" above to manually add your charger units')}</div>`
-    : state.units.map(u => {
+    : state.units.map((u, uIdx) => {
     const def = MODEL_DEFS[u.modelKey];
     const isReconnecting = !u.connected && (!!u._autoReconnTimer || !!u._reconnectingNow);
+    const isRecOn = u.recordToVault !== false;
     const dotCls = u.connected ? 'online' : (isReconnecting ? 'sim' : '');
-    const cardCls = u.connected ? 'online' : (isReconnecting ? 'simulating' : '');
+    const cardCls = [
+      u.connected ? 'online' : (isReconnecting ? 'simulating' : ''),
+      isRecOn ? '' : 'no-record'
+    ].filter(Boolean).join(' ');
     const subInfo = u.connected
       ? `BLE: ${esc(u.deviceName)}${u.hwSerial ? ' [' + esc(u.hwSerial) + (u.fwVersion ? ' ' + esc(u.fwVersion) : '') + ']' : ''}${u.internalTempC ? ' · ' + u.internalTempC.toFixed(1) + '°C' : ''}`
       : (isReconnecting
           ? `<span style="color:var(--amber)">${tr(`自動重連中 (#${u._autoReconnAttempt || 1}/${AUTO_RECONN_DELAYS_MS.length})`, `Reconnecting (#${u._autoReconnAttempt || 1}/${AUTO_RECONN_DELAYS_MS.length})`)}</span>`
           : tr('離線', 'OFFLINE'));
+    const recBtnHtml = isRecOn
+      ? `<button class="btn btn-xs btn-green" onclick="toggleUnitRecordToVault('${u.unitId}')" title="${tr('此叉電器開啟【記錄】：充放完成/停止及一鍵入庫將寫入電池庫（按此切換為不錄）', 'Recording ON: results auto-save to Vault (click to disable)')}">${tr('● 記錄', '● Rec')}</button>`
+      : `<button class="btn btn-xs btn-rose" onclick="toggleUnitRecordToVault('${u.unitId}')" title="${tr('此叉電器設為【不錄】：自動入庫、一鍵入庫及順序排號均會略過此機（按此重新開啟記錄）', 'Recording OFF: skipped by auto-save, batch save & numbering (click to enable)')}">${tr('○ 不錄', '○ No Rec')}</button>`;
+    const reorderHtml = state.units.length > 1
+      ? `<button class="btn btn-xs" style="padding:2px 5px;" ${uIdx === 0 ? 'disabled' : ''} onclick="moveUnitOrder('${u.unitId}', -1)" title="${tr('往前調高排位（影響純數字順序編號次序）', 'Move earlier in numbering order')}">↑</button><button class="btn btn-xs" style="padding:2px 5px;" ${uIdx === state.units.length - 1 ? 'disabled' : ''} onclick="moveUnitOrder('${u.unitId}', 1)" title="${tr('往後調低排位（影響純數字順序編號次序）', 'Move later in numbering order')}">↓</button>`
+      : '';
 
     return `
       <div class="unit-card ${cardCls}">
-        <div class="flex-row" style="justify-content:space-between;">
-          <div class="flex-row" style="gap:6px;">
+        <div class="flex-row" style="justify-content:space-between; gap:6px;">
+          <div class="flex-row" style="gap:5px;">
+            <span class="unit-rank-badge" title="${tr('跨機純數字排位次序', 'Multi-charger numbering order')}">#${uIdx + 1}</span>
             <span class="dot ${dotCls}"></span>
-            <input class="input" value="${esc(u.nickname)}" onchange="renameUnit('${u.unitId}', this.value)" style="width:142px; padding:3px 6px; font-weight:700;" />
+            <input class="input" value="${esc(u.nickname)}" onchange="renameUnit('${u.unitId}', this.value)" style="width:128px; padding:3px 6px; font-weight:700;" />
           </div>
-          <span class="pill pill-${def.accent}">${def.slots}CH</span>
+          <div class="flex-row" style="gap:4px;">
+            ${reorderHtml}
+            <span class="pill pill-${def.accent}">${def.slots}CH</span>
+          </div>
         </div>
 
-        <div class="mono" style="font-size:10.5px; color:var(--text-2); display:flex; justify-content:space-between;">
+        <div class="mono" style="font-size:10.5px; color:var(--text-2); display:flex; justify-content:space-between; align-items:center; gap:6px;">
           <span>${subInfo}</span>
           ${def.requiresPin ? `<span>PIN: <b style="color:var(--amber); cursor:pointer;" onclick="promptUnitPin('${u.unitId}')">${esc(u.pin)}</b></span>` : ''}
         </div>
 
-        <div class="flex-row" style="justify-content:space-between; margin-top:2px;">
+        <div class="flex-row" style="justify-content:space-between; margin-top:2px; gap:5px;">
           <button class="btn btn-xs ${u.connected ? 'btn-rose' : 'btn-cyan'}" style="flex:1" onclick="connectUnitBle('${u.unitId}')">
             ${u.connected ? tr('中斷連線', 'Disconnect') : tr('連接 BLE', 'Connect BLE')}
           </button>
+          ${recBtnHtml}
           ${(!u.connected && u.ble && u.ble.lastDevice && !isReconnecting) ? `<button class="btn btn-xs btn-green" onclick="quickReconnectLastBleDevice('${u.unitId}')" title="${tr('免彈選單直接重連上次配對的 #Charger', 'Reconnect last paired #Charger directly')}">${tr('快連', 'Reconnect')}</button>` : ''}
           ${isReconnecting ? `<button class="btn btn-xs btn-amber" onclick="cancelUnitAutoReconnect('${u.unitId}')">${tr('停止重連', 'Stop Retry')}</button>` : ''}
           <button class="btn btn-xs" onclick="setUnitViewFilter('${u.unitId}')">${tr('只看此機', 'Filter')}</button>
@@ -6471,8 +6656,8 @@ function renderFleetRegistry() {
   const filterBar = document.getElementById('unitFilterBar');
   filterBar.innerHTML =
     `<button class="btn btn-xs ${state.unitFilter === 'ALL' ? 'btn-cyan' : ''}" onclick="setUnitViewFilter('ALL')">${tr(`全部機台 (${totalSlots}槽)`, `All Chargers (${totalSlots}CH)`)}</button>` +
-    state.units.map(u =>
-      `<button class="btn btn-xs ${state.unitFilter === u.unitId ? 'btn-cyan' : ''}" onclick="setUnitViewFilter('${u.unitId}')">${esc(u.nickname)} (${u.slots.length})</button>`
+    state.units.map((u, uIdx) =>
+      `<button class="btn btn-xs ${state.unitFilter === u.unitId ? 'btn-cyan' : ''}" onclick="setUnitViewFilter('${u.unitId}')">#${uIdx + 1} ${esc(u.nickname)} (${u.slots.length})${u.recordToVault === false ? tr(' · 不錄', ' · NoRec') : ''}</button>`
     ).join('');
 
   const unitSig = state.lang + '|' + state.units.map(u => `${u.unitId}:${u.nickname}`).join('|');
@@ -6505,7 +6690,7 @@ function renderTargetScopes() {
     `<option value="MODEL_NC3000_PRO">${tr('所有 NC3000 Pro 已勾選 Channel', 'All Checked NC3000 Pro Channels')}</option>`,
     `<option value="MODEL_NC3000_OCTA">${tr('所有 NC3000 Octa 已勾選 Channel', 'All Checked NC3000 Octa Channels')}</option>`,
     `<option value="MODEL_MC5000">${tr('所有 MC5000 已勾選 Channel', 'All Checked MC5000 Channels')}</option>`,
-    ...state.units.map(u => `<option value="UNIT_${u.unitId}">${tr(`單機：${esc(u.nickname)} (已勾選 Channel)`, `Unit: ${esc(u.nickname)} (Checked)`)}</option>`)
+    ...state.units.map((u, uIdx) => `<option value="UNIT_${u.unitId}">${tr(`單機 #${uIdx + 1}：${esc(u.nickname)} (已勾選 Channel)`, `Unit #${uIdx + 1}: ${esc(u.nickname)} (Checked)`)}</option>`)
   ];
   sel.innerHTML = opts.join('');
   sel._optSig = unitSig;
@@ -6519,17 +6704,19 @@ function renameUnit(unitId, val) {
   const nextNick = val.trim() || u.nickname;
   if (oldNick === nextNick) return;
   u.nickname = nextNick;
-  const newPfx = normalizeNamePrefix(nextNick);
-  u.slots.forEach((s, idx) => {
-    if (ACTIVE_RUN_STATES.has(s.status)) return;
-    const num = extractTrailingCellNumber(s.cellId) || (idx + 1);
-    const padWidth = num < 100 ? 2 : String(num).length;
-    const updatedBase = `${newPfx}${String(num).padStart(padWidth, '0')}`;
-    if (oldNick !== nextNick || /^KSH[-_]/i.test(s.cellId)) {
-      s.cellId = updatedBase;
-      if (s._lastStartedBaseId) s._lastStartedBaseId = updatedBase;
-    }
-  });
+  if (state.cellIdStyle !== 'PURE_NUM') {
+    const newPfx = normalizeNamePrefix(nextNick);
+    u.slots.forEach((s, idx) => {
+      if (ACTIVE_RUN_STATES.has(s.status)) return;
+      const num = extractTrailingCellNumber(s.cellId) || (idx + 1);
+      const padWidth = num < 100 ? 2 : String(num).length;
+      const updatedBase = `${newPfx}${String(num).padStart(padWidth, '0')}`;
+      if (oldNick !== nextNick || /^KSH[-_]/i.test(s.cellId)) {
+        s.cellId = updatedBase;
+        if (s._lastStartedBaseId) s._lastStartedBaseId = updatedBase;
+      }
+    });
+  }
   persistFleetLayout();
   refreshCellIdModePreview();
   renderFleetRegistry();
@@ -6643,8 +6830,9 @@ function renderLiveSlotsGrid() {
   const activeKey = active && active.dataset ? active.dataset.cellkey : null;
 
   const cards = [];
-  state.units.forEach(u => {
+  state.units.forEach((u, uIdx) => {
     if (state.unitFilter !== 'ALL' && state.unitFilter !== u.unitId) return;
+    const isUnitNoRec = u.recordToVault === false;
     u.slots.forEach(s => {
       const key = `${u.unitId}_${s.slotIdx}`;
       const isFocused = state.focusedSlotKey === key;
@@ -6689,9 +6877,11 @@ function renderLiveSlotsGrid() {
       cards.push(`
         <div class="slot-card st-${s.status} ${isFocused ? 'focused' : ''}" onpointerdown="onSlotCardPointerDown(event, '${u.unitId}', ${s.slotIdx})">
           <div class="flex-row" style="justify-content:space-between;">
-            <div class="flex-row" style="gap:6px;" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
+            <div class="flex-row" style="gap:5px;" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
               <input type="checkbox" ${s.selected ? 'checked' : ''} onchange="toggleSlotChk('${u.unitId}', ${s.slotIdx}, this.checked)" />
+              <span class="unit-rank-badge">#${uIdx + 1}</span>
               <span class="mono" style="font-weight:800; font-size:11.5px;">${esc(u.nickname)} · ${s.channel}</span>
+              ${isUnitNoRec ? `<span class="pill pill-rose" style="font-size:9px; padding:1px 5px;" title="${tr('此機台設為不錄（自動入庫與一鍵入庫將略過）', 'Unit recording OFF')}">${tr('不錄', 'NoRec')}</span>` : ''}
             </div>
             <span class="pill ${pillCls}" title="${esc(s.modeLabel || '')}">${esc(statusBadgeText)}</span>
           </div>
