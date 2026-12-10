@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SKYRC MINI-Z 800HV STUDIO (v6.2)</title>
+  <title>SKYRC MINI-Z 800HV STUDIO (v6.3)</title>
   <style>
     :root {
       --bg-0: #06080d;
@@ -520,7 +520,7 @@
       <div>
         <div class="brand-title">
           <span>SKYRC MINI-Z 800HV FLEET STUDIO</span>
-          <span class="pill pill-cyan">v6.2</span>
+          <span class="pill pill-cyan">v6.3</span>
           <span class="pill pill-green" id="hdrFleetSummary">0 ONLINE / 3 UNITS</span>
         </div>
       </div>
@@ -614,9 +614,13 @@
           </div>
         </div>
 
-        <div class="flex-row" style="margin-bottom:10px; justify-content:space-between; background:rgba(0,229,255,0.05); border:1px solid rgba(0,229,255,0.22); border-radius:8px; padding:8px 10px;">
-          <div class="flex-row" style="gap:7px;">
+        <div class="flex-row" style="margin-bottom:10px; justify-content:space-between; background:rgba(0,229,255,0.05); border:1px solid rgba(0,229,255,0.22); border-radius:8px; padding:8px 10px; gap:8px;">
+          <div class="flex-row" style="gap:7px; flex-wrap:wrap; align-items:center;">
             <span class="mono" style="font-size:11px; color:var(--cyan); font-weight:800;">800HV 賽前一鍵快速預設：</span>
+            <button class="btn btn-xs" id="btnPreset_MC_B_NORMAL_CHG" onclick="applyQuickCmdPreset('MC_B_NORMAL_CHG')" title="MC-B 日常標準充電：Mode 0 Charge · 1.00A Fixed · 目標 1.65V · -ΔV 4mV · Trickle 0mA · 90Min · 50°C（完成自動存 -C）">MC-B Normal Charge</button>
+            <button class="btn btn-xs" id="btnPreset_MC_T_PEAKS_CHG" onclick="applyQuickCmdPreset('MC_T_PEAKS_CHG')" title="MC-T 賽前衝頂充電（落場前 10–15 分鐘跳停微溫 40–44°C 爆發力最猛）：Mode 0 Charge · 1.50A Fixed · 目標 1.65V · -ΔV 3mV · Trickle 0mA · 60Min · 50°C（完成自動存 -C）">MC-T Peaks Charge</button>
+            <button class="btn btn-xs" id="btnPreset_MC_D_DISCHARGE" onclick="applyQuickCmdPreset('MC_D_DISCHARGE')" title="MC-D 大電流恆流放電（安全兼容 MC5000 四槽 20W 與 Pro 15W 上限）：Mode 1 Discharge · 1.80A 恆流無降流 · 截止 0.90V · 50°C（完成自動存 -D 供配對）">MC-D Discharge</button>
+            <span style="color:var(--border-hi); user-select:none;">|</span>
             <button class="btn btn-xs btn-purple" id="btnPreset_NEW_FAST_MATCH_CD1" onclick="applyQuickCmdPreset('NEW_FAST_MATCH_CD1')" title="約 75 分鐘一次過完成新電喚醒 + 實戰放電測容：Cycle 先充後放 1 次 (C→D×1) · 1.00A 充 (-ΔV 4mV) · 休 5Min · 1.80A 恆流放至 0.90V · 50°C（完成自動存 -D 供配對）">新電極速配對 (C→D×1)</button>
             <button class="btn btn-xs" id="btnPreset_NEW_09A_CHG" onclick="applyQuickCmdPreset('NEW_09A_CHG')" title="Step 1：Mode 0 充電 · 0.90A Fixed · 目標 1.65V · -ΔV 5mV · Trickle 0mA · 90Min · 55°C（完成自動存 -C）">新電 0.9A 首充 (-C)</button>
             <button class="btn btn-xs" id="btnPreset_MATCH_10A_DIS" onclick="applyQuickCmdPreset('MATCH_10A_DIS')" title="Step 2：Mode 1 放電 · 1.00A 恆流無降流 · 截止 0.90V · 60°C（完成自動存 -D 供配對）">1.0A 恆流測配放電 (-D)</button>
@@ -1484,6 +1488,9 @@ const I18N_EXACT = {
   '意外斷線自動重連': 'BLE Auto-Reconnect',
   '立即儲存已勾選槽位': 'Save Checked Slots Now',
   '800HV 賽前一鍵快速預設：': '800HV Race Quick Presets:',
+  'MC-B 日常標準充電：Mode 0 Charge · 1.00A Fixed · 目標 1.65V · -ΔV 4mV · Trickle 0mA · 90Min · 50°C（完成自動存 -C）': 'MC-B Normal Charge: Mode 0 Charge · 1.00A Fixed · Target 1.65V · -ΔV 4mV · Trickle 0mA · 90Min · 50°C (auto-saves -C)',
+  'MC-T 賽前衝頂充電（落場前 10–15 分鐘跳停微溫 40–44°C 爆發力最猛）：Mode 0 Charge · 1.50A Fixed · 目標 1.65V · -ΔV 3mV · Trickle 0mA · 60Min · 50°C（完成自動存 -C）': 'MC-T Peaks Charge (finish 10–15m pre-race at 40–44°C for max punch): Mode 0 Charge · 1.50A Fixed · Target 1.65V · -ΔV 3mV · Trickle 0mA · 60Min · 50°C (auto-saves -C)',
+  'MC-D 大電流恆流放電（安全兼容 MC5000 四槽 20W 與 Pro 15W 上限）：Mode 1 Discharge · 1.80A 恆流無降流 · 截止 0.90V · 50°C（完成自動存 -D 供配對）': 'MC-D High-Rate Discharge (safe within MC5000 4-slot 20W & Pro 15W limits): Mode 1 Discharge · 1.80A Constant · Cut 0.90V · 50°C (auto-saves -D)',
   '新電極速配對 (C→D×1)': 'Fast New-Cell Match (C→D×1)',
   '新電 0.9A 首充 (-C)': 'New Cell 0.9A Init (-C)',
   '1.0A 恆流測配放電 (-D)': '1.0A Match Discharge (-D)',
@@ -4128,6 +4135,57 @@ function updateSlotMetricsFromSample(unit, slot, { vMv, cMa, capMah, hwElapsedSe
 /* ==================== PURE NATIVE MODE COMMAND DISPATCHER (MANUAL SAVE) ==================== */
 
 const QUICK_CMD_PRESETS = {
+  MC_B_NORMAL_CHG: {
+    label: 'MC-B Normal Charge',
+    modeCode: '0',
+    chgA: '1.00',
+    disA: '1.00',
+    inCutV: '1.65',
+    outCutV: '0.90',
+    capLimit: '1000',
+    deltaV: '4',
+    trickleMa: '0',
+    currentMode: 'FIXED',
+    timerMin: '90',
+    tempCut: '50',
+    noLinear: true,
+    summary: '已載入【MC-B Normal Charge】：Mode 0 充電 · 1.00A Fixed · 目標 1.65V · -ΔV=4mV · Trickle=OFF (0mA) · 90Min · 50°C（完成自動存 -C）',
+    summaryEn: 'Loaded [MC-B Normal Charge]: Mode 0 Charge · 1.00A Fixed · Target 1.65V · -ΔV=4mV · Trickle=OFF · 90Min · 50°C (auto-saves -C)'
+  },
+  MC_T_PEAKS_CHG: {
+    label: 'MC-T Peaks Charge',
+    modeCode: '0',
+    chgA: '1.50',
+    disA: '1.00',
+    inCutV: '1.65',
+    outCutV: '0.90',
+    capLimit: '1000',
+    deltaV: '3',
+    trickleMa: '0',
+    currentMode: 'FIXED',
+    timerMin: '60',
+    tempCut: '50',
+    noLinear: true,
+    summary: '已載入【MC-T Peaks Charge】：Mode 0 衝頂快充 · 1.50A Fixed · 目標 1.65V · -ΔV=3mV · Trickle=OFF (0mA) · 60Min · 50°C（落場前 10–15 分鐘跳停微溫 40–44°C 爆發力最猛 · 自動存 -C）',
+    summaryEn: 'Loaded [MC-T Peaks Charge]: Mode 0 Peak Charge · 1.50A Fixed · Target 1.65V · -ΔV=3mV · Trickle=OFF · 60Min · 50°C (finish 10–15m pre-race for max punch · auto-saves -C)'
+  },
+  MC_D_DISCHARGE: {
+    label: 'MC-D Discharge',
+    modeCode: '1',
+    chgA: '1.00',
+    disA: '1.80',
+    inCutV: '1.65',
+    outCutV: '0.90',
+    capLimit: '1000',
+    deltaV: '4',
+    trickleMa: '0',
+    currentMode: 'FIXED',
+    timerMin: '0',
+    tempCut: '50',
+    noLinear: true,
+    summary: '已載入【MC-D Discharge】：Mode 1 放電 · 1.80A 恆流到底 (無降流) · 截止 0.90V · 50°C（安全兼容 MC5000 四槽 20W 上限 · 自動存 -D 供配對）',
+    summaryEn: 'Loaded [MC-D Discharge]: Mode 1 Discharge · 1.80A Constant · Cut 0.90V · 50°C (safe within MC5000 4-slot 20W limit · auto-saves -D)'
+  },
   NEW_FAST_MATCH_CD1: {
     label: '新電極速配對 (C→D×1)',
     modeCode: '3',
@@ -4161,7 +4219,8 @@ const QUICK_CMD_PRESETS = {
     timerMin: '90',
     tempCut: '55',
     noLinear: true,
-    summary: '已載入【新電 0.9A 首充】：Mode 0 Charge · 0.90A Fixed · 1.65V · -ΔV=5mV · Trickle=OFF · 90Min · 55°C（自動存 -C）'
+    summary: '已載入【新電 0.9A 首充】：Mode 0 Charge · 0.90A Fixed · 1.65V · -ΔV=5mV · Trickle=OFF · 90Min · 55°C（自動存 -C）',
+    summaryEn: 'Loaded [New Cell 0.9A Init]: Mode 0 Charge · 0.90A Fixed · 1.65V · -ΔV=5mV · Trickle=OFF · 90Min · 55°C (-C)'
   },
   MATCH_10A_DIS: {
     label: '1.0A 恆流測配放電 (-D)',
@@ -4177,7 +4236,8 @@ const QUICK_CMD_PRESETS = {
     timerMin: '0',
     tempCut: '60',
     noLinear: true,
-    summary: '已載入【1.0A 恆流測配放電】：Mode 1 Discharge · 1.00A 恆流到底 (Stop=1.00A) · 截止 0.90V · 60°C（自動存 -D 供配對）'
+    summary: '已載入【1.0A 恆流測配放電】：Mode 1 Discharge · 1.00A 恆流到底 (Stop=1.00A) · 截止 0.90V · 60°C（自動存 -D 供配對）',
+    summaryEn: 'Loaded [1.0A Match Discharge]: Mode 1 Discharge · 1.00A Constant · Cut 0.90V · 60°C (-D)'
   },
   RACE_12A_PEAK: {
     label: '賽前 1.2A 衝頂 (-C)',
@@ -4193,7 +4253,8 @@ const QUICK_CMD_PRESETS = {
     timerMin: '60',
     tempCut: '55',
     noLinear: true,
-    summary: '已載入【賽前 1.2A 衝頂】：Mode 0 Charge · 1.20A Fixed · 1.65V · -ΔV=4mV · Trickle=OFF · 60Min · 55°C（落場前 35 分鐘充滿微溫上陣）'
+    summary: '已載入【賽前 1.2A 衝頂】：Mode 0 Charge · 1.20A Fixed · 1.65V · -ΔV=4mV · Trickle=OFF · 60Min · 55°C（落場前 35 分鐘充滿微溫上陣）',
+    summaryEn: 'Loaded [Pre-Race 1.2A Peak]: Mode 0 Charge · 1.20A Fixed · 1.65V · -ΔV=4mV · Trickle=OFF · 60Min · 55°C (-C)'
   }
 };
 
@@ -4241,7 +4302,9 @@ function applyQuickCmdPreset(presetKey, silent = false) {
       const active = k === presetKey;
       const colorCls = k === 'NEW_FAST_MATCH_CD1'
         ? ' btn-purple'
-        : (k === 'MATCH_10A_DIS' ? ' btn-amber' : (k === 'RACE_12A_PEAK' ? ' btn-green' : ' btn-cyan'));
+        : ((k === 'MATCH_10A_DIS' || k === 'MC_D_DISCHARGE')
+            ? ' btn-amber'
+            : ((k === 'RACE_12A_PEAK' || k === 'MC_T_PEAKS_CHG') ? ' btn-green' : ' btn-cyan'));
       btn.className = 'btn btn-xs' + (active ? colorCls : '');
     }
   });
@@ -4249,20 +4312,13 @@ function applyQuickCmdPreset(presetKey, silent = false) {
   onNativeModeChange();
 
   const noteEl = document.getElementById('quickPresetStatusNote');
+  const sumTxt = state.lang === 'en' ? (cfg.summaryEn || cfg.summary) : cfg.summary;
   if (noteEl) {
     noteEl.style.color = 'var(--green)';
-    const sumTxt = state.lang === 'en'
-      ? (cfg.summaryEn ||
-          (presetKey === 'NEW_09A_CHG'
-            ? 'Loaded [New Cell 0.9A Init]: Mode 0 Charge · 0.90A Fixed · 1.65V · -ΔV=5mV · Trickle=OFF · 90Min · 55°C (-C)'
-            : presetKey === 'MATCH_10A_DIS'
-              ? 'Loaded [1.0A Match Discharge]: Mode 1 Discharge · 1.00A Constant · Cut 0.90V · 60°C (-D)'
-              : 'Loaded [Pre-Race 1.2A Peak]: Mode 0 Charge · 1.20A Fixed · 1.65V · -ΔV=4mV · Trickle=OFF · 60Min · 55°C (-C)'))
-      : cfg.summary;
     noteEl.textContent = sumTxt;
   }
   if (!silent) {
-    showToast(noteEl ? noteEl.textContent : cfg.summary, 'success');
+    showToast(sumTxt, 'success');
   }
   return true;
 }

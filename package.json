@@ -1,6 +1,6 @@
 {
   "name": "hrcmatcher",
-  "version": "6.2.0",
+  "version": "6.3.0",
   "private": true,
   "description": "SkyRC Mini-Z 800HV Studio — WebBLE & Capacitor Android App",
   "scripts": {
