@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SKYRC MINI-Z 800HV STUDIO (v6.3)</title>
+  <title>SKYRC MINI-Z 800HV STUDIO (v6.3.1)</title>
   <style>
     :root {
       --bg-0: #06080d;
@@ -520,7 +520,7 @@
       <div>
         <div class="brand-title">
           <span>SKYRC MINI-Z 800HV FLEET STUDIO</span>
-          <span class="pill pill-cyan">v6.3</span>
+          <span class="pill pill-cyan">v6.3.1</span>
           <span class="pill pill-green" id="hdrFleetSummary">0 ONLINE / 3 UNITS</span>
         </div>
       </div>
@@ -617,9 +617,9 @@
         <div class="flex-row" style="margin-bottom:10px; justify-content:space-between; background:rgba(0,229,255,0.05); border:1px solid rgba(0,229,255,0.22); border-radius:8px; padding:8px 10px; gap:8px;">
           <div class="flex-row" style="gap:7px; flex-wrap:wrap; align-items:center;">
             <span class="mono" style="font-size:11px; color:var(--cyan); font-weight:800;">800HV 賽前一鍵快速預設：</span>
-            <button class="btn btn-xs" id="btnPreset_MC_B_NORMAL_CHG" onclick="applyQuickCmdPreset('MC_B_NORMAL_CHG')" title="MC-B 日常標準充電：Mode 0 Charge · 1.00A Fixed · 目標 1.65V · -ΔV 4mV · Trickle 0mA · 90Min · 50°C（完成自動存 -C）">MC-B Normal Charge</button>
-            <button class="btn btn-xs" id="btnPreset_MC_T_PEAKS_CHG" onclick="applyQuickCmdPreset('MC_T_PEAKS_CHG')" title="MC-T 賽前衝頂充電（落場前 10–15 分鐘跳停微溫 40–44°C 爆發力最猛）：Mode 0 Charge · 1.50A Fixed · 目標 1.65V · -ΔV 3mV · Trickle 0mA · 60Min · 50°C（完成自動存 -C）">MC-T Peaks Charge</button>
-            <button class="btn btn-xs" id="btnPreset_MC_D_DISCHARGE" onclick="applyQuickCmdPreset('MC_D_DISCHARGE')" title="MC-D 大電流恆流放電（安全兼容 MC5000 四槽 20W 與 Pro 15W 上限）：Mode 1 Discharge · 1.80A 恆流無降流 · 截止 0.90V · 50°C（完成自動存 -D 供配對）">MC-D Discharge</button>
+            <button class="btn btn-xs" id="btnPreset_MC_B_NORMAL_CHG" onclick="applyQuickCmdPreset('MC_B_NORMAL_CHG')" title="MC-B Normal Charge：NiMH · Charge 1.50A · Target 1.47V · -ΔV 5mV · Capacity Off · Keep Volt Off · Trickle Off · Timer 60Min（自動存 -C）">MC-B Normal Charge</button>
+            <button class="btn btn-xs" id="btnPreset_MC_T_PEAKS_CHG" onclick="applyQuickCmdPreset('MC_T_PEAKS_CHG')" title="MC-T Peaks Charge：NiMH · Charge 1.80A · Target 1.65V · -ΔV 6mV · Capacity Off · Keep Volt Off · Trickle Off · Timer 30Min（自動存 -C）">MC-T Peaks Charge</button>
+            <button class="btn btn-xs" id="btnPreset_MC_D_DISCHARGE" onclick="applyQuickCmdPreset('MC_D_DISCHARGE')" title="MC-D Discharge：NiMH · Discharge 1.00A · D Cut-off 0.90V · D Cut-off Current Off (恆流) · Capacity Off · Timer 90Min（自動存 -D）">MC-D Discharge</button>
             <span style="color:var(--border-hi); user-select:none;">|</span>
             <button class="btn btn-xs btn-purple" id="btnPreset_NEW_FAST_MATCH_CD1" onclick="applyQuickCmdPreset('NEW_FAST_MATCH_CD1')" title="約 75 分鐘一次過完成新電喚醒 + 實戰放電測容：Cycle 先充後放 1 次 (C→D×1) · 1.00A 充 (-ΔV 4mV) · 休 5Min · 1.80A 恆流放至 0.90V · 50°C（完成自動存 -D 供配對）">新電極速配對 (C→D×1)</button>
             <button class="btn btn-xs" id="btnPreset_NEW_09A_CHG" onclick="applyQuickCmdPreset('NEW_09A_CHG')" title="Step 1：Mode 0 充電 · 0.90A Fixed · 目標 1.65V · -ΔV 5mV · Trickle 0mA · 90Min · 55°C（完成自動存 -C）">新電 0.9A 首充 (-C)</button>
@@ -682,7 +682,7 @@
 
           <div id="wrapCapLimit">
             <label class="f-lbl" id="lblCapLimit">容量上限 (mAh)</label>
-            <input type="number" class="input" id="cmdCapLimit" value="1000" min="100" max="50000" step="100" oninput="syncCmdPreview()" style="width:100%" />
+            <input type="number" class="input" id="cmdCapLimit" value="1000" min="0" max="50000" step="100" oninput="syncCmdPreview()" title="設為 0 = Off（關閉容量上限保護）；開啟時為 100–10000 mAh" style="width:100%" />
           </div>
 
           <div id="wrapChgA" style="display:none;">
@@ -1488,9 +1488,10 @@ const I18N_EXACT = {
   '意外斷線自動重連': 'BLE Auto-Reconnect',
   '立即儲存已勾選槽位': 'Save Checked Slots Now',
   '800HV 賽前一鍵快速預設：': '800HV Race Quick Presets:',
-  'MC-B 日常標準充電：Mode 0 Charge · 1.00A Fixed · 目標 1.65V · -ΔV 4mV · Trickle 0mA · 90Min · 50°C（完成自動存 -C）': 'MC-B Normal Charge: Mode 0 Charge · 1.00A Fixed · Target 1.65V · -ΔV 4mV · Trickle 0mA · 90Min · 50°C (auto-saves -C)',
-  'MC-T 賽前衝頂充電（落場前 10–15 分鐘跳停微溫 40–44°C 爆發力最猛）：Mode 0 Charge · 1.50A Fixed · 目標 1.65V · -ΔV 3mV · Trickle 0mA · 60Min · 50°C（完成自動存 -C）': 'MC-T Peaks Charge (finish 10–15m pre-race at 40–44°C for max punch): Mode 0 Charge · 1.50A Fixed · Target 1.65V · -ΔV 3mV · Trickle 0mA · 60Min · 50°C (auto-saves -C)',
-  'MC-D 大電流恆流放電（安全兼容 MC5000 四槽 20W 與 Pro 15W 上限）：Mode 1 Discharge · 1.80A 恆流無降流 · 截止 0.90V · 50°C（完成自動存 -D 供配對）': 'MC-D High-Rate Discharge (safe within MC5000 4-slot 20W & Pro 15W limits): Mode 1 Discharge · 1.80A Constant · Cut 0.90V · 50°C (auto-saves -D)',
+  'MC-B Normal Charge：NiMH · Charge 1.50A · Target 1.47V · -ΔV 5mV · Capacity Off · Keep Volt Off · Trickle Off · Timer 60Min（自動存 -C）': 'MC-B Normal Charge: NiMH · Charge 1.50A · Target 1.47V · -ΔV 5mV · Capacity Off · Keep Volt Off · Trickle Off · Timer 60Min (auto-saves -C)',
+  'MC-T Peaks Charge：NiMH · Charge 1.80A · Target 1.65V · -ΔV 6mV · Capacity Off · Keep Volt Off · Trickle Off · Timer 30Min（自動存 -C）': 'MC-T Peaks Charge: NiMH · Charge 1.80A · Target 1.65V · -ΔV 6mV · Capacity Off · Keep Volt Off · Trickle Off · Timer 30Min (auto-saves -C)',
+  'MC-D Discharge：NiMH · Discharge 1.00A · D Cut-off 0.90V · D Cut-off Current Off (恆流) · Capacity Off · Timer 90Min（自動存 -D）': 'MC-D Discharge: NiMH · Discharge 1.00A · D Cut-off 0.90V · D Cut-off Current Off (Constant) · Capacity Off · Timer 90Min (auto-saves -D)',
+  '設為 0 = Off（關閉容量上限保護）；開啟時為 100–10000 mAh': 'Set 0 = Off (disable capacity cut-off); active range: 100–10000 mAh',
   '新電極速配對 (C→D×1)': 'Fast New-Cell Match (C→D×1)',
   '新電 0.9A 首充 (-C)': 'New Cell 0.9A Init (-C)',
   '1.0A 恆流測配放電 (-D)': '1.0A Match Discharge (-D)',
@@ -2161,7 +2162,7 @@ const SkyRCProto = {
     batteryType = 0x03,
     mc5kChemSpec = null
   }) {
-    const safeCap = Math.max(100, Math.round(capacityMah / 100) * 100);
+    const safeCap = capacityMah <= 0 ? 0 : Math.max(100, Math.round(capacityMah / 100) * 100);
     const safeChg = Math.max(50, Math.round(chargeMa / 50) * 50);
     const safeDis = Math.max(50, Math.round(dischargeMa / 50) * 50);
     const safeTemp = tempCutC >= 71 ? 71 : Math.max(50, Math.min(70, Math.round(tempCutC)));
@@ -4138,53 +4139,53 @@ const QUICK_CMD_PRESETS = {
   MC_B_NORMAL_CHG: {
     label: 'MC-B Normal Charge',
     modeCode: '0',
-    chgA: '1.00',
+    chgA: '1.50',
     disA: '1.00',
-    inCutV: '1.65',
+    inCutV: '1.47',
     outCutV: '0.90',
-    capLimit: '1000',
-    deltaV: '4',
+    capLimit: '0',
+    deltaV: '5',
     trickleMa: '0',
     currentMode: 'FIXED',
-    timerMin: '90',
-    tempCut: '50',
+    timerMin: '60',
+    tempCut: '71',
     noLinear: true,
-    summary: '已載入【MC-B Normal Charge】：Mode 0 充電 · 1.00A Fixed · 目標 1.65V · -ΔV=4mV · Trickle=OFF (0mA) · 90Min · 50°C（完成自動存 -C）',
-    summaryEn: 'Loaded [MC-B Normal Charge]: Mode 0 Charge · 1.00A Fixed · Target 1.65V · -ΔV=4mV · Trickle=OFF · 90Min · 50°C (auto-saves -C)'
+    summary: '已載入【MC-B Normal Charge】：NiMH Charge · 1.50A · Target 1.47V · -ΔV=5mV · Capacity=Off · Keep Volt=Off · Trickle=Off · Timer=60Min（自動存 -C）',
+    summaryEn: 'Loaded [MC-B Normal Charge]: NiMH Charge · 1.50A · Target 1.47V · -ΔV=5mV · Capacity=Off · Keep Volt=Off · Trickle=Off · Timer=60Min (auto-saves -C)'
   },
   MC_T_PEAKS_CHG: {
     label: 'MC-T Peaks Charge',
     modeCode: '0',
-    chgA: '1.50',
+    chgA: '1.80',
     disA: '1.00',
     inCutV: '1.65',
     outCutV: '0.90',
-    capLimit: '1000',
-    deltaV: '3',
+    capLimit: '0',
+    deltaV: '6',
     trickleMa: '0',
     currentMode: 'FIXED',
-    timerMin: '60',
-    tempCut: '50',
+    timerMin: '30',
+    tempCut: '71',
     noLinear: true,
-    summary: '已載入【MC-T Peaks Charge】：Mode 0 衝頂快充 · 1.50A Fixed · 目標 1.65V · -ΔV=3mV · Trickle=OFF (0mA) · 60Min · 50°C（落場前 10–15 分鐘跳停微溫 40–44°C 爆發力最猛 · 自動存 -C）',
-    summaryEn: 'Loaded [MC-T Peaks Charge]: Mode 0 Peak Charge · 1.50A Fixed · Target 1.65V · -ΔV=3mV · Trickle=OFF · 60Min · 50°C (finish 10–15m pre-race for max punch · auto-saves -C)'
+    summary: '已載入【MC-T Peaks Charge】：NiMH Charge · 1.80A · Target 1.65V · -ΔV=6mV · Capacity=Off · Keep Volt=Off · Trickle=Off · Timer=30Min（自動存 -C）',
+    summaryEn: 'Loaded [MC-T Peaks Charge]: NiMH Charge · 1.80A · Target 1.65V · -ΔV=6mV · Capacity=Off · Keep Volt=Off · Trickle=Off · Timer=30Min (auto-saves -C)'
   },
   MC_D_DISCHARGE: {
     label: 'MC-D Discharge',
     modeCode: '1',
-    chgA: '1.00',
-    disA: '1.80',
+    chgA: '1.50',
+    disA: '1.00',
     inCutV: '1.65',
     outCutV: '0.90',
-    capLimit: '1000',
-    deltaV: '4',
+    capLimit: '0',
+    deltaV: '5',
     trickleMa: '0',
     currentMode: 'FIXED',
-    timerMin: '0',
-    tempCut: '50',
+    timerMin: '90',
+    tempCut: '71',
     noLinear: true,
-    summary: '已載入【MC-D Discharge】：Mode 1 放電 · 1.80A 恆流到底 (無降流) · 截止 0.90V · 50°C（安全兼容 MC5000 四槽 20W 上限 · 自動存 -D 供配對）',
-    summaryEn: 'Loaded [MC-D Discharge]: Mode 1 Discharge · 1.80A Constant · Cut 0.90V · 50°C (safe within MC5000 4-slot 20W limit · auto-saves -D)'
+    summary: '已載入【MC-D Discharge】：NiMH Discharge · 1.00A · D Cut-off 0.90V · D Cut-off Current=Off (恆流) · Capacity=Off · Timer=90Min（自動存 -D）',
+    summaryEn: 'Loaded [MC-D Discharge]: NiMH Discharge · 1.00A · D Cut-off 0.90V · D Cut-off Current=Off (Constant) · Capacity=Off · Timer=90Min (auto-saves -D)'
   },
   NEW_FAST_MATCH_CD1: {
     label: '新電極速配對 (C→D×1)',
@@ -4350,7 +4351,7 @@ function onNativeModeChange() {
   if (lblCap) {
     lblCap.textContent = (m === '2' || m === '6')
       ? tr('電池標稱容量 (mAh)', 'Nominal Capacity (mAh)')
-      : tr('容量上限 (mAh)', 'Capacity Limit (mAh)');
+      : tr('容量上限 (mAh · 0=Off)', 'Capacity Limit (mAh · 0=Off)');
   }
   syncCmdPreview();
 }
@@ -4395,7 +4396,9 @@ function gatherCurrentCmdParams() {
   const rawOutV = Number(document.getElementById('cmdOutCutV')?.value) || 0.90;
   const outStopMv = Math.max(500, Math.min(1400, Math.round(rawOutV > 20 ? rawOutV : rawOutV * 1000)));
 
-  const capacityMah = Math.max(100, Number(document.getElementById('cmdCapLimit')?.value) || 1000);
+  const capRawStr = String(document.getElementById('cmdCapLimit')?.value ?? '1000').trim();
+  const capNum = capRawStr === '' ? 1000 : Number(capRawStr);
+  const capacityMah = (Number.isFinite(capNum) && capNum <= 0) ? 0 : Math.max(100, Number.isFinite(capNum) ? capNum : 1000);
   const rawDv = Number(document.getElementById('cmdDeltaV')?.value);
   const deltaVMv = Math.max(0, Math.min(20, Number.isNaN(rawDv) ? 5 : rawDv));
   const rawTrickle = Number(document.getElementById('cmdTrickleMa')?.value);
@@ -4444,7 +4447,7 @@ function syncCmdPreview() {
         modeCode: p.modeCode,
         chargeMa: p.chargeMa,
         dischargeMa: p.dischargeMa,
-        capacityMah: Math.min(5000, p.capacityMah),
+        capacityMah: p.capacityMah <= 0 ? 0 : Math.min(5000, p.capacityMah),
         inStopMv: Math.max(1100, Math.min(1650, p.inStopMv)),
         outStopMv: Math.max(850, Math.min(1400, p.outStopMv)),
         outStopMa: p.outStopMa,
@@ -4458,12 +4461,13 @@ function syncCmdPreview() {
         turboFlag: p.turboFlag
       });
   const headHex = Array.from(f).slice(0, 12).map(toHex2).join(' ');
+  const capLabel = p.capacityMah <= 0 ? 'OFF' : `${p.capacityMah}mAh`;
   const tempLabel = p.tempCutC >= 71 ? 'OFF' : `${p.tempCutC}°C`;
   const tmrLabel = p.timerMin === 0 ? 'OFF' : `${p.timerMin}Min`;
   const curSummary = p.modeCode === 1
     ? `D=${(p.dischargeMa / 1000).toFixed(2)}A · Cut=${(p.outStopMv / 1000).toFixed(2)}V`
     : `C=${(p.chargeMa / 1000).toFixed(2)}A(${p.currentMode === 'IR_AUTO' ? 'IR Auto' : 'Fixed'}) · Target=${(p.inStopMv / 1000).toFixed(2)}V · -ΔV=${p.deltaVMv}mV`;
-  el.textContent = `${tr('封包', 'Packet')} (${f.length}B): ${headHex} ... | ${curSummary} · Timer=${tmrLabel} · Temp=${tempLabel} · Checksum=0x${toHex2(f[f.length - 1])}`;
+  el.textContent = `${tr('封包', 'Packet')} (${f.length}B): ${headHex} ... | ${curSummary} · Cap=${capLabel} · Timer=${tmrLabel} · Temp=${tempLabel} · Checksum=0x${toHex2(f[f.length - 1])}`;
 }
 
 function onAutoSaveToggleChange(enabled) {
@@ -5314,14 +5318,17 @@ async function sendStartToSlot(unit, slotIdx, p, resumeCtx = null) {
         ? Math.min(5000, Math.max(100, Math.round(p.maxBoostMah / 100) * 100))
         : 0;
       const maxCapAllowed = (isPro || isOcta) ? 5000 : (isMc5000 ? 10000 : 50000);
-      const rawCapRounded = Math.max(100, Math.round(p.capacityMah / 100) * 100);
-      const safeCapMah = Math.min(maxCapAllowed, Math.max(rawCapRounded, safeMaxBoost));
+      const isCapOff = p.capacityMah <= 0 && p.modeCode !== 2 && p.modeCode !== 6 && safeMaxBoost === 0;
+      const rawCapRounded = isCapOff
+        ? (isMc5000 ? 0 : 5000)
+        : Math.max(100, Math.round((p.capacityMah > 0 ? p.capacityMah : 800) / 100) * 100);
+      const safeCapMah = rawCapRounded === 0 ? 0 : Math.min(maxCapAllowed, Math.max(rawCapRounded, safeMaxBoost));
       // On MC5000 Break-in (mode 2), Manual p.13/p.16 specifies 0.1C charge & 0.2C discharge
       const effChgMa = (isMc5000 && p.modeCode === 2)
-        ? Math.max(50, Math.min(def.maxChargeMa, Math.round((safeCapMah * 0.1) / 50) * 50))
+        ? Math.max(50, Math.min(def.maxChargeMa, Math.round(((safeCapMah || 800) * 0.1) / 50) * 50))
         : chgCapped;
       const effDisMa = (isMc5000 && p.modeCode === 2)
-        ? Math.max(50, Math.min(def.maxDischargeMa, Math.round((safeCapMah * 0.2) / 50) * 50))
+        ? Math.max(50, Math.min(def.maxDischargeMa, Math.round(((safeCapMah || 800) * 0.2) / 50) * 50))
         : disCapped;
       const rawTrickle = Math.round(Math.max(0, Math.min(isPro ? 100 : 300, p.trickleMa)) / 10) * 10;
       const safeTrickleMa = (isMc5000 && rawTrickle > 0 && rawTrickle < 50) ? 50 : rawTrickle;
@@ -5362,7 +5369,7 @@ async function sendStartToSlot(unit, slotIdx, p, resumeCtx = null) {
       };
 
       const modeLogName = getUnitHwModeName(unit, effModeCode);
-      const startLogLabel = `Start 0x94 CH${slotIdx + 1} (${isOcta ? 'Ch' : 'Mask'}=0x${toHex2(maskByte)}, ${isMc5000 ? 'Chem=' + (MC5000_CHEM_NAMES[targetMc5kChem] || 'NiMH') + '(0x' + toHex2(targetMc5kChem) + '), ' : ''}Task=${modeLogName}(0x${toHex2(effModeCode)}), Chg=${(effChgMa / 1000).toFixed(2)}A[${p.currentMode}], Dis=${(effDisMa / 1000).toFixed(2)}A, Target=${(safeInMv / 1000).toFixed(2)}V, Cut=${(safeOutMv / 1000).toFixed(2)}V, -dV=${safeDeltaVMv}mV, Timer=${p.timerMin === 0 ? 'OFF' : p.timerMin + 'Min'}, Temp=${p.tempCutC >= 71 ? 'OFF' : p.tempCutC + 'C'})`;
+      const startLogLabel = `Start 0x94 CH${slotIdx + 1} (${isOcta ? 'Ch' : 'Mask'}=0x${toHex2(maskByte)}, ${isMc5000 ? 'Chem=' + (MC5000_CHEM_NAMES[targetMc5kChem] || 'NiMH') + '(0x' + toHex2(targetMc5kChem) + '), ' : ''}Task=${modeLogName}(0x${toHex2(effModeCode)}), Cap=${safeCapMah === 0 ? 'OFF' : safeCapMah + 'mAh'}, Chg=${(effChgMa / 1000).toFixed(2)}A[${p.currentMode}], Dis=${(effDisMa / 1000).toFixed(2)}A, Target=${(safeInMv / 1000).toFixed(2)}V, Cut=${(safeOutMv / 1000).toFixed(2)}V, -dV=${safeDeltaVMv}mV, Timer=${p.timerMin === 0 ? 'OFF' : p.timerMin + 'Min'}, Temp=${p.tempCutC >= 71 ? 'OFF' : p.tempCutC + 'C'})`;
 
       if (isMc5000) {
         const mcOk = await dispatchMc5000Safe44BStart(unit, slotIdx, maskByte, base94Params, startLogLabel, targetMc5kChem);
