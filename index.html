@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SKYRC MINI-Z 800HV STUDIO (v6.5.1)</title>
+  <title>SKYRC MINI-Z 800HV STUDIO (v6.6)</title>
   <style>
     :root {
       --bg-0: #06080d;
@@ -1016,6 +1016,16 @@
     @media (max-width: 359px) {
       .t-vault-metrics { grid-template-columns: minmax(0, 1fr); }
     }
+    .t-vault-metrics-4 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+    @media (min-width: 560px) {
+      .t-vault-metrics-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
 
     .t-kpi-grid {
       display: grid;
@@ -1192,7 +1202,7 @@
       <div>
         <div class="brand-title">
           <span>SKYRC MINI-Z 800HV FLEET STUDIO</span>
-          <span class="pill pill-cyan">v6.5.1</span>
+          <span class="pill pill-cyan">v6.6</span>
           <span class="pill pill-green" id="hdrFleetSummary">0 ONLINE / 3 UNITS</span>
         </div>
       </div>
@@ -1594,6 +1604,7 @@
                 <th class="sortable" onclick="setVaultSort('capacity')">CAP (mAh) ↕</th>
                 <th class="sortable" onclick="setVaultSort('ir')">IR (mΩ) ↕</th>
                 <th class="sortable" onclick="setVaultSort('vAvg3m')">3min V_avg ↕</th>
+                <th class="sortable" onclick="setVaultSort('vAvg8m')">8min V_avg ↕</th>
                 <th class="sortable" onclick="setVaultSort('vAvg')">Full V_avg ↕</th>
                 <th class="sortable" onclick="setVaultSort('energyMwh')">ENERGY (mWh) ↕</th>
                 <th class="sortable" onclick="setVaultSort('peakTemp')">TEMP (°C) ↕</th>
@@ -1618,6 +1629,7 @@
           <div class="panel-title">
             <span>KYOSHO SPEED HOUSE 800HV — MINI-Z 組合優化配對引擎</span>
             <span class="pill pill-green" id="matcherPoolBadge">0 粒候選電池</span>
+            <span class="pill pill-cyan" id="weightSumBadge">權重合計: 100%</span>
           </div>
           <div class="flex-row">
             <button class="btn btn-xs btn-green" onclick="exportMatchedCsv()">匯出配對表 CSV</button>
@@ -1625,8 +1637,6 @@
             <button class="btn btn-xs btn-rose" onclick="unlockAllPacks()">解鎖全部已鎖定車組</button>
           </div>
         </div>
-
-
 
         <div class="form-grid">
           <div>
@@ -1655,18 +1665,28 @@
           </div>
 
           <div>
-            <label class="f-lbl">內阻 IR 權重 (%)</label>
-            <input type="number" class="input" id="wIrInput" value="35" min="0" max="100" style="width:100%" />
+            <label class="f-lbl">內阻 IR 權重 (%) <span style="color:var(--text-2); font-weight:400;">0=不選</span></label>
+            <input type="number" class="input" id="wIrInput" value="35" min="0" max="100" oninput="onMatcherWeightInput()" style="width:100%" title="0% 代表不選取此因素參與排列" />
           </div>
 
           <div>
-            <label class="f-lbl">均壓 V_avg 權重 (%)</label>
-            <input type="number" class="input" id="wVoltInput" value="25" min="0" max="100" style="width:100%" />
+            <label class="f-lbl">3m 均壓權重 (%) <span style="color:var(--text-2); font-weight:400;">0=不選</span></label>
+            <input type="number" class="input" id="wV3mInput" value="10" min="0" max="100" oninput="onMatcherWeightInput()" style="width:100%" title="頭 3 分鐘 (0–180s) 平均電壓權重；設 0% 即不選取" />
           </div>
 
           <div>
-            <label class="f-lbl">容量 mAh 權重 (%)</label>
-            <input type="number" class="input" id="wCapInput" value="40" min="0" max="100" style="width:100%" />
+            <label class="f-lbl">8m 均壓權重 (%) <span style="color:var(--text-2); font-weight:400;">0=不選</span></label>
+            <input type="number" class="input" id="wV8mInput" value="25" min="0" max="100" oninput="onMatcherWeightInput()" style="width:100%" title="頭 8 分鐘 (0–480s) 平均電壓權重；設 0% 即不選取" />
+          </div>
+
+          <div>
+            <label class="f-lbl">Full 全程均壓 (%) <span style="color:var(--text-2); font-weight:400;">0=不選</span></label>
+            <input type="number" class="input" id="wVFullInput" value="0" min="0" max="100" oninput="onMatcherWeightInput()" style="width:100%" title="全程放電 Full V_avg 權重；設 0% 即不選取" />
+          </div>
+
+          <div>
+            <label class="f-lbl">容量 mAh 權重 (%) <span style="color:var(--text-2); font-weight:400;">0=不選</span></label>
+            <input type="number" class="input" id="wCapInput" value="30" min="0" max="100" oninput="onMatcherWeightInput()" style="width:100%" title="0% 代表不選取容量參與排列" />
           </div>
 
           <div>
@@ -1846,7 +1866,7 @@
 
   </main>
 
-  <!-- ==================== PHONE & IPAD TOUCH EDITION SHELL (v6.5.1) ==================== -->
+  <!-- ==================== PHONE & IPAD TOUCH EDITION SHELL (v6.6) ==================== -->
   <div id="touchAppShell" class="touch-shell" aria-label="Phone and iPad Touch Interface">
     <header class="t-header">
       <div class="t-brand">
@@ -1854,7 +1874,7 @@
         <div>
           <div class="t-brand-title">
             <span id="tHdrAppTitle">800HV TOUCH</span>
-            <span class="pill pill-cyan">v6.5.1</span>
+            <span class="pill pill-cyan">v6.6</span>
             <button class="pill pill-green" id="tHdrOnlineBtn" onclick="switchTouchTab('chargers')" style="cursor:pointer; font-size:11px; padding:3px 9px;">0 / 0 ONLINE</button>
           </div>
         </div>
@@ -2155,6 +2175,8 @@
                 <option value="ir:asc">排序：內阻 IR 低→高 ↑</option>
                 <option value="capacity:desc">排序：容量 mAh 高→低 ↓</option>
                 <option value="vAvg3m:desc">排序：3m 均壓 高→低 ↓</option>
+                <option value="vAvg8m:desc">排序：8m 均壓 高→低 ↓</option>
+                <option value="vAvg:desc">排序：Full 均壓 高→低 ↓</option>
               </select>
             </div>
             <div>
@@ -2241,18 +2263,30 @@
           </div>
 
           <div id="tMatchAdvDrawer" class="t-drawer" style="margin-bottom:10px;">
+            <div style="margin-bottom:9px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+              <span class="pill pill-cyan" id="tWeightSumBadge" style="font-size:11.5px; padding:4px 10px;">權重合計: 100%</span>
+              <span class="mono" style="font-size:11px; color:#8fa3c4;">設 0% = 不選取該因素</span>
+            </div>
             <div class="t-form-grid">
               <div>
                 <label class="t-lbl">內阻 IR 權重 (%)</label>
                 <input type="number" id="tWIr" class="t-input" value="35" min="0" max="100" style="width:100%" oninput="syncTouchMatcherField('wIrInput', this.value)" />
               </div>
               <div>
-                <label class="t-lbl">均壓 V_avg 權重 (%)</label>
-                <input type="number" id="tWVolt" class="t-input" value="25" min="0" max="100" style="width:100%" oninput="syncTouchMatcherField('wVoltInput', this.value)" />
+                <label class="t-lbl">3m 均壓權重 (%) 0=不選</label>
+                <input type="number" id="tWV3m" class="t-input" value="10" min="0" max="100" style="width:100%" oninput="syncTouchMatcherField('wV3mInput', this.value)" />
+              </div>
+              <div>
+                <label class="t-lbl">8m 均壓權重 (%) 0=不選</label>
+                <input type="number" id="tWV8m" class="t-input" value="25" min="0" max="100" style="width:100%" oninput="syncTouchMatcherField('wV8mInput', this.value)" />
+              </div>
+              <div>
+                <label class="t-lbl">Full 全程均壓 (%) 0=不選</label>
+                <input type="number" id="tWVFull" class="t-input" value="0" min="0" max="100" style="width:100%" oninput="syncTouchMatcherField('wVFullInput', this.value)" />
               </div>
               <div>
                 <label class="t-lbl">容量 mAh 權重 (%)</label>
-                <input type="number" id="tWCap" class="t-input" value="40" min="0" max="100" style="width:100%" oninput="syncTouchMatcherField('wCapInput', this.value)" />
+                <input type="number" id="tWCap" class="t-input" value="30" min="0" max="100" style="width:100%" oninput="syncTouchMatcherField('wCapInput', this.value)" />
               </div>
               <div>
                 <label class="t-lbl">淘汰內阻上限 Max IR (mΩ)</label>
@@ -3033,6 +3067,8 @@ const I18N_EXACT = {
   '排序：內阻 IR 低→高 ↑': 'Sort: IR Low→High ↑',
   '排序：容量 mAh 高→低 ↓': 'Sort: Capacity High→Low ↓',
   '排序：3m 均壓 高→低 ↓': 'Sort: 3m Avg Volt High→Low ↓',
+  '排序：8m 均壓 高→低 ↓': 'Sort: 8m Avg Volt High→Low ↓',
+  '排序：Full 均壓 高→低 ↓': 'Sort: Full Avg Volt High→Low ↓',
   '全部叉電器型號': 'All Charger Models',
   '全部編組狀態': 'All Pack Status',
   '未編組散電': 'Available Only',
@@ -3054,6 +3090,19 @@ const I18N_EXACT = {
   '解鎖全部': 'Unlock All',
   '內阻 IR 權重 (%)': 'IR Weight (%)',
   '均壓 V_avg 權重 (%)': 'V_avg Weight (%)',
+  '3m 均壓權重 (%)': '3m V_avg Weight (%)',
+  '8m 均壓權重 (%)': '8m V_avg Weight (%)',
+  'Full 全程均壓 (%)': 'Full V_avg Weight (%)',
+  '3m 均壓權重 (%) 0=不選': '3m V_avg (%) 0=Off',
+  '8m 均壓權重 (%) 0=不選': '8m V_avg (%) 0=Off',
+  'Full 全程均壓 (%) 0=不選': 'Full V_avg (%) 0=Off',
+  '0=不選': '0=Off',
+  '設 0% = 不選取該因素': 'Set 0% = Exclude factor',
+  '0% 代表不選取此因素參與排列': '0% excludes this factor from matching',
+  '頭 3 分鐘 (0–180s) 平均電壓權重；設 0% 即不選取': 'First 3-min (0–180s) avg voltage weight; 0% = excluded',
+  '頭 8 分鐘 (0–480s) 平均電壓權重；設 0% 即不選取': 'First 8-min (0–480s) avg voltage weight; 0% = excluded',
+  '全程放電 Full V_avg 權重；設 0% 即不選取': 'Full-run V_avg weight; 0% = excluded',
+  '0% 代表不選取容量參與排列': '0% excludes capacity from matching',
   '容量 mAh 權重 (%)': 'Cap Weight (%)',
   '淘汰內阻上限 Max IR (mΩ)': 'Max IR Cutoff (mΩ)',
   '淘汰容量下限 Min (mAh)': 'Min Cap Cutoff (mAh)',
@@ -3082,6 +3131,7 @@ function initStaticI18nCatalog() {
     'vaultTableBody', 'matchedPacksContainer', 'leftoverCellsBox', 'hexStreamBox',
     'byteInspectorGrid', 'decodedSummaryBox', 'liveGattTreeLabel', 'discoveredOpcodesBox',
     'inspectorGrid', 'offsetEditorGrid', 'touchSuggestMsg',
+    'weightSumBadge', 'tWeightSumBadge',
     'tAlertZone', 'tUnitFilterRail', 'tLiveSlotsGrid', 'tModelAddGrid', 'tFleetUnitsGrid',
     'tVaultCardsGrid', 'tMatchedPacksGrid', 'tLeftoverCellsCard', 'tMatcherSummaryLine',
     'tBtnStartChecked', 'tHdrOnlineBtn', 'tNextIdBadge', 'tActiveCmdSummary',
@@ -3166,6 +3216,7 @@ function setAppLang(lang) {
   checkEnvironment();
   checkTouchSuggestBanner();
   renderAll();
+  if (typeof updateMatcherWeightSumBadge === 'function') updateMatcherWeightSumBadge();
   if (typeof syncClassicToTouchControls === 'function') syncClassicToTouchControls();
   if (state.lastMatchedPacks && state.lastMatchedPacks.length > 0) {
     const pCnt = state.lastMatchedPacks.length;
@@ -3334,6 +3385,9 @@ function createSlotState(unitId, modelKey, idx, savedCellId) {
     vSum3m: 0,
     vCount3m: 0,
     vAvg3m: null,
+    vSum8m: 0,
+    vCount8m: 0,
+    vAvg8m: null,
     v0: null,
     v10s: null,
     runActive: false,
@@ -5442,7 +5496,7 @@ function updateSlotMetricsFromSample(unit, slot, { vMv, cMa, capMah, hwElapsedSe
       // If resuming after a mid-run BLE disconnect, keep prior 0-180s 3M V_avg & snapshot intact!
       if (!slot._disconnectedMidRun) {
         slot.lastRunSnapshot = null;
-        slot._stageStartElapsedSec = (slot.elapsedSec || 0) <= 5 ? 0 : (slot.elapsedSec || 0);
+        slot._stageStartElapsedSec = 0;
         slot._prevStageCarryCap = 0;
       }
     }
@@ -5487,6 +5541,9 @@ function updateSlotMetricsFromSample(unit, slot, { vMv, cMa, capMah, hwElapsedSe
       slot.vSum3m = 0;
       slot.vCount3m = 0;
       slot.vAvg3m = null;
+      slot.vSum8m = 0;
+      slot.vCount8m = 0;
+      slot.vAvg8m = null;
       slot.peakTemp = slot.temp ?? null;
       slot.curve = [];
       slot.lastRunSnapshot = null;
@@ -5520,10 +5577,16 @@ function updateSlotMetricsFromSample(unit, slot, { vMv, cMa, capMah, hwElapsedSe
         slot.vAvg3m = slot.vSum3m / slot.vCount3m;
       }
 
+      if (stageElapsed <= 480) {
+        slot.vSum8m += slot.voltage;
+        slot.vCount8m += 1;
+        slot.vAvg8m = slot.vSum8m / slot.vCount8m;
+      }
+
       const lastPt = slot.curve[slot.curve.length - 1];
       if (!lastPt || lastPt.t !== stageElapsed) {
         slot.curve.push({ t: stageElapsed, v: +slot.voltage.toFixed(3), ma: Math.round(slot.currentMa) });
-        if (slot.curve.length > 480) slot.curve.shift();
+        if (slot.curve.length > 600) slot.curve.shift();
       }
     }
 
@@ -5542,9 +5605,10 @@ function updateSlotMetricsFromSample(unit, slot, { vMv, cMa, capMah, hwElapsedSe
       ir: (slot.ir !== null && slot.ir > 0) ? slot.ir : (prevSnap.ir ?? null),
       vAvg: slot.vAvg !== null ? slot.vAvg : (prevSnap.vAvg ?? slot.voltage),
       vAvg3m: slot.vAvg3m !== null ? slot.vAvg3m : (prevSnap.vAvg3m ?? slot.vAvg ?? slot.voltage),
+      vAvg8m: slot.vAvg8m !== null ? slot.vAvg8m : (prevSnap.vAvg8m ?? slot.vAvg ?? slot.voltage),
       peakTemp: slot.peakTemp !== null ? slot.peakTemp : (slot.temp ?? prevSnap.peakTemp ?? null),
       elapsedSec: stageElapsed > 0 ? stageElapsed : (prevSnap.elapsedSec ?? 0),
-      curve: slot.curve.length ? slot.curve.slice(-120) : (prevSnap.curve || []),
+      curve: slot.curve.length ? slot.curve.slice(-160) : (prevSnap.curve || []),
       updatedAt: Date.now()
     };
   } else if ((wasRunActive || ACTIVE_RUN_STATES.has(prevStatus)) && !slot.runSaved) {
@@ -6795,6 +6859,7 @@ async function sendStartToSlot(unit, slotIdx, p, resumeCtx = null) {
     checkSlots.forEach(sl => {
       sl.vSum = 0; sl.vCount = 0; sl.vAvg = null;
       sl.vSum3m = 0; sl.vCount3m = 0; sl.vAvg3m = null;
+      sl.vSum8m = 0; sl.vCount8m = 0; sl.vAvg8m = null;
       sl.v0 = null; sl.v10s = null; sl.elapsedSec = 0;
       sl._stageStartElapsedSec = 0;
       sl._stageSavedForSnap = false;
@@ -7076,6 +7141,26 @@ async function stopEntireFleet() {
 
 /* ==================== BATTERY VAULT OPERATIONS (AUTO-SAVE + SAME-ID UPSERT) ==================== */
 
+function resolveCellV3m(c) {
+  if (!c) return 0;
+  if (typeof c.vAvg3m === 'number' && c.vAvg3m > 0) return c.vAvg3m;
+  return Number(c.vAvg3m || c.vAvg || 0);
+}
+
+function resolveCellV8m(c) {
+  if (!c) return 0;
+  if (typeof c.vAvg8m === 'number' && c.vAvg8m > 0) return c.vAvg8m;
+  const parsed = Number(c.vAvg8m);
+  if (Number.isFinite(parsed) && parsed > 0) return parsed;
+  if (Array.isArray(c.curve) && c.curve.length >= 2) {
+    const pts8 = c.curve.filter(pt => pt && typeof pt.t === 'number' && pt.t <= 480 && pt.v > 0);
+    if (pts8.length >= 2) {
+      return +(pts8.reduce((s, p) => s + p.v, 0) / pts8.length).toFixed(3);
+    }
+  }
+  return Number(c.vAvg || c.vAvg3m || 0);
+}
+
 /**
  * Upsert into `state.vault` by normalized `cellId`:
  * - If a battery with the same `cellId` already exists, overwrites it with the latest
@@ -7084,6 +7169,9 @@ async function stopEntireFleet() {
  *   existing record already had a real IR reading, retains the prior valid IR.
  */
 function upsertVaultRecord(rec, hasMeasuredIr = true, isCompletedDone = false, preserveExistingLoadVoltages = false) {
+  if (!(rec.vAvg8m > 0)) {
+    rec.vAvg8m = +Number(resolveCellV8m(rec) || rec.vAvg || rec.vAvg3m || 1.22).toFixed(3);
+  }
   const normKey = String(rec.cellId || '').trim().toLowerCase();
   const existingMatches = normKey
     ? state.vault.filter(x => String(x.cellId || '').trim().toLowerCase() === normKey)
@@ -7103,9 +7191,10 @@ function upsertVaultRecord(rec, hasMeasuredIr = true, isCompletedDone = false, p
       rec.peakTemp = primaryExisting.peakTemp;
     }
     // If syncing final DONE capacity/IR after a BLE disconnect (where live curve samples were missed),
-    // preserve the authentic load `vAvg3m`, `vAvg`, and `curve` captured during the active run before disconnect!
+    // preserve the authentic load `vAvg3m`, `vAvg8m`, `vAvg`, and `curve` captured during the active run before disconnect!
     if (preserveExistingLoadVoltages && primaryExisting) {
       if (primaryExisting.vAvg3m > 0) rec.vAvg3m = primaryExisting.vAvg3m;
+      if (primaryExisting.vAvg8m > 0) rec.vAvg8m = primaryExisting.vAvg8m;
       if (primaryExisting.vAvg > 0) rec.vAvg = primaryExisting.vAvg;
       if ((!rec.curve || !rec.curve.length) && primaryExisting.curve && primaryExisting.curve.length) {
         rec.curve = primaryExisting.curve;
@@ -7117,6 +7206,7 @@ function upsertVaultRecord(rec, hasMeasuredIr = true, isCompletedDone = false, p
       rec.capacity = primaryExisting.capacity;
       if (primaryExisting.ir > 0) rec.ir = primaryExisting.ir;
       if (primaryExisting.vAvg3m > 0) rec.vAvg3m = primaryExisting.vAvg3m;
+      if (primaryExisting.vAvg8m > 0) rec.vAvg8m = primaryExisting.vAvg8m;
       if (primaryExisting.vAvg > 0) rec.vAvg = primaryExisting.vAvg;
       if (primaryExisting.curve && primaryExisting.curve.length) rec.curve = primaryExisting.curve;
       rec.isPartialDisconnect = false;
@@ -7151,14 +7241,16 @@ function saveSnapshotStageToVault(unit, slot, stageSnap, reasonLabel = '循環�
   const liveV = stageSnap.voltage ?? slot.voltage ?? 1.22;
   const rawVAvg = stageSnap.vAvg || liveV || 1.22;
   const rawV3m = stageSnap.vAvg3m || rawVAvg;
+  const rawV8m = stageSnap.vAvg8m || rawVAvg;
   const measuredIr = (stageSnap.ir !== null && stageSnap.ir !== undefined && stageSnap.ir > 0)
     ? stageSnap.ir
     : ((slot.ir !== null && slot.ir > 0) ? slot.ir : null);
 
   const vAvgFinal = +Number(rawVAvg).toFixed(3);
   const vAvg3mFinal = +Number(rawV3m).toFixed(3);
+  const vAvg8mFinal = +Number(rawV8m).toFixed(3);
   const irFinal = measuredIr !== null ? +Number(measuredIr).toFixed(1) : null;
-  const curveFinal = (stageSnap.curve && stageSnap.curve.length) ? stageSnap.curve.slice(-120) : [];
+  const curveFinal = (stageSnap.curve && stageSnap.curve.length) ? stageSnap.curve.slice(-160) : [];
   const detectedKind = stageSnap.runKind === 'C'
     ? 'C'
     : (stageSnap.runKind === 'D' ? 'D' : inferRecordKind(stageSnap.modeLabel, vAvgFinal, stageSnap.cellId || slot.cellId));
@@ -7184,6 +7276,7 @@ function saveSnapshotStageToVault(unit, slot, stageSnap, reasonLabel = '循環�
     ir: irFinal,
     vAvg: vAvgFinal,
     vAvg3m: vAvg3mFinal,
+    vAvg8m: vAvg8mFinal,
     energyMwh: Math.round(capFinal * vAvgFinal),
     peakTemp: peakTempFinal,
     assignedPack: '',
@@ -7199,8 +7292,8 @@ function saveSnapshotStageToVault(unit, slot, stageSnap, reasonLabel = '循環�
     refreshMatcherEligibleCount();
     const irDisp = rec.ir !== null && rec.ir > 0 ? `${rec.ir}mΩ` : '待測(無IR)';
     const tag = wasOverwritten ? `[自動覆蓋 · ${reasonLabel}]` : `[自動入庫 · ${reasonLabel}]`;
-    appendHexLog(unit.unitId, unit.nickname, 'SYS', [], `${tag} ${rec.cellId} -> Cap=${rec.capacity}mAh, IR=${irDisp}, 3m=${rec.vAvg3m}V, Full=${rec.vAvg}V`);
-    showToast(`${tag} ${rec.cellId} (${irDisp} · ${rec.capacity}mAh · 3m:${rec.vAvg3m}V)`, 'success');
+    appendHexLog(unit.unitId, unit.nickname, 'SYS', [], `${tag} ${rec.cellId} -> Cap=${rec.capacity}mAh, IR=${irDisp}, 3m=${rec.vAvg3m}V, 8m=${rec.vAvg8m}V, Full=${rec.vAvg}V`);
+    showToast(`${tag} ${rec.cellId} (${irDisp} · ${rec.capacity}mAh · 3m:${rec.vAvg3m}V · 8m:${rec.vAvg8m}V)`, 'success');
   }
   return true;
 }
@@ -7267,14 +7360,16 @@ function saveSlotRecordToVault(unit, slot, isAuto = false, reasonLabel = '', sil
   const useSnap = snap && (!ACTIVE_RUN_STATES.has(slot.status) || !slot.capacity || slot.capacity === 0);
   const rawVAvg = (useSnap ? snap.vAvg : slot.vAvg) || slot.vAvg || snap?.vAvg || liveV || 1.22;
   const rawV3m = (useSnap ? snap.vAvg3m : slot.vAvg3m) || slot.vAvg3m || snap?.vAvg3m || rawVAvg;
+  const rawV8m = (useSnap ? snap.vAvg8m : slot.vAvg8m) || slot.vAvg8m || snap?.vAvg8m || rawVAvg;
   const rawCap = (slot.capacity !== null && slot.capacity > 0) ? slot.capacity : (snap?.capacity ?? slot.capacity ?? 0);
   const measuredIr = (slot.ir !== null && slot.ir > 0) ? slot.ir : (snap?.ir ?? null);
 
   const vAvgFinal = +Number(rawVAvg).toFixed(3);
   const vAvg3mFinal = +Number(rawV3m).toFixed(3);
+  const vAvg8mFinal = +Number(rawV8m).toFixed(3);
   const capFinal = Math.round(rawCap || 0);
   const irFinal = measuredIr !== null ? +Number(measuredIr).toFixed(1) : null; // Never fabricate 20.0 mΩ when hardware reports 0!
-  const curveFinal = (slot.curve && slot.curve.length) ? slot.curve.slice(-120) : (snap?.curve ? snap.curve.slice(-120) : []);
+  const curveFinal = (slot.curve && slot.curve.length) ? slot.curve.slice(-160) : (snap?.curve ? snap.curve.slice(-160) : []);
   const modeFinal = (useSnap && snap.modeLabel && slot.status === 'IDLE') ? snap.modeLabel : (slot.modeLabel || snap?.modeLabel || slot.status);
   const peakTempFinal = slot.peakTemp !== null ? slot.peakTemp : (slot.temp ?? snap?.peakTemp ?? null); // Never fabricate 30C when charger has no per-slot NTC sensor
 
@@ -7302,6 +7397,7 @@ function saveSlotRecordToVault(unit, slot, isAuto = false, reasonLabel = '', sil
     ir: irFinal,
     vAvg: vAvgFinal,
     vAvg3m: vAvg3mFinal,
+    vAvg8m: vAvg8mFinal,
     energyMwh: Math.round(capFinal * vAvgFinal),
     peakTemp: peakTempFinal,
     assignedPack: '',
@@ -7322,8 +7418,8 @@ function saveSlotRecordToVault(unit, slot, isAuto = false, reasonLabel = '', sil
     const tag = isAuto
       ? (wasOverwritten ? `[自動覆蓋 · ${reasonLabel || '停止'}]` : `[自動入庫 · ${reasonLabel || '停止'}] `)
       : (wasOverwritten ? '[手動覆蓋更新]' : '[手動入庫]');
-    appendHexLog(unit.unitId, unit.nickname, 'SYS', [], `${tag.trim()} ${rec.cellId} -> Cap=${rec.capacity}mAh, IR=${irDisp}, 3m=${rec.vAvg3m}V, Full=${rec.vAvg}V`);
-    showToast(`${tag.trim()} ${rec.cellId} (${irDisp} · ${rec.capacity}mAh · 3m:${rec.vAvg3m}V)`, 'success');
+    appendHexLog(unit.unitId, unit.nickname, 'SYS', [], `${tag.trim()} ${rec.cellId} -> Cap=${rec.capacity}mAh, IR=${irDisp}, 3m=${rec.vAvg3m}V, 8m=${rec.vAvg8m}V, Full=${rec.vAvg}V`);
+    showToast(`${tag.trim()} ${rec.cellId} (${irDisp} · ${rec.capacity}mAh · 3m:${rec.vAvg3m}V · 8m:${rec.vAvg8m}V)`, 'success');
   }
   return true;
 }
@@ -7414,10 +7510,11 @@ function openEditVaultCellModal(uid) {
         </div>
         <div><label class="f-lbl">最終容量 Capacity (mAh) *</label><input id="eCap" type="number" class="input" value="${c.capacity}" style="width:100%" /></div>
         <div><label class="f-lbl">實測內阻 IR (mΩ) *</label><input id="eIr" type="number" step="0.1" class="input" value="${c.ir ?? ''}" style="width:100%" /></div>
-        <div><label class="f-lbl">頭 3 分鐘均壓 3M V_avg (V)</label><input id="eV3m" type="number" step="0.001" class="input" value="${(c.vAvg3m || c.vAvg).toFixed(3)}" style="width:100%" /></div>
+        <div><label class="f-lbl">頭 3 分鐘均壓 3M V_avg (V)</label><input id="eV3m" type="number" step="0.001" class="input" value="${resolveCellV3m(c).toFixed(3)}" style="width:100%" /></div>
+        <div><label class="f-lbl">頭 8 分鐘均壓 8M V_avg (V)</label><input id="eV8m" type="number" step="0.001" class="input" value="${resolveCellV8m(c).toFixed(3)}" style="width:100%" /></div>
         <div><label class="f-lbl">全程均壓 Full V_avg (V) *</label><input id="eVavg" type="number" step="0.001" class="input" value="${c.vAvg.toFixed(3)}" style="width:100%" /></div>
         <div><label class="f-lbl">批次 Batch Tag</label><input id="eBatch" class="input" value="${esc(c.batchTag || '')}" style="width:100%" /></div>
-        <div><label class="f-lbl">實測溫度 Temp (°C) (選填)</label><input id="eTemp" type="number" step="0.1" class="input" value="${c.peakTemp ?? ''}" placeholder="-- (留空顯示 --，可填測溫槍讀數)" style="width:100%" /></div>
+        <div style="grid-column:1 / -1;"><label class="f-lbl">實測溫度 Temp (°C) (選填)</label><input id="eTemp" type="number" step="0.1" class="input" value="${c.peakTemp ?? ''}" placeholder="-- (留空顯示 --，可填測溫槍讀數)" style="width:100%" /></div>
       </div>
     `,
     `
@@ -7438,6 +7535,7 @@ function submitEditVaultCell(uid) {
   const ir = irRaw !== '' && Number(irRaw) > 0 ? +Number(irRaw).toFixed(1) : c.ir;
   const vAvg = Number(document.getElementById('eVavg').value);
   const v3m = Number(document.getElementById('eV3m').value) || vAvg;
+  const v8m = Number(document.getElementById('eV8m')?.value) || vAvg;
   if (!nextId || cap < 0 || vAvg <= 0) {
     showToast('請輸入有效的編號、容量與均壓', 'warn');
     return;
@@ -7453,6 +7551,7 @@ function submitEditVaultCell(uid) {
     ir,
     vAvg: +vAvg.toFixed(3),
     vAvg3m: +v3m.toFixed(3),
+    vAvg8m: +v8m.toFixed(3),
     energyMwh: Math.round(cap * vAvg),
     peakTemp: (function() {
       const tRaw = (document.getElementById('eTemp')?.value ?? '').trim();
@@ -7556,8 +7655,9 @@ function openManualAddModal() {
         <div><label class="f-lbl">放電容量 Capacity (mAh) *</label><input id="mCap" type="number" class="input" value="792" style="width:100%" /></div>
         <div><label class="f-lbl">負載內阻 IR (mΩ) *</label><input id="mIr" type="number" step="0.1" class="input" value="18.4" style="width:100%" /></div>
         <div><label class="f-lbl">前 3 分鐘均壓 V_avg_3m (V)</label><input id="mV3m" type="number" step="0.001" class="input" value="1.258" style="width:100%" /></div>
+        <div><label class="f-lbl">前 8 分鐘均壓 V_avg_8m (V)</label><input id="mV8m" type="number" step="0.001" class="input" value="1.246" style="width:100%" /></div>
         <div><label class="f-lbl">全程放電均壓 Full V_avg (V) *</label><input id="mVavg" type="number" step="0.001" class="input" value="1.234" style="width:100%" /></div>
-        <div><label class="f-lbl">實測溫度 Temp (°C) (選填)</label><input id="mTemp" type="number" step="0.1" class="input" value="" placeholder="-- (選填，如測溫槍讀數)" style="width:100%" /></div>
+        <div style="grid-column:1 / -1;"><label class="f-lbl">實測溫度 Temp (°C) (選填)</label><input id="mTemp" type="number" step="0.1" class="input" value="" placeholder="-- (選填，如測溫槍讀數)" style="width:100%" /></div>
       </div>
     `,
     `
@@ -7575,6 +7675,7 @@ function submitManualVaultCell() {
   const ir = Number(document.getElementById('mIr').value);
   const vAvg = Number(document.getElementById('mVavg').value);
   const v3m = Number(document.getElementById('mV3m').value) || vAvg;
+  const v8m = Number(document.getElementById('mV8m')?.value) || vAvg;
   if (!cellId || cap <= 0 || ir <= 0 || vAvg <= 0) {
     showToast('請輸入有效的編號、容量、內阻與電壓', 'warn');
     return;
@@ -7594,6 +7695,7 @@ function submitManualVaultCell() {
     ir: +ir.toFixed(1),
     vAvg: +vAvg.toFixed(3),
     vAvg3m: +v3m.toFixed(3),
+    vAvg8m: +v8m.toFixed(3),
     energyMwh: Math.round(cap * vAvg),
     peakTemp: (function() { const t = (document.getElementById('mTemp')?.value ?? '').trim(); return (t !== '' && !isNaN(Number(t)) && Number(t) > 0) ? +Number(t).toFixed(1) : null; })(),
     assignedPack: '',
@@ -7612,8 +7714,9 @@ function openBulkCsvModal() {
     '批量匯入電池 CSV (支援逗號或 Tab 分隔)',
     `
       <p style="font-size:11.5px; color:var(--text-1); margin-bottom:8px;" class="mono">
-        格式：CellID, BatchTag, ChargerModel, Capacity_mAh, IR_mOhm, V_avg_3m, Full_V_avg, PeakTemp_C<br/>
-        範例：KSH-01, KSH800-A, NC3000 Pro, 795, 17.8, 1.261, 1.238, 33
+        格式：CellID, BatchTag, ChargerModel, Capacity_mAh, IR_mOhm, V_avg_3m, V_avg_8m, Full_V_avg, PeakTemp_C<br/>
+        範例：KSH-01, KSH800-A, NC3000 Pro, 795, 17.8, 1.261, 1.248, 1.238, 33<br/>
+        （亦兼容舊版省略 V_avg_8m 的 8 欄格式）
       </p>
       <textarea id="bulkCsvArea" rows="8" style="width:100%" placeholder="貼上多行電池測試記錄..."></textarea>
     `,
@@ -7632,8 +7735,13 @@ function submitBulkCsvImport() {
     const c = line.split(/[,\t]/).map(x => x.trim().replace(/^"|"$/g, ''));
     if (c.length < 6) return;
     const cap = parseFloat(c[3]), ir = parseFloat(c[4]), v1 = parseFloat(c[5]);
-    const v2 = c[6] !== undefined && !isNaN(parseFloat(c[6])) ? parseFloat(c[6]) : v1;
     if (isNaN(cap) || isNaN(ir) || isNaN(v1)) return;
+    const n6 = c[6] !== undefined ? parseFloat(c[6]) : NaN;
+    const n7 = c[7] !== undefined ? parseFloat(c[7]) : NaN;
+    const hasThreeVoltCols = !isNaN(n6) && !isNaN(n7) && n6 >= 0.7 && n6 <= 1.85 && n7 >= 0.7 && n7 <= 1.85;
+    const v8 = hasThreeVoltCols ? n6 : (!isNaN(n6) ? n6 : v1);
+    const vFull = hasThreeVoltCols ? n7 : (!isNaN(n6) ? n6 : v1);
+    const tempCol = hasThreeVoltCols ? c[8] : c[7];
     upsertVaultRecord({
       uid: `csv_${now + i}_${Math.random().toString(36).slice(2, 5)}`,
       checked: true,
@@ -7646,9 +7754,10 @@ function submitBulkCsvImport() {
       capacity: Math.round(cap),
       ir: +ir.toFixed(1),
       vAvg3m: +v1.toFixed(3),
-      vAvg: +v2.toFixed(3),
-      energyMwh: Math.round(cap * v2),
-      peakTemp: (c[7] !== undefined && c[7] !== '' && !isNaN(parseFloat(c[7]))) ? +parseFloat(c[7]).toFixed(1) : null,
+      vAvg8m: +v8.toFixed(3),
+      vAvg: +vFull.toFixed(3),
+      energyMwh: Math.round(cap * vFull),
+      peakTemp: (tempCol !== undefined && tempCol !== '' && !isNaN(parseFloat(tempCol))) ? +parseFloat(tempCol).toFixed(1) : null,
       assignedPack: '',
       curve: [],
       timestamp: now + i
@@ -7665,11 +7774,11 @@ function submitBulkCsvImport() {
 
 function exportVaultCsv() {
   if (!state.vault.length) { showToast('電池庫目前為空', 'warn'); return; }
-  const head = 'CellID,BaseCellID,RecordKind_CD,BatchTag,ChargerModel,Unit,Slot,Mode,Capacity_mAh,IR_mOhm,V_avg_3m,Full_V_avg,Energy_mWh,PeakTemp_C,AssignedPack,Timestamp';
+  const head = 'CellID,BaseCellID,RecordKind_CD,BatchTag,ChargerModel,Unit,Slot,Mode,Capacity_mAh,IR_mOhm,V_avg_3m,V_avg_8m,Full_V_avg,Energy_mWh,PeakTemp_C,AssignedPack,Timestamp';
   const rows = state.vault.map(c => {
     const k = inferRecordKind(c);
     const bId = c.baseCellId || extractBaseCellId(c.cellId);
-    return [c.cellId, bId, k, c.batchTag, c.chargerModel, c.unitNickname, c.slotChannel, c.mode, c.capacity, c.ir, c.vAvg3m, c.vAvg, c.energyMwh, c.peakTemp, c.assignedPack, new Date(c.timestamp).toISOString()];
+    return [c.cellId, bId, k, c.batchTag, c.chargerModel, c.unitNickname, c.slotChannel, c.mode, c.capacity, c.ir, resolveCellV3m(c), resolveCellV8m(c), c.vAvg, c.energyMwh, c.peakTemp, c.assignedPack, new Date(c.timestamp).toISOString()];
   }).map(arr => arr
       .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')
   );
@@ -7721,20 +7830,88 @@ function deleteVaultCell(uid) {
 
 /* ==================== MINI-Z COMBINATORIAL PACK MATCHER ==================== */
 
+function readMatcherWeights() {
+  const rd = (id, fallback) => {
+    const el = document.getElementById(id);
+    if (!el) return fallback;
+    const raw = String(el.value ?? '').trim();
+    if (raw === '') return 0;
+    const n = Number(raw);
+    return Number.isFinite(n) ? Math.max(0, n) : fallback;
+  };
+  const rawIr    = rd('wIrInput', 35);
+  const rawV3m   = rd('wV3mInput', 10);
+  const rawV8m   = rd('wV8mInput', 25);
+  const rawVFull = rd('wVFullInput', 0);
+  const rawCap   = rd('wCapInput', 30);
+  const rawSum   = +(rawIr + rawV3m + rawV8m + rawVFull + rawCap).toFixed(2);
+  return { rawIr, rawV3m, rawV8m, rawVFull, rawCap, rawSum };
+}
+
+function updateMatcherWeightSumBadge() {
+  const { rawIr, rawV3m, rawV8m, rawVFull, rawCap, rawSum } = readMatcherWeights();
+  const activeParts = [];
+  const offParts = [];
+  [
+    { k: 'IR', v: rawIr },
+    { k: '3m', v: rawV3m },
+    { k: '8m', v: rawV8m },
+    { k: 'Full', v: rawVFull },
+    { k: 'Cap', v: rawCap }
+  ].forEach(it => {
+    if (it.v > 0) activeParts.push(`${it.k}:${it.v}%`);
+    else offParts.push(it.k);
+  });
+
+  let cls = 'pill pill-green';
+  let txt = '';
+  if (rawSum <= 0) {
+    cls = 'pill pill-rose';
+    txt = tr('權重合計: 0% (請至少設一項 > 0%)', 'Weights: 0% (Set at least 1 > 0%)');
+  } else if (Math.abs(rawSum - 100) < 0.01) {
+    cls = 'pill pill-green';
+    const offNote = offParts.length ? tr(` · 不選:${offParts.join('/')}`, ` · Off:${offParts.join('/')}`) : '';
+    txt = tr(`權重: 100% (${activeParts.join(' · ')}${offNote})`, `100% (${activeParts.join(' · ')}${offNote})`);
+  } else {
+    cls = 'pill pill-amber';
+    txt = tr(`合計: ${rawSum}% → 自動按100%比例折算 (${activeParts.join(' · ')})`, `Sum: ${rawSum}% → Auto-normalized (${activeParts.join(' · ')})`);
+  }
+
+  const b1 = document.getElementById('weightSumBadge');
+  if (b1) {
+    b1.className = cls;
+    b1.textContent = txt;
+  }
+  const b2 = document.getElementById('tWeightSumBadge');
+  if (b2) {
+    b2.className = cls;
+    b2.textContent = txt;
+  }
+}
+
+function onMatcherWeightInput() {
+  updateMatcherWeightSumBadge();
+  if (typeof syncClassicToTouchControls === 'function') syncClassicToTouchControls();
+}
+
 function applyMatchStrategyPreset() {
   const st = document.getElementById('matchStrategy').value;
   const map = {
-    TURBOMATCH_BUCKET: { ir: 40, v: 30, cap: 30 },
-    A_MAIN_8M:         { ir: 30, v: 25, cap: 45 },
-    TQ_QUAL_3M:        { ir: 50, v: 40, cap: 10 },
-    RCP_SMOOTH:        { ir: 35, v: 45, cap: 20 },
-    GLOBAL_TIGHT:      { ir: 40, v: 30, cap: 30 }
+    TURBOMATCH_BUCKET: { ir: 35, v3m: 10, v8m: 25, vFull: 0,  cap: 30 },
+    TQ_QUAL_3M:        { ir: 50, v3m: 40, v8m: 0,  vFull: 0,  cap: 10 },
+    A_MAIN_8M:         { ir: 30, v3m: 0,  v8m: 35, vFull: 0,  cap: 35 },
+    RCP_SMOOTH:        { ir: 35, v3m: 0,  v8m: 25, vFull: 20, cap: 20 },
+    GLOBAL_TIGHT:      { ir: 35, v3m: 10, v8m: 15, vFull: 10, cap: 30 }
   };
   const cfg = map[st];
   if (!cfg) return;
   document.getElementById('wIrInput').value = cfg.ir;
-  document.getElementById('wVoltInput').value = cfg.v;
+  document.getElementById('wV3mInput').value = cfg.v3m;
+  document.getElementById('wV8mInput').value = cfg.v8m;
+  document.getElementById('wVFullInput').value = cfg.vFull;
   document.getElementById('wCapInput').value = cfg.cap;
+  updateMatcherWeightSumBadge();
+  if (typeof syncClassicToTouchControls === 'function') syncClassicToTouchControls();
 }
 
 /**
@@ -7808,7 +7985,8 @@ function buildMergedCandidateFromGroup(g, useChargeAsPrimary = false) {
     peakTemp: mergedTemp,
     capacity: primary.capacity,
     vAvg: primary.vAvg,
-    vAvg3m: primary.vAvg3m || primary.vAvg,
+    vAvg3m: resolveCellV3m(primary),
+    vAvg8m: resolveCellV8m(primary),
     assignedPack: g.assignedPack || primary.assignedPack || '',
     _hasBothCD: hasBoth,
     _sourceTag: hasBoth ? 'D+C' : (useChargeAsPrimary ? 'C' : 'D'),
@@ -7899,6 +8077,7 @@ function refreshMatcherEligibleCount() {
     const shownPacks = state.lastMatchedPacks.length || lockedPacks.size;
     tNavSubMatch.textContent = state.lang === 'en' ? `${shownPacks} Packs` : `${shownPacks} 組`;
   }
+  updateMatcherWeightSumBadge();
 }
 
 function runMiniZMatcher() {
@@ -7907,16 +8086,36 @@ function runMiniZMatcher() {
   const kindMode = document.getElementById('matchRecordKindFilter')?.value || 'ONLY_D';
   const pool = getMatcherCandidatePool();
 
-  const rawIr = Math.max(0, Number(document.getElementById('wIrInput').value) || 40);
-  const rawV  = Math.max(0, Number(document.getElementById('wVoltInput').value) || 30);
-  const rawC  = Math.max(0, Number(document.getElementById('wCapInput').value) || 30);
-  const wSum  = rawIr + rawV + rawC || 1;
-  const wIr = rawIr / wSum, wV = rawV / wSum, wCap = rawC / wSum;
-
-  const numPacks = Math.floor(pool.length / packSize);
+  updateMatcherWeightSumBadge();
+  const { rawIr, rawV3m, rawV8m, rawVFull, rawCap, rawSum } = readMatcherWeights();
   const container = document.getElementById('matchedPacksContainer');
   const sumLine = document.getElementById('matcherSummaryLine');
   const tSumLine = document.getElementById('tMatcherSummaryLine');
+
+  if (rawSum <= 0) {
+    const zeroMsg = tr('請至少將一個排列因素權重設為大於 0%（設 0% 代表不選取）！', 'Please set at least one matching factor weight > 0% (0% = excluded)!');
+    showToast(zeroMsg, 'warn');
+    const zeroHtml = `<span style="color:var(--rose)">${zeroMsg}</span>`;
+    if (sumLine) sumLine.innerHTML = zeroHtml;
+    if (tSumLine) tSumLine.innerHTML = zeroHtml;
+    return;
+  }
+
+  const wIr    = rawIr / rawSum;
+  const wV3m   = rawV3m / rawSum;
+  const wV8m   = rawV8m / rawSum;
+  const wVFull = rawVFull / rawSum;
+  const wCap   = rawCap / rawSum;
+  const wVTotal = wV3m + wV8m + wVFull;
+
+  const vBasisParts = [
+    wV3m > 0 ? '3m' : '',
+    wV8m > 0 ? '8m' : '',
+    wVFull > 0 ? 'Full' : ''
+  ].filter(Boolean);
+  const vBasisLabel = vBasisParts.length > 0 ? vBasisParts.join('+') : '8m';
+
+  const numPacks = Math.floor(pool.length / packSize);
 
   if (numPacks < 1) {
     state.lastMatchedPacks = [];
@@ -7936,40 +8135,59 @@ function runMiniZMatcher() {
     return;
   }
 
-  const getCellV = (c) => (strategy === 'TQ_QUAL_3M' || strategy === 'TURBOMATCH_BUCKET') ? (c.vAvg3m || c.vAvg) : c.vAvg;
+  const getV3 = (c) => resolveCellV3m(c);
+  const getV8 = (c) => resolveCellV8m(c);
+  const getVf = (c) => Number(c.vAvg || resolveCellV8m(c) || resolveCellV3m(c) || 0);
   const mean = (arr, fn) => arr.reduce((s, x) => s + fn(x), 0) / arr.length;
   const std  = (arr, fn, m) => Math.sqrt(arr.reduce((s, x) => s + Math.pow(fn(x) - m, 2), 0) / arr.length) || 1;
 
-  const mIr = mean(pool, c => c.ir), sIr = std(pool, c => c.ir, mIr);
-  const mV  = mean(pool, getCellV),  sV  = std(pool, getCellV, mV);
-  const mC  = mean(pool, c => c.capacity), sC = std(pool, c => c.capacity, mC);
+  const mIr = mean(pool, c => c.ir),       sIr = std(pool, c => c.ir, mIr);
+  const mV3 = mean(pool, getV3),           sV3 = std(pool, getV3, mV3);
+  const mV8 = mean(pool, getV8),           sV8 = std(pool, getV8, mV8);
+  const mVf = mean(pool, getVf),           sVf = std(pool, getVf, mVf);
+  const mC  = mean(pool, c => c.capacity), sC  = std(pool, c => c.capacity, mC);
 
   const scored = pool.map(c => {
+    const v3 = getV3(c);
+    const v8 = getV8(c);
+    const vf = getVf(c);
     const zIr = (c.ir - mIr) / sIr;
-    const zV  = (getCellV(c) - mV) / sV;
+    const zV3 = (v3 - mV3) / sV3;
+    const zV8 = (v8 - mV8) / sV8;
+    const zVf = (vf - mVf) / sVf;
     const zC  = (c.capacity - mC) / sC;
-    // When same-battery C+D records both exist (MERGE_CD / BOTH_CD / ONLY_D), reward healthy C/D efficiency & stable dual-IR!
+
+    const vMetric = wVTotal > 0
+      ? ((wV3m * v3) + (wV8m * v8) + (wVFull * vf)) / wVTotal
+      : v8;
+
+    // Scale paired C+D bonus by (wIr + wCap) so setting IR=0% & Cap=0% keeps pure-voltage sorting strictly 100% pure!
     let cdBonus = 0;
-    if (c._hasBothCD && !c._usedChargeFallback && c._pairedChargeCap && c._pairedChargeCap > 100) {
+    const cdScale = Math.min(1, (wIr + wCap) * 1.5);
+    if (cdScale > 0 && c._hasBothCD && !c._usedChargeFallback && c._pairedChargeCap && c._pairedChargeCap > 100) {
       const eff = Math.min(1.02, c.capacity / c._pairedChargeCap);
-      cdBonus += (eff - 0.92) * 1.2;
-      if (c._dualIrDiff !== null && c._dualIrDiff <= 2.0) cdBonus += 0.08;
+      cdBonus += (eff - 0.92) * 1.2 * cdScale;
+      if (c._dualIrDiff !== null && c._dualIrDiff <= 2.0) cdBonus += 0.08 * cdScale;
     }
+
+    const zVoltWeighted = (zV3 * wV3m) + (zV8 * wV8m) + (zVf * wVFull);
+    const rcpVoltPenalty = (Math.abs(v3 - 1.240) * wV3m) + (Math.abs(v8 - 1.232) * wV8m) + (Math.abs(vf - 1.228) * wVFull);
     const perf = strategy === 'RCP_SMOOTH'
-      ? -Math.abs(getCellV(c) - 1.230) * 35 * wV - zIr * wIr + zC * wCap * 0.6 + cdBonus
-      : (-zIr * wIr) + (zV * wV) + (zC * wCap) + cdBonus;
-    return { cell: c, zIr, zV, zC, vMetric: getCellV(c), perf };
+      ? (-rcpVoltPenalty * 35) - (zIr * wIr) + (zC * wCap * 0.6) + cdBonus
+      : (-zIr * wIr) + zVoltWeighted + (zC * wCap) + cdBonus;
+
+    return { cell: c, v3, v8, vf, zIr, zV3, zV8, zVf, zC, vMetric, perf };
   });
 
   // Stage 1 Sorting:
-  // - TURBOMATCH_BUCKET: Bucket first by 20mAh Runtime/Capacity band (prevents weak-cell reversal), then rank by IR & 3M Voltage!
-  // - Other strategies: Rank by weighted composite Z-score `perf`
-  if (strategy === 'TURBOMATCH_BUCKET') {
+  // - TURBOMATCH_BUCKET (when Capacity weight > 0%): Bucket first by 22mAh Runtime/Capacity band, then rank by weighted `perf`!
+  // - If Capacity weight is explicitly 0% (excluded) or other strategy: Rank strictly by weighted `perf`!
+  if (strategy === 'TURBOMATCH_BUCKET' && wCap > 0) {
     scored.sort((a, b) => {
       const bandA = Math.round(a.cell.capacity / 22);
       const bandB = Math.round(b.cell.capacity / 22);
       if (bandA !== bandB) return bandB - bandA;
-      return (a.cell.ir - b.cell.ir) || (b.vMetric - a.vMetric);
+      return b.perf - a.perf;
     });
   } else {
     scored.sort((a, b) => b.perf - a.perf);
@@ -7985,16 +8203,25 @@ function runMiniZMatcher() {
 
   function groupSpreadCost(grp) {
     const irs = grp.map(x => x.cell.ir);
-    const vs  = grp.map(x => x.vMetric * 1000);
+    const v3s = grp.map(x => x.v3 * 1000);
+    const v8s = grp.map(x => x.v8 * 1000);
+    const vfs = grp.map(x => x.vf * 1000);
     const cs  = grp.map(x => x.cell.capacity);
-    const dIr = Math.max(...irs) - Math.min(...irs);
-    const dMv = Math.max(...vs) - Math.min(...vs);
+    const dIr  = Math.max(...irs) - Math.min(...irs);
+    const dMv3 = Math.max(...v3s) - Math.min(...v3s);
+    const dMv8 = Math.max(...v8s) - Math.min(...v8s);
+    const dMvf = Math.max(...vfs) - Math.min(...vfs);
     const dCap = Math.max(...cs) - Math.min(...cs);
-    // Hard knee penalty in TURBOMATCH_BUCKET & A_MAIN_8M when ΔCap > 20mAh (protects weakest cell from reverse charging!)
-    const reversalGuard = (strategy === 'TURBOMATCH_BUCKET' || strategy === 'A_MAIN_8M') && dCap > 20
-      ? Math.pow((dCap - 20) / 8.0, 2) * 1.6
+    // Hard knee penalty in TURBOMATCH_BUCKET & A_MAIN_8M when ΔCap > 20mAh (only when Capacity factor is selected: wCap > 0)
+    const reversalGuard = wCap > 0 && (strategy === 'TURBOMATCH_BUCKET' || strategy === 'A_MAIN_8M') && dCap > 20
+      ? Math.pow((dCap - 20) / 8.0, 2) * 1.6 * Math.min(1, wCap * 2.5)
       : 0;
-    return Math.pow(dIr / 1.6, 2) * wIr + Math.pow(dMv / 7.5, 2) * wV + Math.pow(dCap / 14.0, 2) * wCap + reversalGuard;
+    return Math.pow(dIr / 1.6, 2) * wIr
+      + Math.pow(dMv3 / 7.5, 2) * wV3m
+      + Math.pow(dMv8 / 7.5, 2) * wV8m
+      + Math.pow(dMvf / 7.5, 2) * wVFull
+      + Math.pow(dCap / 14.0, 2) * wCap
+      + reversalGuard;
   }
 
   if (numPacks > 1) {
@@ -8028,8 +8255,11 @@ function runMiniZMatcher() {
 
   const packs = groups.map((grp) => {
     const cells = grp.map(g => g.cell);
-    const irs = cells.map(c => c.ir);
-    const vs  = grp.map(g => g.vMetric);
+    const irs  = cells.map(c => c.ir);
+    const vs   = grp.map(g => g.vMetric);
+    const v3s  = grp.map(g => g.v3);
+    const v8s  = grp.map(g => g.v8);
+    const vfs  = grp.map(g => g.vf);
     const caps = cells.map(c => c.capacity);
 
     const sumV = +vs.reduce((a, b) => a + b, 0).toFixed(3);
@@ -8038,20 +8268,35 @@ function runMiniZMatcher() {
     const minCap = Math.min(...caps);
     const avgCap = Math.round(caps.reduce((a, b) => a + b, 0) / cells.length);
 
-    const dIr = +(Math.max(...irs) - Math.min(...irs)).toFixed(1);
-    const dMv = Math.round((Math.max(...vs) - Math.min(...vs)) * 1000);
+    const dIr  = +(Math.max(...irs) - Math.min(...irs)).toFixed(1);
+    const dMv  = Math.round((Math.max(...vs) - Math.min(...vs)) * 1000);
+    const dMv3 = Math.round((Math.max(...v3s) - Math.min(...v3s)) * 1000);
+    const dMv8 = Math.round((Math.max(...v8s) - Math.min(...v8s)) * 1000);
+    const dMvf = Math.round((Math.max(...vfs) - Math.min(...vfs)) * 1000);
     const dCap = Math.max(...caps) - Math.min(...caps);
 
-    const penalty = (dIr / 2.0) * 14 * wIr + (dMv / 9.0) * 14 * wV + (dCap / 18.0) * 14 * wCap;
+    const penalty = (dIr / 2.0) * 14 * wIr
+      + (dMv3 / 9.0) * 14 * wV3m
+      + (dMv8 / 9.0) * 14 * wV8m
+      + (dMvf / 9.0) * 14 * wVFull
+      + (dCap / 18.0) * 14 * wCap;
     const matchPct = Math.max(50, Math.min(99.9, +(100 - penalty).toFixed(1)));
     const avgPerf = grp.reduce((s, g) => s + g.perf, 0) / grp.length;
 
     let tier = 'B';
-    if (dIr <= 1.8 && dCap <= 16 && dMv <= 9) tier = 'S+';
+    const irTight  = wIr === 0 || dIr <= 1.8;
+    const capTight = wCap === 0 || dCap <= 16;
+    const vTight   = wVTotal === 0 || dMv <= 9;
+    if (irTight && capTight && vTight) tier = 'S+';
     else if (matchPct >= 91) tier = 'S';
     else if (matchPct >= 84) tier = 'A';
 
-    return { cells, sumV, sumIr, avgIr, minCap, avgCap, dIr, dMv, dCap, matchPct, avgPerf, tier };
+    return {
+      cells, sumV, sumIr, avgIr, minCap, avgCap,
+      dIr, dMv, dMv3, dMv8, dMvf, dCap,
+      matchPct, avgPerf, tier,
+      vBasisLabel, showFullOnChip: wVFull > 0, sortByVoltOnly: wIr === 0 && wVTotal > 0
+    };
   });
 
   packs.sort((a, b) => strategy === 'GLOBAL_TIGHT' ? (b.matchPct - a.matchPct) : (b.avgPerf - a.avgPerf));
@@ -8060,21 +8305,29 @@ function runMiniZMatcher() {
   state.lastLeftovers = leftovers;
   state.selectedPackOverlayIdx = 0;
 
+  const activeWeightDesc = [
+    rawIr > 0 ? `IR ${Math.round(wIr * 100)}%` : '',
+    rawV3m > 0 ? `3m ${Math.round(wV3m * 100)}%` : '',
+    rawV8m > 0 ? `8m ${Math.round(wV8m * 100)}%` : '',
+    rawVFull > 0 ? `Full ${Math.round(wVFull * 100)}%` : '',
+    rawCap > 0 ? `Cap ${Math.round(wCap * 100)}%` : ''
+  ].filter(Boolean).join(' + ');
+
   const mergedBothCnt = pool.filter(c => c._hasBothCD).length;
   let sumHtml = '';
   if (state.lang === 'en') {
     const fbEn = (pool[0] && pool[0]._usedChargeFallback && kindMode === 'MERGE_CD')
       ? ` <span style="color:var(--amber)">(Fewer than ${packSize} -D cells; auto pre-matched via -C records)</span>`
-      : (mergedBothCnt > 0 ? ` <span style="color:var(--cyan)">(${mergedBothCnt} cells unified from paired -C & -D records)</span>` : '');
-    sumHtml = `Matched <b style="color:var(--green)">${packs.length} Mini-Z Packs (${packSize} cells/pack)</b> from <b>${pool.length}</b> physical 800HV cells` +
-      fbEn + (leftovers.length ? ` (${leftovers.length} spare cells)` : '');
+      : (mergedBothCnt > 0 ? ` <span style="color:var(--cyan)">(${mergedBothCnt} cells unified from paired -C & -D)</span>` : '');
+    sumHtml = `Matched <b style="color:var(--green)">${packs.length} Packs (${packSize} cells)</b> from <b>${pool.length}</b> cells · Factors: <span style="color:var(--cyan)">[${activeWeightDesc}]</span>` +
+      fbEn + (leftovers.length ? ` (${leftovers.length} spare)` : '');
   } else {
     const fallbackNote = (pool[0] && pool[0]._usedChargeFallback && kindMode === 'MERGE_CD')
       ? ` <span style="color:var(--amber)">（目前未滿 ${packSize} 粒放電 -D，已自動以同電芯 -C 充電數據初篩）</span>`
-      : (mergedBothCnt > 0 ? ` <span style="color:var(--cyan)">（已自動將 ${mergedBothCnt} 粒同號 -C/-D 合一為同一實體電計算）</span>` : '');
-    sumHtml = `已從 <b>${pool.length}</b> 粒實體 800HV 電池配出 <b style="color:var(--green)">${packs.length} 組（每組 ${packSize} 粒）車電</b>` +
+      : (mergedBothCnt > 0 ? ` <span style="color:var(--cyan)">（${mergedBothCnt} 粒同號 -C/-D 合一）</span>` : '');
+    sumHtml = `已從 <b>${pool.length}</b> 粒實體 800HV 配出 <b style="color:var(--green)">${packs.length} 組（每組 ${packSize} 粒）</b> · 排列比重：<span style="color:var(--cyan)">[${activeWeightDesc}]</span>` +
       fallbackNote +
-      (leftovers.length ? `（餘下 ${leftovers.length} 粒列為後備電）` : '');
+      (leftovers.length ? `（餘下 ${leftovers.length} 粒後備）` : '');
   }
   sumLine.innerHTML = sumHtml;
   if (tSumLine) tSumLine.innerHTML = sumHtml;
@@ -8094,6 +8347,8 @@ function renderMatchedPacksCards() {
     const color = CHART_PALETTE[idx % CHART_PALETTE.length];
     const roleTag = idx === 0 ? tr('A-MAIN / TQ 主力組', 'A-MAIN / TQ #1 SET') : (idx === 1 ? tr('決賽二號組', 'RACE SET #2') : `RACE SET #${idx + 1}`);
     const pillCls = pk.tier.startsWith('S') ? 'pill-green' : (pk.tier === 'A' ? 'pill-cyan' : 'pill-amber');
+    const vLblTag = pk.vBasisLabel || '8m';
+    const sortedCells = pk.cells.slice().sort((a, b) => pk.sortByVoltOnly ? (resolveCellV8m(b) - resolveCellV8m(a)) : (a.ir - b.ir));
 
     return `
       <div class="pack-card" style="border-top:3px solid ${color};">
@@ -8107,7 +8362,7 @@ function renderMatchedPacksCards() {
 
         <div class="metric-grid-3">
           <div class="m-box">
-            <div class="m-lbl">${tr('串聯總均壓', 'PACK SUM V')}</div>
+            <div class="m-lbl">${tr(`串聯總均壓 (${vLblTag})`, `SUM V (${vLblTag})`)}</div>
             <div class="m-val" style="color:var(--cyan)">${pk.sumV}V</div>
           </div>
           <div class="m-box">
@@ -8123,13 +8378,16 @@ function renderMatchedPacksCards() {
         <div class="mono" style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-1);">
           <span>ΔIR: <b style="color:${pk.dIr <= 2.0 ? 'var(--green)' : 'var(--amber)'}">${pk.dIr}mΩ</b></span>
           <span>ΔCap: <b style="color:${pk.dCap <= 16 ? 'var(--green)' : 'var(--amber)'}">${pk.dCap}mAh</b></span>
-          <span>ΔV: <b style="color:${pk.dMv <= 9 ? 'var(--green)' : 'var(--amber)'}">${pk.dMv}mV</b></span>
+          <span>ΔV(${vLblTag}): <b style="color:${pk.dMv <= 9 ? 'var(--green)' : 'var(--amber)'}">${pk.dMv}mV</b></span>
         </div>
 
         <div class="pack-cells-4" style="grid-template-columns:repeat(${Math.min(4, pk.cells.length)}, 1fr);">
-          ${pk.cells.slice().sort((a, b) => a.ir - b.ir).map((c, sIdx) => {
+          ${sortedCells.map((c, sIdx) => {
             const isWeakest = c.capacity === pk.minCap && pk.dCap >= 10;
             const bId = c.baseCellId || extractBaseCellId(c.cellId);
+            const v3Disp = resolveCellV3m(c).toFixed(3);
+            const v8Disp = resolveCellV8m(c).toFixed(3);
+            const vfDisp = Number(c.vAvg || 0).toFixed(3);
             const srcBadge = c._hasBothCD
               ? '<span style="color:var(--cyan); font-size:9px; font-weight:700;">[D+C]</span>'
               : (c._sourceTag === 'C' ? '<span style="color:var(--green); font-size:9px;">[-C]</span>' : '<span style="color:var(--amber); font-size:9px;">[-D]</span>');
@@ -8137,13 +8395,16 @@ function renderMatchedPacksCards() {
             const cRef = (!c._usedChargeFallback && c._pairedChargeCap)
               ? `<div style="color:var(--text-1); font-size:9.5px;">${tr('充:', 'C:')}${c._pairedChargeCap}mAh${c._cdEffPct ? ' (' + c._cdEffPct + '%)' : ''}</div>`
               : '';
+            const fullLine = pk.showFullOnChip ? `<div style="color:var(--text-1); font-size:9.5px;">Full:${vfDisp}V</div>` : '';
             return `
-            <div class="cell-chip" title="${esc(bId)} (${c._sourceTag || 'D'}) · 3M: ${(c.vAvg3m || c.vAvg).toFixed(3)}V${c._pairedChargeIr ? ' · C-IR:' + c._pairedChargeIr + 'mΩ' : ''}">
+            <div class="cell-chip" title="${esc(bId)} (${c._sourceTag || 'D'}) · 3m:${v3Disp}V · 8m:${v8Disp}V · Full:${vfDisp}V${c._pairedChargeIr ? ' · C-IR:' + c._pairedChargeIr + 'mΩ' : ''}">
               <div style="font-size:9.5px; color:var(--text-2);">#${sIdx + 1} ${srcBadge}${isWeakest ? ` · <span style="color:var(--rose)">${tr('瓶頸', 'Weak')}</span>` : ''}</div>
               <div style="color:var(--yellow); font-weight:800; font-size:12px;">${esc(bId)}</div>
               <div style="color:var(--amber); font-size:10.5px;">${c.ir}mΩ</div>
               <div style="color:var(--green); font-size:10.5px;">${capPrefix}${c.capacity}mAh</div>
-              <div style="color:var(--cyan); font-size:10px;">3m:${(c.vAvg3m || c.vAvg).toFixed(3)}V</div>
+              <div style="color:var(--cyan); font-size:9.8px;">3m:${v3Disp}V</div>
+              <div style="color:#c084fc; font-size:9.8px;">8m:${v8Disp}V</div>
+              ${fullLine}
               ${cRef}
             </div>`;
           }).join('')}
@@ -8162,7 +8423,7 @@ function renderMatchedPacksCards() {
     leftBox.style.display = 'block';
     leftBox.innerHTML = `<div class="mono" style="font-size:11.5px; color:var(--amber); margin-bottom:6px;">${tr(`後備 / 未湊滿單數電池 (${state.lastLeftovers.length} 粒)：`, `Spare / Unmatched Cells (${state.lastLeftovers.length}):`)}</div>` +
       `<div class="flex-row">` +
-      state.lastLeftovers.map(c => `<span class="pill">${esc(c.cellId)} (${c.ir}mΩ / ${c.capacity}mAh / ${c.vAvg}V)</span>`).join('') +
+      state.lastLeftovers.map(c => `<span class="pill">${esc(c.cellId)} (${c.ir}mΩ / ${c.capacity}mAh / 8m:${resolveCellV8m(c).toFixed(3)}V)</span>`).join('') +
       `</div>`;
   } else {
     leftBox.style.display = 'none';
@@ -8218,10 +8479,10 @@ function unlockAllPacks() {
 
 function exportMatchedCsv() {
   if (!state.lastMatchedPacks.length) { showToast('請先執行配對！', 'warn'); return; }
-  const rows = ['Pack,Tier,MatchPct,Pack_SumV,Pack_SumIR,MinCap_mAh,DeltaIR_mOhm,DeltaCap_mAh,DeltaV_mV,Cells'];
+  const rows = ['Pack,Tier,MatchPct,VoltBasis,Pack_SumV,Pack_SumIR,MinCap_mAh,DeltaIR_mOhm,DeltaCap_mAh,DeltaV_mV,Cells'];
   state.lastMatchedPacks.forEach((pk, i) => {
-    const cellsStr = pk.cells.map(c => `${c.cellId}[${c.ir}mOhm/${c.capacity}mAh/${c.vAvg}V]`).join(' | ');
-    rows.push(`"PACK-${String.fromCharCode(65 + i)}","${pk.tier}",${pk.matchPct},${pk.sumV},${pk.sumIr},${pk.minCap},${pk.dIr},${pk.dCap},${pk.dMv},"${cellsStr}"`);
+    const cellsStr = pk.cells.map(c => `${c.cellId}[${c.ir}mOhm/${c.capacity}mAh/3m:${resolveCellV3m(c).toFixed(3)}V/8m:${resolveCellV8m(c).toFixed(3)}V/Full:${c.vAvg}V]`).join(' | ');
+    rows.push(`"PACK-${String.fromCharCode(65 + i)}","${pk.tier}",${pk.matchPct},"${pk.vBasisLabel || '8m'}",${pk.sumV},${pk.sumIr},${pk.minCap},${pk.dIr},${pk.dCap},${pk.dMv},"${cellsStr}"`);
   });
   downloadText('\uFEFF' + rows.join('\n'), `miniz-800hv-packs-${dateTag()}.csv`, 'text/csv;charset=utf-8');
 }
@@ -8231,10 +8492,10 @@ function exportPrintablePitSheet() {
   const cards = state.lastMatchedPacks.map((pk, i) => `
     <div class="card">
       <div class="hd"><span>PACK-${String.fromCharCode(65 + i)}</span><span>Tier ${pk.tier} (${pk.matchPct}%)</span></div>
-      <div class="sum">總電壓: ${pk.sumV}V | 總內阻: ${pk.sumIr}mΩ (Δ${pk.dIr}) | 下限容量: ${pk.minCap}mAh (Δ${pk.dCap})</div>
+      <div class="sum">總電壓(${esc(pk.vBasisLabel || '8m')}): ${pk.sumV}V | 總內阻: ${pk.sumIr}mΩ (Δ${pk.dIr}) | 下限容量: ${pk.minCap}mAh (Δ${pk.dCap})</div>
       <table>
-        <tr><th>Cell ID</th><th>IR (mΩ)</th><th>Cap (mAh)</th><th>3m V_avg</th><th>Full V_avg</th></tr>
-        ${pk.cells.map(c => `<tr><td><b>${esc(c.cellId)}</b></td><td>${c.ir}</td><td>${c.capacity}</td><td>${c.vAvg3m}V</td><td>${c.vAvg}V</td></tr>`).join('')}
+        <tr><th>Cell ID</th><th>IR (mΩ)</th><th>Cap (mAh)</th><th>3m V_avg</th><th>8m V_avg</th><th>Full V_avg</th></tr>
+        ${pk.cells.map(c => `<tr><td><b>${esc(c.cellId)}</b></td><td>${c.ir}</td><td>${c.capacity}</td><td>${resolveCellV3m(c).toFixed(3)}V</td><td>${resolveCellV8m(c).toFixed(3)}V</td><td>${c.vAvg}V</td></tr>`).join('')}
       </table>
     </div>
   `).join('');
@@ -9038,7 +9299,12 @@ function renderLiveSlotsGrid() {
         ? (Number.isInteger(s.ir) ? s.ir + ' mΩ' : s.ir.toFixed(1) + ' mΩ')
         : (u.octaEasyMode && ACTIVE_RUN_STATES.has(s.status) ? tr('Easy不測', 'Easy N/A') : (ACTIVE_RUN_STATES.has(s.status) ? tr('待測中', 'Pending') : '-- mΩ'));
       const capStr = s.capacity !== null ? Math.round(s.capacity) + 'mAh' : '-- mAh';
-      const v3mStr = s.vAvg3m !== null ? s.vAvg3m.toFixed(3) + 'V' : (s.vAvg !== null ? s.vAvg.toFixed(3) + 'V' : '--');
+      const v3Raw = s.vAvg3m !== null ? s.vAvg3m : s.vAvg;
+      const v8Raw = s.vAvg8m !== null ? s.vAvg8m : s.vAvg;
+      const v38Html = (v3Raw !== null || v8Raw !== null)
+        ? `<span style="color:var(--cyan)">${(v3Raw ?? v8Raw).toFixed(3)}</span><span style="color:var(--text-2);font-size:10px;"> / </span><span style="color:#c084fc">${(v8Raw ?? v3Raw).toFixed(3)}</span>`
+        : '--';
+      const v38Tip = `3m: ${v3Raw !== null ? v3Raw.toFixed(3) + 'V' : '--'} | 8m: ${v8Raw !== null ? v8Raw.toFixed(3) + 'V' : '--'} | Full: ${s.vAvg !== null ? s.vAvg.toFixed(3) + 'V' : '--'}`;
       const hh = Math.floor(s.elapsedSec / 3600);
       const mm = String(Math.floor((s.elapsedSec % 3600) / 60)).padStart(2, '0');
       const ss = String(s.elapsedSec % 60).padStart(2, '0');
@@ -9108,9 +9374,9 @@ function renderLiveSlotsGrid() {
               <div class="m-lbl">CAPACITY</div>
               <div class="m-val" style="color:var(--green)">${capStr}</div>
             </div>
-            <div class="m-box">
-              <div class="m-lbl">${tr('3m 排位均壓', '3M AVG VOLT')}</div>
-              <div class="m-val">${v3mStr}</div>
+            <div class="m-box" title="${v38Tip}">
+              <div class="m-lbl">${tr('3m / 8m 均壓', '3M / 8M AVG')}</div>
+              <div class="m-val" style="font-size:11px;">${v38Html}</div>
             </div>
             <div class="m-box">
               <div class="m-lbl">${box6Lbl}</div>
@@ -9279,7 +9545,7 @@ function drawTelemetryCanvas() {
     setTextIfChanged('focusedChartTitle', `${unit.nickname} · ${slot.channel} [${slot.cellId}]`);
     if (pillEl) {
       pillEl.style.display = '';
-      setTextIfChanged('focusedMetricsPill', `V_avg: ${slot.vAvg ? slot.vAvg.toFixed(3) + 'V' : '--'} | 3M: ${slot.vAvg3m ? slot.vAvg3m.toFixed(3) + 'V' : '--'} | IR: ${slot.ir ? slot.ir + 'mΩ' : '--'}`);
+      setTextIfChanged('focusedMetricsPill', `V_avg: ${slot.vAvg ? slot.vAvg.toFixed(3) + 'V' : '--'} | 3M: ${slot.vAvg3m ? slot.vAvg3m.toFixed(3) + 'V' : '--'} | 8M: ${slot.vAvg8m ? slot.vAvg8m.toFixed(3) + 'V' : '--'} | IR: ${slot.ir ? slot.ir + 'mΩ' : '--'}`);
     }
   }
 
@@ -9476,14 +9742,14 @@ function renderVaultTable() {
     const { key, dir } = state.vaultSort;
     const mul = dir === 'asc' ? 1 : -1;
     mergedRows.sort((a, b) => {
-      const va = key === 'recordKind' ? a._sourceTag : (a[key] ?? '');
-      const vb = key === 'recordKind' ? b._sourceTag : (b[key] ?? '');
+      const va = key === 'recordKind' ? a._sourceTag : (key === 'vAvg3m' ? resolveCellV3m(a) : (key === 'vAvg8m' ? resolveCellV8m(a) : (a[key] ?? '')));
+      const vb = key === 'recordKind' ? b._sourceTag : (key === 'vAvg3m' ? resolveCellV3m(b) : (key === 'vAvg8m' ? resolveCellV8m(b) : (b[key] ?? '')));
       if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * mul;
       return String(va).localeCompare(String(vb), undefined, { numeric: true }) * mul;
     });
 
     if (!mergedRows.length) {
-      tbody.innerHTML = `<tr><td colspan="14" style="text-align:center; padding:36px; color:var(--text-2);">${tr('電池庫目前沒有符合條件的實體電池。', 'No matching physical cells in Vault.')}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="15" style="text-align:center; padding:36px; color:var(--text-2);">${tr('電池庫目前沒有符合條件的實體電池。', 'No matching physical cells in Vault.')}</td></tr>`;
       return;
     }
 
@@ -9496,6 +9762,7 @@ function renderVaultTable() {
         ? `<span style="color:var(--green); font-weight:800;">${tr('放', 'D')} ${m._pairedDischargeCap}</span> <span style="color:var(--text-2); font-size:10.5px;">/ ${tr('充', 'C')} ${m._pairedChargeCap}</span>`
         : `<span style="color:var(--green); font-weight:700;">${m._sourceTag === 'C' ? tr('充 ', 'C ') : tr('放 ', 'D ')}${m.capacity}</span>`;
       const irTip = (m._pairedDischargeIr && m._pairedChargeIr) ? `D-IR: ${m._pairedDischargeIr}mΩ / C-IR: ${m._pairedChargeIr}mΩ` : '';
+      const cSuffix = m._sourceTag === 'C' ? ` <span style="font-size:9.5px; color:var(--text-2)">(${tr('充', 'C')})</span>` : '';
       return `
       <tr>
         <td><input type="checkbox" ${m.checked ? 'checked' : ''} onchange="toggleVaultBaseGroup('${esc(bKey)}', this.checked)" /></td>
@@ -9505,7 +9772,8 @@ function renderVaultTable() {
         <td>${esc(m.unitNickname || m.chargerModel)} <span style="color:var(--text-2)">${esc(m.slotChannel || '')}</span></td>
         <td>${capHtml}</td>
         <td style="color:var(--amber); font-weight:800;" title="${esc(irTip)}">${m.ir !== null && m.ir > 0 ? Number(m.ir).toFixed(1) : `<span style="color:var(--text-2)">${tr('待測', 'N/A')}</span>`}</td>
-        <td style="color:var(--cyan); font-weight:700;">${(m.vAvg3m || m.vAvg).toFixed(3)}${m._sourceTag === 'C' ? ` <span style="font-size:9.5px; color:var(--text-2)">(${tr('充', 'C')})</span>` : ''}</td>
+        <td style="color:var(--cyan); font-weight:700;">${resolveCellV3m(m).toFixed(3)}${cSuffix}</td>
+        <td style="color:#c084fc; font-weight:700;">${resolveCellV8m(m).toFixed(3)}${cSuffix}</td>
         <td>${m.vAvg.toFixed(3)}</td>
         <td>${m.energyMwh}</td>
         <td>${m.peakTemp ?? '--'}</td>
@@ -9530,14 +9798,14 @@ function renderVaultTable() {
   const { key, dir } = state.vaultSort;
   const mul = dir === 'asc' ? 1 : -1;
   list.sort((a, b) => {
-    const va = key === 'recordKind' ? inferRecordKind(a) : (a[key] ?? '');
-    const vb = key === 'recordKind' ? inferRecordKind(b) : (b[key] ?? '');
+    const va = key === 'recordKind' ? inferRecordKind(a) : (key === 'vAvg3m' ? resolveCellV3m(a) : (key === 'vAvg8m' ? resolveCellV8m(a) : (a[key] ?? '')));
+    const vb = key === 'recordKind' ? inferRecordKind(b) : (key === 'vAvg3m' ? resolveCellV3m(b) : (key === 'vAvg8m' ? resolveCellV8m(b) : (b[key] ?? '')));
     if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * mul;
     return String(va).localeCompare(String(vb), undefined, { numeric: true }) * mul;
   });
 
   if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="14" style="text-align:center; padding:36px; color:var(--text-2);">${tr('電池庫目前沒有符合條件的記錄。', 'No records match current filter.')}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="15" style="text-align:center; padding:36px; color:var(--text-2);">${tr('電池庫目前沒有符合條件的記錄。', 'No records match current filter.')}</td></tr>`;
     return;
   }
 
@@ -9562,7 +9830,8 @@ function renderVaultTable() {
       <td>${esc(c.unitNickname || c.chargerModel)} <span style="color:var(--text-2)">${esc(c.slotChannel || '')}</span></td>
       <td style="color:var(--green); font-weight:700;">${c.capacity}</td>
       <td style="color:var(--amber); font-weight:800;">${c.ir !== null && c.ir > 0 ? Number(c.ir).toFixed(1) : '<span style="color:var(--text-2)">待測</span>'}</td>
-      <td style="color:var(--cyan); font-weight:700;">${(c.vAvg3m || c.vAvg).toFixed(3)}</td>
+      <td style="color:var(--cyan); font-weight:700;">${resolveCellV3m(c).toFixed(3)}</td>
+      <td style="color:#c084fc; font-weight:700;">${resolveCellV8m(c).toFixed(3)}</td>
       <td>${c.vAvg.toFixed(3)}</td>
       <td>${c.energyMwh}</td>
       <td>${c.peakTemp ?? '--'}</td>
@@ -10004,11 +10273,14 @@ function syncClassicToTouchControls() {
   copyVal('matchStrategy', 'tMatchStrategy');
   copyVal('matchRecordKindFilter', 'tMatchRecordKind');
   copyVal('wIrInput', 'tWIr');
-  copyVal('wVoltInput', 'tWVolt');
+  copyVal('wV3mInput', 'tWV3m');
+  copyVal('wV8mInput', 'tWV8m');
+  copyVal('wVFullInput', 'tWVFull');
   copyVal('wCapInput', 'tWCap');
   copyVal('filterMaxIr', 'tMaxIr');
   copyVal('filterMinCap', 'tMinCap');
   copyVal('filterExcludeLocked', 'tExcludeLocked');
+  if (typeof updateMatcherWeightSumBadge === 'function') updateMatcherWeightSumBadge();
 
   const langBtn = document.getElementById('tBtnLangToggle');
   if (langBtn) langBtn.textContent = state.lang === 'en' ? '繁' : 'EN';
@@ -10332,7 +10604,11 @@ function renderTouchLivePane() {
         ? (Number.isInteger(s.ir) ? s.ir + ' mΩ' : s.ir.toFixed(1) + ' mΩ')
         : (u.octaEasyMode && ACTIVE_RUN_STATES.has(s.status) ? tr('Easy不測', 'Easy N/A') : (ACTIVE_RUN_STATES.has(s.status) ? tr('待測中', 'Pending') : '-- mΩ'));
       const capStr = s.capacity !== null ? Math.round(s.capacity) + 'mAh' : '-- mAh';
-      const v3mStr = s.vAvg3m !== null ? s.vAvg3m.toFixed(3) + 'V' : (s.vAvg !== null ? s.vAvg.toFixed(3) + 'V' : '--');
+      const v3Raw = s.vAvg3m !== null ? s.vAvg3m : s.vAvg;
+      const v8Raw = s.vAvg8m !== null ? s.vAvg8m : s.vAvg;
+      const v38Html = (v3Raw !== null || v8Raw !== null)
+        ? `<span style="color:#38bdf8">${(v3Raw ?? v8Raw).toFixed(3)}</span><span style="color:#64748b;font-size:11.5px;">/</span><span style="color:#c084fc">${(v8Raw ?? v3Raw).toFixed(3)}</span>`
+        : '--';
       const hh = Math.floor(s.elapsedSec / 3600);
       const mm = String(Math.floor((s.elapsedSec % 3600) / 60)).padStart(2, '0');
       const ss = String(s.elapsedSec % 60).padStart(2, '0');
@@ -10402,8 +10678,8 @@ function renderTouchLivePane() {
               <div class="t-mval" style="color:#34d399">${capStr}</div>
             </div>
             <div class="t-mbox">
-              <div class="t-mlbl">${tr('3m 均壓', '3M AVG V')}</div>
-              <div class="t-mval">${v3mStr}</div>
+              <div class="t-mlbl">${tr('3m / 8m 均壓', '3M / 8M V')}</div>
+              <div class="t-mval" style="font-size:13px;">${v38Html}</div>
             </div>
             <div class="t-mbox">
               <div class="t-mlbl">${box6Lbl}</div>
@@ -10625,8 +10901,8 @@ function renderTouchVaultPane() {
     });
 
     mergedRows.sort((a, b) => {
-      const va = key === 'recordKind' ? a._sourceTag : (a[key] ?? '');
-      const vb = key === 'recordKind' ? b._sourceTag : (b[key] ?? '');
+      const va = key === 'recordKind' ? a._sourceTag : (key === 'vAvg3m' ? resolveCellV3m(a) : (key === 'vAvg8m' ? resolveCellV8m(a) : (a[key] ?? '')));
+      const vb = key === 'recordKind' ? b._sourceTag : (key === 'vAvg3m' ? resolveCellV3m(b) : (key === 'vAvg8m' ? resolveCellV8m(b) : (b[key] ?? '')));
       if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * mul;
       return String(va).localeCompare(String(vb), undefined, { numeric: true }) * mul;
     });
@@ -10659,24 +10935,28 @@ function renderTouchVaultPane() {
             ${m.assignedPack ? `<span class="pill pill-green">${esc(m.assignedPack)}</span>` : `<span class="pill">${tr('散電', 'Avail')}</span>`}
           </div>
 
-          <div class="t-vault-metrics">
+          <div class="t-vault-metrics-4">
             <div class="t-mbox">
               <div class="t-mlbl">${m._hasBothCD ? tr('容量 D / C (mAh)', 'CAP D / C') : tr('容量 CAP', 'CAPACITY')}</div>
               <div class="t-mval" style="color:#34d399; font-size:15.5px;">${capStr}</div>
             </div>
             <div class="t-mbox">
               <div class="t-mlbl">${tr('內阻 IR', 'IR (mΩ)')}</div>
-              <div class="t-mval" style="color:#fbbf24; font-size:16.5px;">${irStr}</div>
+              <div class="t-mval" style="color:#fbbf24; font-size:16px;">${irStr}</div>
             </div>
             <div class="t-mbox">
               <div class="t-mlbl">${tr('3m 均壓', '3M AVG V')}</div>
-              <div class="t-mval" style="color:#38bdf8; font-size:16.5px;">${(m.vAvg3m || m.vAvg).toFixed(3)}V</div>
+              <div class="t-mval" style="color:#38bdf8; font-size:16px;">${resolveCellV3m(m).toFixed(3)}V</div>
+            </div>
+            <div class="t-mbox">
+              <div class="t-mlbl">${tr('8m 均壓', '8M AVG V')}</div>
+              <div class="t-mval" style="color:#c084fc; font-size:16px;">${resolveCellV8m(m).toFixed(3)}V</div>
             </div>
           </div>
 
           <div class="mono" style="font-size:11.5px; color:#8fa3c4; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
             <span>${esc(m.unitNickname || m.chargerModel)} ${esc(m.slotChannel || '')} · ${esc(m.batchTag)}</span>
-            <span>V_avg ${m.vAvg.toFixed(3)}V · ${fmtTime(m.timestamp)}</span>
+            <span>Full ${m.vAvg.toFixed(3)}V · ${fmtTime(m.timestamp)}</span>
           </div>
 
           <div class="flex-row" style="justify-content:flex-end; gap:8px;">
@@ -10700,8 +10980,8 @@ function renderTouchVaultPane() {
   });
 
   list.sort((a, b) => {
-    const va = key === 'recordKind' ? inferRecordKind(a) : (a[key] ?? '');
-    const vb = key === 'recordKind' ? inferRecordKind(b) : (b[key] ?? '');
+    const va = key === 'recordKind' ? inferRecordKind(a) : (key === 'vAvg3m' ? resolveCellV3m(a) : (key === 'vAvg8m' ? resolveCellV8m(a) : (a[key] ?? '')));
+    const vb = key === 'recordKind' ? inferRecordKind(b) : (key === 'vAvg3m' ? resolveCellV3m(b) : (key === 'vAvg8m' ? resolveCellV8m(b) : (b[key] ?? '')));
     if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * mul;
     return String(va).localeCompare(String(vb), undefined, { numeric: true }) * mul;
   });
@@ -10732,24 +11012,28 @@ function renderTouchVaultPane() {
           ${c.assignedPack ? `<span class="pill pill-green">${esc(c.assignedPack)}</span>` : `<span class="pill">${tr('散電', 'Avail')}</span>`}
         </div>
 
-        <div class="t-vault-metrics">
+        <div class="t-vault-metrics-4">
           <div class="t-mbox">
             <div class="t-mlbl">${tr('容量 CAP', 'CAPACITY')}</div>
-            <div class="t-mval" style="color:#34d399; font-size:16.5px;">${c.capacity} mAh</div>
+            <div class="t-mval" style="color:#34d399; font-size:16px;">${c.capacity} mAh</div>
           </div>
           <div class="t-mbox">
             <div class="t-mlbl">${tr('內阻 IR', 'IR (mΩ)')}</div>
-            <div class="t-mval" style="color:#fbbf24; font-size:16.5px;">${irStr}</div>
+            <div class="t-mval" style="color:#fbbf24; font-size:16px;">${irStr}</div>
           </div>
           <div class="t-mbox">
             <div class="t-mlbl">${tr('3m 均壓', '3M AVG V')}</div>
-            <div class="t-mval" style="color:#38bdf8; font-size:16.5px;">${(c.vAvg3m || c.vAvg).toFixed(3)}V</div>
+            <div class="t-mval" style="color:#38bdf8; font-size:16px;">${resolveCellV3m(c).toFixed(3)}V</div>
+          </div>
+          <div class="t-mbox">
+            <div class="t-mlbl">${tr('8m 均壓', '8M AVG V')}</div>
+            <div class="t-mval" style="color:#c084fc; font-size:16px;">${resolveCellV8m(c).toFixed(3)}V</div>
           </div>
         </div>
 
         <div class="mono" style="font-size:11.5px; color:#8fa3c4; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
           <span>${esc(c.unitNickname || c.chargerModel)} ${esc(c.slotChannel || '')} · ${esc(c.batchTag)}</span>
-          <span>V_avg ${c.vAvg.toFixed(3)}V · ${c.energyMwh}mWh · ${fmtTime(c.timestamp)}</span>
+          <span>Full ${c.vAvg.toFixed(3)}V · ${c.energyMwh}mWh · ${fmtTime(c.timestamp)}</span>
         </div>
 
         <div class="flex-row" style="justify-content:flex-end; gap:8px;">
@@ -10779,6 +11063,8 @@ function renderTouchMatcherPane() {
       const color = CHART_PALETTE[idx % CHART_PALETTE.length];
       const roleTag = idx === 0 ? tr('A-MAIN / TQ 主力組', 'A-MAIN / TQ #1') : (idx === 1 ? tr('決賽二號組', 'RACE SET #2') : `SET #${idx + 1}`);
       const pillCls = pk.tier.startsWith('S') ? 'pill-green' : (pk.tier === 'A' ? 'pill-cyan' : 'pill-amber');
+      const vLblTag = pk.vBasisLabel || '8m';
+      const sortedCells = pk.cells.slice().sort((a, b) => pk.sortByVoltOnly ? (resolveCellV8m(b) - resolveCellV8m(a)) : (a.ir - b.ir));
 
       return `
         <div class="t-pack-card" style="border-top:4px solid ${color};">
@@ -10792,7 +11078,7 @@ function renderTouchMatcherPane() {
 
           <div class="t-vault-metrics">
             <div class="t-mbox">
-              <div class="t-mlbl">${tr('串聯總均壓', 'SUM VOLT')}</div>
+              <div class="t-mlbl">${tr(`串聯總均壓 (${vLblTag})`, `SUM V (${vLblTag})`)}</div>
               <div class="t-mval" style="color:#38bdf8; font-size:16.5px;">${pk.sumV}V</div>
             </div>
             <div class="t-mbox">
@@ -10808,22 +11094,25 @@ function renderTouchMatcherPane() {
           <div class="mono" style="display:flex; justify-content:space-between; font-size:12.5px; color:#cbd5e1; background:#090e17; padding:7px 11px; border-radius:9px; border:1px solid #1c283e;">
             <span>ΔIR: <b style="color:${pk.dIr <= 2.0 ? '#34d399' : '#fbbf24'}">${pk.dIr}mΩ</b></span>
             <span>ΔCap: <b style="color:${pk.dCap <= 16 ? '#34d399' : '#fbbf24'}">${pk.dCap}mAh</b></span>
-            <span>ΔV: <b style="color:${pk.dMv <= 9 ? '#34d399' : '#fbbf24'}">${pk.dMv}mV</b></span>
+            <span>ΔV(${vLblTag}): <b style="color:${pk.dMv <= 9 ? '#34d399' : '#fbbf24'}">${pk.dMv}mV</b></span>
           </div>
 
           <div class="t-pack-cells">
-            ${pk.cells.slice().sort((a, b) => a.ir - b.ir).map((c, sIdx) => {
+            ${sortedCells.map((c, sIdx) => {
               const isWeakest = c.capacity === pk.minCap && pk.dCap >= 10;
               const bId = c.baseCellId || extractBaseCellId(c.cellId);
               const srcTag = c._hasBothCD ? 'D+C' : (c._sourceTag === 'C' ? '-C' : '-D');
               const capPfx = c._usedChargeFallback ? 'C:' : 'D:';
+              const fullLine = pk.showFullOnChip ? `<div style="color:#94a3b8; font-size:10.5px;">F:${Number(c.vAvg || 0).toFixed(3)}V</div>` : '';
               return `
                 <div class="t-cell-tile">
                   <div style="font-size:10.5px; color:#7c90b0;">#${sIdx + 1} [${srcTag}]${isWeakest ? ` · <span style="color:#fb7185">${tr('瓶頸', 'Weak')}</span>` : ''}</div>
                   <div style="color:#fde047; font-weight:900; font-size:15px; margin:2px 0;">${esc(bId)}</div>
                   <div style="color:#fbbf24; font-size:12.5px; font-weight:700;">${c.ir}mΩ</div>
                   <div style="color:#34d399; font-size:12.5px; font-weight:700;">${capPfx}${c.capacity}mAh</div>
-                  <div style="color:#38bdf8; font-size:11.5px;">3m:${(c.vAvg3m || c.vAvg).toFixed(3)}V</div>
+                  <div style="color:#38bdf8; font-size:11px;">3m:${resolveCellV3m(c).toFixed(3)}V</div>
+                  <div style="color:#c084fc; font-size:11px;">8m:${resolveCellV8m(c).toFixed(3)}V</div>
+                  ${fullLine}
                 </div>
               `;
             }).join('')}
