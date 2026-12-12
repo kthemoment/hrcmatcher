@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SKYRC MINI-Z 800HV STUDIO — BLE Debug Mode (v6.5)</title>
+  <meta name="theme-color" content="#06080d" />
+  <script>
+    window.location.replace('./index.html?debug=1&tab=debug' + (window.location.hash || ''));
+  </script>
+  <meta http-equiv="refresh" content="0;url=./index.html?debug=1&tab=debug" />
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #06080d;
+      color: #ecf2fc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      padding: 20px;
+      text-align: center;
+    }
+    a {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      background: #ffb020;
+      color: #06080d;
+      text-decoration: none;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div>
+    <div>正在開啟 800HV BLE Hex 除錯控制台 (v6.5)…</div>
+    <a href="./index.html?debug=1&tab=debug">點擊進入 BLE Debug Mode</a>
+  </div>
+</body>
+</html>

@@ -39,4 +39,8 @@ const srcMobilePath = path.join(rootDir, 'mobile.html');
 if (fs.existsSync(srcMobilePath)) {
   fs.copyFileSync(srcMobilePath, path.join(wwwDir, 'mobile.html'));
 }
-console.log('[prepare-web] Built www/index.html, www/mobile.html, and www/capacitor-bridge.js');
+const srcDebugPath = path.join(rootDir, 'debug.html');
+if (fs.existsSync(srcDebugPath)) {
+  fs.copyFileSync(srcDebugPath, path.join(wwwDir, 'debug.html'));
+}
+console.log('[prepare-web] Built www/index.html, www/mobile.html, www/debug.html, and www/capacitor-bridge.js');

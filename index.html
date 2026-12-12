@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SKYRC MINI-Z 800HV STUDIO (v6.4)</title>
+  <title>SKYRC MINI-Z 800HV STUDIO (v6.5)</title>
   <style>
     :root {
       --bg-0: #06080d;
@@ -1192,7 +1192,7 @@
       <div>
         <div class="brand-title">
           <span>SKYRC MINI-Z 800HV FLEET STUDIO</span>
-          <span class="pill pill-cyan">v6.4</span>
+          <span class="pill pill-cyan">v6.5</span>
           <span class="pill pill-green" id="hdrFleetSummary">0 ONLINE / 3 UNITS</span>
         </div>
       </div>
@@ -1244,6 +1244,10 @@
     <button class="nav-tab" data-tab="matcher" onclick="switchTab('matcher')">
       <span>03 // 配對引擎</span>
       <span class="pill pill-green" id="badgePackCount">0 組</span>
+    </button>
+    <button class="nav-tab" id="navTabDebug" data-tab="debug" onclick="switchTab('debug')" style="display:none;">
+      <span>04 // 除錯</span>
+      <span class="pill pill-amber" id="badgeHexCount">0</span>
     </button>
   </nav>
 
@@ -1302,7 +1306,7 @@
             <button class="btn btn-xs" id="btnPreset_MC_T_PEAKS_CHG" onclick="applyQuickCmdPreset('MC_T_PEAKS_CHG')" title="MC-T Peaks Charge：NiMH · Charge 1.80A · Target 1.65V · -ΔV 6mV · Capacity Off · Keep Volt Off · Trickle Off · Timer 30Min（自動存 -C）">MC-T Peaks Charge</button>
             <button class="btn btn-xs" id="btnPreset_MC_D_DISCHARGE" onclick="applyQuickCmdPreset('MC_D_DISCHARGE')" title="MC-D Discharge：NiMH · Discharge 1.00A · D Cut-off 0.90V · D Cut-off Current Off (恆流) · Capacity Off · Timer 90Min（自動存 -D）">MC-D Discharge</button>
             <span style="color:var(--border-hi); user-select:none;">|</span>
-            <button class="btn btn-xs btn-purple" id="btnPreset_NEW_FAST_MATCH_CD1" onclick="applyQuickCmdPreset('NEW_FAST_MATCH_CD1')" title="約 75 分鐘一次過完成新電喚醒 + 實戰放電測容：Cycle 先充後放 1 次 (C→D×1) · 1.00A 充 (-ΔV 4mV) · 休 5Min · 1.80A 恆流放至 0.90V · 50°C（完成自動存 -D 供配對）">新電極速配對 (C→D×1)</button>
+            <button class="btn btn-xs btn-purple" id="btnPreset_NEW_FAST_MATCH_CD1" onclick="applyQuickCmdPreset('NEW_FAST_MATCH_CD1')" title="約 75 分鐘一次過完成新電喚醒 + 實戰放電測容：Cycle 先充後放 1 次 (C→D×1) · 1.00A 充 (-ΔV 4mV) · 休 5Min · 1.80A 恆流放至 0.90V · 50°C（分段自動存齊 -C 與 -D 兩筆記錄供配對）">新電極速配對 (C→D×1)</button>
             <button class="btn btn-xs" id="btnPreset_NEW_09A_CHG" onclick="applyQuickCmdPreset('NEW_09A_CHG')" title="Step 1：Mode 0 充電 · 0.90A Fixed · 目標 1.65V · -ΔV 5mV · Trickle 0mA · 90Min · 55°C（完成自動存 -C）">新電 0.9A 首充 (-C)</button>
             <button class="btn btn-xs" id="btnPreset_MATCH_10A_DIS" onclick="applyQuickCmdPreset('MATCH_10A_DIS')" title="Step 2：Mode 1 放電 · 1.00A 恆流無降流 · 截止 0.90V · 60°C（完成自動存 -D 供配對）">1.0A 恆流測配放電 (-D)</button>
             <button class="btn btn-xs" id="btnPreset_RACE_12A_PEAK" onclick="applyQuickCmdPreset('RACE_12A_PEAK')" title="Step 3：落場前 35–40 分鐘 · Mode 0 充電 · 1.20A Fixed · 目標 1.65V · -ΔV 4mV · Trickle 0mA · 55°C（微溫落場爆發力最強）">賽前 1.2A 衝頂 (-C)</button>
@@ -1721,11 +1725,128 @@
 
     </section>
 
+    <!-- =====================================================================
+         TAB 04: BLE HEX DEBUG CONSOLE, OPCODE SCANNER & GATT PROFILE MAPPER
+         (Activated via debug.html / ?debug=1 / #debug)
+         ===================================================================== -->
+    <section id="pane-debug" class="tab-pane">
 
+      <!-- Live Discovered GATT Tree & Opcode Function Map Banner -->
+      <div class="panel" style="padding:11px 14px;">
+        <div class="flex-row" style="justify-content:space-between;">
+          <div class="mono" style="font-size:11.5px;">
+            <b style="color:var(--cyan)">已連線實機 GATT 架構偵測：</b>
+            <span id="liveGattTreeLabel" style="color:var(--text-1)">尚未連接實體藍牙裝置（支援 #Charger-XXXX 0xFFE0/0xFFE1 及 0xFF00/0xFF01/0xFF02）</span>
+          </div>
+          <div class="flex-row">
+            <label class="chk">
+              <input type="checkbox" id="chkLogPollTx" />
+              <span>記錄背景輪詢 TX</span>
+            </label>
+            <button class="btn btn-xs btn-amber" onclick="runOpcodeScanner()">進階唯讀掃描 (僅限全槽待機 · 已封鎖 0x60/0x95/0x98)</button>
+          </div>
+        </div>
+        <div id="discoveredOpcodesBox" class="mono" style="margin-top:8px; font-size:11px; color:var(--green); display:none;"></div>
+      </div>
+
+      <div class="debug-split">
+        <!-- Left: Live TX/RX/DIFF Hex Stream & Manual Packet Injector -->
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <span>LIVE BLE HEX STREAM &amp; BYTE-DIFF MONITOR</span>
+            </div>
+            <div class="flex-row">
+              <select id="hexUnitFilter" onchange="renderHexStream()">
+                <option value="ALL">全部機台實例</option>
+              </select>
+              <select id="hexTypeFilter" onchange="renderHexStream()">
+                <option value="ALL">ALL (TX+RX+DIFF)</option>
+                <option value="RX">只看 RX Notify</option>
+                <option value="TX">只看 TX Write</option>
+                <option value="DIFF">只看 DIFF 變動位元組</option>
+                <option value="SYS">只看 SYS 系統事件</option>
+              </select>
+              <label class="chk"><input type="checkbox" id="chkPauseHex" /><span>暫停滾動</span></label>
+              <button class="btn btn-xs btn-green" onclick="copyHexLogClipboard()">複製全部 Log</button>
+              <button class="btn btn-xs btn-cyan" onclick="exportHexLogFile()">匯出 .txt</button>
+              <button class="btn btn-xs btn-rose" onclick="clearHexStream()">清除</button>
+            </div>
+          </div>
+
+          <div class="hex-stream" id="hexStreamBox"></div>
+
+          <!-- Manual Hex Sender & Checksum Calculator -->
+          <div style="margin-top:12px; display:flex; flex-direction:column; gap:8px;">
+            <div class="flex-row">
+              <span class="mono" style="font-size:11px; color:var(--text-1);">實機安全唯讀/控制指令 (已移除 0x60/0x95/0x98)：</span>
+              <button class="btn btn-xs btn-green" onclick="loadRawHexTemplate('POLL_9A_OCTA')">0x9A Octa 讀全8槽 (142B)</button>
+              <button class="btn btn-xs btn-amber" onclick="loadRawHexTemplate('HANDSHAKE_OCTA')">0x95+0x96 Octa 喚醒遙測查詢</button>
+              <button class="btn btn-xs btn-cyan" onclick="loadRawHexTemplate('POLL_91_ALL')">0x91 Pro/MC5000 讀全槽</button>
+              <button class="btn btn-xs" onclick="loadRawHexTemplate('DEV_57')">0x57 讀機型/FW</button>
+              <button class="btn btn-xs" onclick="loadRawHexTemplate('TEMP_61')">0x61 機內溫度</button>
+              <button class="btn btn-xs" onclick="loadRawHexTemplate('CMD_94_CH1')">0x94 啟動 CH1 (44B)</button>
+              <button class="btn btn-xs btn-rose" onclick="loadRawHexTemplate('STOP_CH1')">0xFE 停止 CH1</button>
+            </div>
+
+            <div class="flex-row">
+              <select id="manualTxUnitSel" style="min-width:155px;"></select>
+              <input type="text" class="input" id="manualHexInput" value="0F 03 91 01" oninput="updateManualHexPreview()" style="flex:1; min-width:210px;" placeholder="輸入 Hex Bytes (例如 0F 03 91 01 或 0F 03 9A 01)" />
+              <label class="chk" title="自動附加封包校驗碼 Checksum = sum(b[2..N-1]) &amp; 0xFF">
+                <input type="checkbox" id="chkAutoAppendCs" checked onchange="updateManualHexPreview()" />
+                <span>+CS校驗碼 (<b style="color:var(--cyan)" id="manualCsBadge">0x92</b>)</span>
+              </label>
+              <label class="chk">
+                <input type="checkbox" id="chkAppendFFFF" onchange="updateManualHexPreview()" />
+                <span>+<code>FF FF</code></span>
+              </label>
+              <button class="btn btn-amber" onclick="sendManualHexPacket()">發送 TX</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Visual Byte-Grid Decoder & Corrected Protocol Profile Mapper -->
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">
+              <span>INTERACTIVE PACKET BYTE INSPECTOR (點選左側任一 RX 封包即時拆解)</span>
+            </div>
+            <select id="inspectorModelSel" onchange="renderByteInspector(); loadOffsetEditorForModel();">
+              <option value="MC5000">MC5000 設定檔 (0x91 24B / 0x56 PIN / buf[35]=Chem)</option>
+              <option value="NC3000_PRO">NC3000 Pro 設定檔 (0x91 22B / 0x94 Index ACK)</option>
+              <option value="NC3000_OCTA">NC3000 Octa 設定檔 (0x9A 142B 全8槽 / b[3]=1..8 通道號定址)</option>
+            </select>
+          </div>
+
+          <div style="margin-bottom:8px;">
+            <input type="text" class="input" id="inspectorHexInput" oninput="renderByteInspector()" style="width:100%;"
+              value="0F 14 91 01 01 E9 04 B8 00 00 00 3E 00 00 01 23 00 1B 03 01 00 B9"
+              placeholder="貼上或點選左側 RX Hex 封包 (支援 0x9A 142B 全8槽、0x91 22B/24B、0x94 6B)..." />
+          </div>
+
+          <div id="decodedSummaryBox" class="mono" style="background:var(--bg-input); border:1px solid var(--border); border-radius:6px; padding:8px 10px; font-size:11px; margin-bottom:10px; color:var(--text-0);"></div>
+
+          <div class="byte-grid" id="byteInspectorGrid" style="margin-bottom:14px;"></div>
+
+          <div class="panel-head" style="margin-top:6px;">
+            <div class="panel-title">
+              <span>PROTOCOL PROFILE &amp; BYTE-OFFSET MAPPER</span>
+            </div>
+            <div class="flex-row">
+              <button class="btn btn-xs" onclick="resetProtocolProfiles()">強制重置為實機預設</button>
+              <button class="btn btn-xs btn-green" onclick="saveOffsetEditorForModel()">儲存此型號 Profile</button>
+            </div>
+          </div>
+
+          <textarea id="protocolJsonEditor" style="width:100%; height:175px; line-height:1.45;"></textarea>
+        </div>
+      </div>
+
+    </section>
 
   </main>
 
-  <!-- ==================== PHONE & IPAD TOUCH EDITION SHELL (v6.4) ==================== -->
+  <!-- ==================== PHONE & IPAD TOUCH EDITION SHELL (v6.5) ==================== -->
   <div id="touchAppShell" class="touch-shell" aria-label="Phone and iPad Touch Interface">
     <header class="t-header">
       <div class="t-brand">
@@ -1733,13 +1854,14 @@
         <div>
           <div class="t-brand-title">
             <span id="tHdrAppTitle">800HV TOUCH</span>
-            <span class="pill pill-cyan">v6.4</span>
+            <span class="pill pill-cyan">v6.5</span>
             <button class="pill pill-green" id="tHdrOnlineBtn" onclick="switchTouchTab('chargers')" style="cursor:pointer; font-size:11px; padding:3px 9px;">0 / 0 ONLINE</button>
           </div>
         </div>
       </div>
 
       <div class="t-hdr-actions">
+        <button class="t-btn t-btn-sm t-btn-amber" id="tBtnOpenDebug" style="display:none;" onclick="switchUiEdition('classic', false); switchTab('debug');">🐞 Debug</button>
         <button class="t-btn t-btn-sm t-btn-emerald" id="tBtnReconnectBle" onclick="reconnectPermittedBleDevices(true)">BLE 快連</button>
         <div class="zoom-group" style="padding:2px;">
           <button class="btn btn-xs" id="tBtnZoomOut" onclick="stepUiZoom(-10)" style="min-height:32px; padding:4px 9px; font-size:12px;">A−</button>
@@ -2538,6 +2660,18 @@ const state = {
       return 'classic';
     }
   })(),
+  debugMode: (function() {
+    try {
+      if (typeof window === 'undefined' || !window.location) return false;
+      const sp = new URLSearchParams(window.location.search || '');
+      const qDbg = (sp.get('debug') || '').toLowerCase();
+      const qTab = (sp.get('tab') || '').toLowerCase();
+      const hDbg = (window.location.hash || '').toLowerCase();
+      return qDbg === '1' || qDbg === 'true' || qDbg === 'yes' || qTab === 'debug' || hDbg === '#debug';
+    } catch (_) {
+      return false;
+    }
+  })(),
   touchTab: 'live',
   activePresetKey: null,
   activeTab: 'fleet',
@@ -2946,6 +3080,7 @@ function initStaticI18nCatalog() {
   const skipDynamicIds = new Set([
     'modelHubRow', 'fleetUnitsGrid', 'unitFilterBar', 'liveSlotsGrid',
     'vaultTableBody', 'matchedPacksContainer', 'leftoverCellsBox', 'hexStreamBox',
+    'byteInspectorGrid', 'decodedSummaryBox', 'liveGattTreeLabel', 'discoveredOpcodesBox',
     'inspectorGrid', 'offsetEditorGrid', 'touchSuggestMsg',
     'tAlertZone', 'tUnitFilterRail', 'tLiveSlotsGrid', 'tModelAddGrid', 'tFleetUnitsGrid',
     'tVaultCardsGrid', 'tMatchedPacksGrid', 'tLeftoverCellsCard', 'tMatcherSummaryLine',
@@ -4749,7 +4884,7 @@ function applySkyrc17BSlotTelemetry(unit, slot, { cMa, vMv, capMah, hwElapsedSec
     // - hwMode (`b[19]`): 0=CHARGE, 1=REFRESH(C>D>C), 2=BREAK-IN, 3=DISCHARGE, 4=CYCLE, 5=STORAGE
     // - hwState (`b[18]`): 0=IDLE, 2=CHARGING (with brief 1s hwState=3 DC IR pulse at t=0..1s, cMa=0), 3=DISCHARGING, 1/4(cMa=0)=REST, 4+=DONE
     slot.isEmpty = false;
-    const isInitialChargeIrPulse = hwState === 3 && (hwMode === 0 || hwMode === 1 || hwMode === 2) && cMa === 0 && hwElapsedSec <= 2;
+    const isInitialChargeIrPulse = hwState === 3 && (hwMode === 0 || hwMode === 1 || hwMode === 2 || (hwMode === 4 && slot.activeRunKind !== 'D')) && cMa === 0 && hwElapsedSec <= 2;
     if (hwState === 2 || isInitialChargeIrPulse || (hwState === 1 && (cMa > 0 || hwMode === 0))) {
       slot.status = 'CHARGE';
       slot.activeRunKind = 'C';
@@ -5303,38 +5438,100 @@ function updateSlotMetricsFromSample(unit, slot, { vMv, cMa, capMah, hwElapsedSe
     if (!wasRunActive) {
       slot.runActive = true;
       slot.runSaved = false;
+      slot._stageSavedForSnap = false;
       // If resuming after a mid-run BLE disconnect, keep prior 0-180s 3M V_avg & snapshot intact!
       if (!slot._disconnectedMidRun) {
         slot.lastRunSnapshot = null;
+        slot._stageStartElapsedSec = (slot.elapsedSec || 0) <= 5 ? 0 : (slot.elapsedSec || 0);
+        slot._prevStageCarryCap = 0;
       }
     }
 
-    if (slot.voltage !== null) {
-      if (slot.v10s === null && slot.elapsedSec >= 10) slot.v10s = slot.voltage;
+    const liveStageKind = slot.status === 'DISCHARGE'
+      ? 'D'
+      : (['CHARGE', 'TURBO', '3STAGE'].includes(slot.status) ? 'C' : null);
+
+    // 1. Mid-Cycle REST Phase (`slot.status === 'CYCLE'`, 0mA):
+    //    Auto-save the just-completed active stage (`001-C` or `001-D`) once (>= 10 mAh), and do NOT mix open-circuit REST voltages into load V_avg!
+    if (slot.status === 'CYCLE') {
+      if (slot.lastRunSnapshot && !slot._stageSavedForSnap) {
+        if (capMah > 0 && capMah <= 200000 && capMah > (slot.lastRunSnapshot.capacity || 0)) {
+          slot.lastRunSnapshot.capacity = capMah;
+        }
+        if (irMohm > 0 && irMohm < 1000) {
+          slot.lastRunSnapshot.ir = +Number(irMohm).toFixed(1);
+        }
+        if ((slot.lastRunSnapshot.capacity || 0) >= 10) {
+          saveSnapshotStageToVault(unit, slot, slot.lastRunSnapshot, '循環分段完成');
+        }
+        slot._stageSavedForSnap = true;
+      }
+      return;
+    }
+
+    // 2. Active C <-> D Stage Transition inside a Cycle / Break-in / Refresh:
+    //    Flush previous stage to Vault if REST was 0min or missed, then reset per-stage metrics cleanly for the new stage!
+    if (liveStageKind && slot.lastRunSnapshot && slot.lastRunSnapshot.runKind && slot.lastRunSnapshot.runKind !== liveStageKind) {
+      const prevStageCap = slot.lastRunSnapshot.capacity || 0;
+      if (!slot._stageSavedForSnap && prevStageCap >= 10) {
+        saveSnapshotStageToVault(unit, slot, slot.lastRunSnapshot, '循環轉段自動完成');
+      }
+      slot._stageSavedForSnap = false;
+      slot._prevStageCarryCap = prevStageCap;
+      slot._stageStartElapsedSec = (slot.elapsedSec || 0) <= 5 ? 0 : (slot.elapsedSec || 0);
+      slot.v0 = slot.voltage;
+      slot.v10s = null;
+      slot.vSum = 0;
+      slot.vCount = 0;
+      slot.vAvg = null;
+      slot.vSum3m = 0;
+      slot.vCount3m = 0;
+      slot.vAvg3m = null;
+      slot.peakTemp = slot.temp ?? null;
+      slot.curve = [];
+      slot.lastRunSnapshot = null;
+      slot.runSaved = false;
+    }
+
+    if ((slot._stageStartElapsedSec || 0) > (slot.elapsedSec || 0)) {
+      slot._stageStartElapsedSec = 0;
+    }
+    const stageElapsed = Math.max(0, (slot.elapsedSec || 0) - (slot._stageStartElapsedSec || 0));
+
+    // Guard 1-2 frames after C<->D stage flip in case MCU telemetry buffer still echoes previous stage's final mAh before zeroing
+    if (slot._prevStageCarryCap && slot._prevStageCarryCap >= 20) {
+      if (stageElapsed <= 3 && slot.capacity !== null && Math.abs(slot.capacity - slot._prevStageCarryCap) <= 5) {
+        slot.capacity = 0;
+      } else {
+        slot._prevStageCarryCap = 0;
+      }
+    }
+
+    if (slot.voltage !== null && liveStageKind) {
+      if (slot.v10s === null && stageElapsed >= 10) slot.v10s = slot.voltage;
 
       slot.vSum += slot.voltage;
       slot.vCount += 1;
       slot.vAvg = slot.vSum / slot.vCount;
 
-      if (slot.elapsedSec <= 180) {
+      if (stageElapsed <= 180) {
         slot.vSum3m += slot.voltage;
         slot.vCount3m += 1;
         slot.vAvg3m = slot.vSum3m / slot.vCount3m;
       }
 
       const lastPt = slot.curve[slot.curve.length - 1];
-      if (!lastPt || lastPt.t !== slot.elapsedSec) {
-        slot.curve.push({ t: slot.elapsedSec, v: +slot.voltage.toFixed(3), ma: Math.round(slot.currentMa) });
+      if (!lastPt || lastPt.t !== stageElapsed) {
+        slot.curve.push({ t: stageElapsed, v: +slot.voltage.toFixed(3), ma: Math.round(slot.currentMa) });
         if (slot.curve.length > 480) slot.curve.shift();
       }
     }
 
     // Continuously preserve last active telemetry so hardware zeroing on IDLE/Stop never loses final data
     const prevSnap = slot.lastRunSnapshot || {};
-    const curKind = slot.status === 'DISCHARGE'
-      ? 'D'
-      : (['CHARGE', 'TURBO', '3STAGE'].includes(slot.status) ? 'C' : (slot.activeRunKind || prevSnap.runKind || inferRecordKind(slot.modeLabel, slot.vAvg)));
+    const curKind = liveStageKind || slot.activeRunKind || prevSnap.runKind || inferRecordKind(slot.modeLabel, slot.vAvg);
     slot.activeRunKind = curKind;
+    slot._stageSavedForSnap = false;
     slot.lastRunSnapshot = {
       cellId: slot.cellId,
       runKind: curKind,
@@ -5346,7 +5543,7 @@ function updateSlotMetricsFromSample(unit, slot, { vMv, cMa, capMah, hwElapsedSe
       vAvg: slot.vAvg !== null ? slot.vAvg : (prevSnap.vAvg ?? slot.voltage),
       vAvg3m: slot.vAvg3m !== null ? slot.vAvg3m : (prevSnap.vAvg3m ?? slot.vAvg ?? slot.voltage),
       peakTemp: slot.peakTemp !== null ? slot.peakTemp : (slot.temp ?? prevSnap.peakTemp ?? null),
-      elapsedSec: slot.elapsedSec > 0 ? slot.elapsedSec : (prevSnap.elapsedSec ?? 0),
+      elapsedSec: stageElapsed > 0 ? stageElapsed : (prevSnap.elapsedSec ?? 0),
       curve: slot.curve.length ? slot.curve.slice(-120) : (prevSnap.curve || []),
       updatedAt: Date.now()
     };
@@ -5357,7 +5554,8 @@ function updateSlotMetricsFromSample(unit, slot, { vMv, cMa, capMah, hwElapsedSe
       if (irMohm > 0 && irMohm < 1000) slot.lastRunSnapshot.ir = +Number(irMohm).toFixed(1);
       if (slot.voltage !== null) slot.lastRunSnapshot.voltage = slot.voltage;
       if (hwElapsedSec && hwElapsedSec > (slot.lastRunSnapshot.elapsedSec || 0)) slot.lastRunSnapshot.elapsedSec = hwElapsedSec;
-      slot.lastRunSnapshot.modeLabel = slot.modeLabel || slot.lastRunSnapshot.modeLabel;
+      // Preserve stage-specific modeLabel (`· CHG` or `· DIS`) rather than overwriting with generic `· DONE`
+      if (!slot.lastRunSnapshot.modeLabel) slot.lastRunSnapshot.modeLabel = slot.modeLabel;
     }
     slot._disconnectedMidRun = false;
     const effCap = Math.max(capMah || 0, slot.capacity || 0, slot.lastRunSnapshot?.capacity || 0);
@@ -5365,6 +5563,7 @@ function updateSlotMetricsFromSample(unit, slot, { vMv, cMa, capMah, hwElapsedSe
     if (slot.status === 'ERROR' && (effCap < 10 || ![0x04, 0x05].includes(slot.errorCode))) {
       slot.runActive = false;
       slot.runSaved = true;
+      slot._stageSavedForSnap = false;
       slot.lastRunSnapshot = null;
       appendHexLog(unit.unitId, unit.nickname, 'SYS', [], `已略過異常中斷空紀錄入庫 (${slot.errorText || 'ERR'} · Cap=${Math.round(effCap)}mAh)`);
     } else {
@@ -5463,8 +5662,8 @@ const QUICK_CMD_PRESETS = {
     timerMin: '90',
     tempCut: '50',
     noLinear: true,
-    summary: '已載入【新電極速配對】：Cycle 先充後放 1 次 (C→D×1) · 1.00A 充 (-ΔV=4mV) · 休 5Min · 1.80A 放至 0.90V · 50°C（約 75 分鐘完成自動存 -D 供配對）',
-    summaryEn: 'Loaded [Fast New-Cell Match]: Cycle C→D ×1 · 1.00A Chg (-ΔV=4mV) · 5m Rest · 1.80A Dis to 0.90V · 50°C (~75m auto-saves -D for Matcher)'
+    summary: '已載入【新電極速配對】：Cycle 先充後放 1 次 (C→D×1) · 1.00A 充 (-ΔV=4mV) · 休 5Min · 1.80A 放至 0.90V · 50°C（分段自動存齊 -C 與 -D 兩筆記錄供配對）',
+    summaryEn: 'Loaded [Fast New-Cell Match]: Cycle C→D ×1 · 1.00A Chg (-ΔV=4mV) · 5m Rest · 1.80A Dis to 0.90V · 50°C (auto-saves both -C & -D records for Matcher)'
   },
   NEW_09A_CHG: {
     label: '新電 0.9A 首充 (-C)',
@@ -6218,6 +6417,7 @@ function vaultHasOnlyComplementaryKind(baseId, incomingKind) {
 }
 
 function assignAutoIncrementCellIdsForSlots(unit, targetSlots, modeCode = 1, cycleMode = 0) {
+  const isMultiStageCD = (modeCode === 2 || modeCode === 3 || modeCode === 4);
   const incomingKind = (modeCode === 1 || (modeCode === 3 && (cycleMode === 1 || cycleMode === 2))) ? 'D' : 'C';
   // If this charger is set to No-Record, never consume global sequential Cell ID numbers!
   if (unit && unit.recordToVault === false) {
@@ -6244,6 +6444,7 @@ function assignAutoIncrementCellIdsForSlots(unit, targetSlots, modeCode = 1, cyc
       sl._freshlyNamedPendingStart = false;
       sl.cellId = curBase || sl.cellId;
       sl._pendingRunAssigned = true;
+      sl._cdPairDone = isMultiStageCD;
       sl._lastStartedKind = incomingKind;
       sl._lastStartedBaseId = sl.cellId;
       sl._wasEmptySinceStart = false;
@@ -6257,6 +6458,7 @@ function assignAutoIncrementCellIdsForSlots(unit, targetSlots, modeCode = 1, cyc
     // (nor had its battery removed), keep that exact ID instead of burning numbers on repeated Start clicks!
     if (sl._pendingRunAssigned && !sl._wasEmptySinceStart && curBase) {
       sl.cellId = curBase;
+      sl._cdPairDone = isMultiStageCD;
       sl._lastStartedKind = incomingKind;
       sl._lastStartedBaseId = curBase;
       batchIds.push(curBase);
@@ -6266,7 +6468,8 @@ function assignAutoIncrementCellIdsForSlots(unit, targetSlots, modeCode = 1, cyc
     // 2. Smart Same-Cell C<->D Preservation:
     // If the battery stayed in the bay (!sl._wasEmptySinceStart) and is now running the opposite mode (D->C or C->D),
     // keep the SAME physical Cell ID (e.g. 001-D -> 001-C) instead of jumping to 005!
-    const sessionFlipMatch = state.keepSameIdOnCDFlip &&
+    const sessionFlipMatch = !isMultiStageCD &&
+      state.keepSameIdOnCDFlip &&
       !sl._wasEmptySinceStart &&
       !sl._cdPairDone &&
       curBase &&
@@ -6274,7 +6477,8 @@ function assignAutoIncrementCellIdsForSlots(unit, targetSlots, modeCode = 1, cyc
       sl._lastStartedKind &&
       sl._lastStartedKind !== incomingKind;
 
-    const vaultFlipMatch = state.keepSameIdOnCDFlip &&
+    const vaultFlipMatch = !isMultiStageCD &&
+      state.keepSameIdOnCDFlip &&
       !sl._wasEmptySinceStart &&
       !sl._cdPairDone &&
       !sl._lastStartedKind &&
@@ -6297,7 +6501,7 @@ function assignAutoIncrementCellIdsForSlots(unit, targetSlots, modeCode = 1, cyc
     sl.cellId = newId;
     state.cellIdNextNum += 1;
     sl._pendingRunAssigned = true;
-    sl._cdPairDone = false;
+    sl._cdPairDone = isMultiStageCD;
     sl._lastStartedKind = incomingKind;
     sl._lastStartedBaseId = newId;
     sl._wasEmptySinceStart = false;
@@ -6586,10 +6790,13 @@ async function sendStartToSlot(unit, slotIdx, p, resumeCtx = null) {
     }
 
     // Reset software curve/metrics for target slot(s)
+    const firstStageKind = (p.modeCode === 1 || (p.modeCode === 3 && (p.cycleMode === 0 || p.cycleMode === 2))) ? 'D' : 'C';
     checkSlots.forEach(sl => {
       sl.vSum = 0; sl.vCount = 0; sl.vAvg = null;
       sl.vSum3m = 0; sl.vCount3m = 0; sl.vAvg3m = null;
       sl.v0 = null; sl.v10s = null; sl.elapsedSec = 0;
+      sl._stageStartElapsedSec = 0;
+      sl._stageSavedForSnap = false;
       sl.errorCode = 0; sl.errorText = '';
       sl.runActive = false;
       sl.runSaved = false;
@@ -6597,8 +6804,8 @@ async function sendStartToSlot(unit, slotIdx, p, resumeCtx = null) {
       sl._lastDoneSyncedSig = null;
       sl.lastRunSnapshot = null;
       sl.curve = [];
-      sl.activeRunKind = (p.modeCode === 1 || (p.modeCode === 3 && (p.cycleMode === 1 || p.cycleMode === 2))) ? 'D' : 'C';
-      const rateA = ((p.modeCode === 1 ? disCapped : chgCapped) / 1000).toFixed(2) + 'A';
+      sl.activeRunKind = firstStageKind;
+      const rateA = ((firstStageKind === 'D' ? disCapped : chgCapped) / 1000).toFixed(2) + 'A';
       const preModeName = (isMc5000 && p.modeCode === 4) ? 'REFRESH' : (NATIVE_MODE_NAMES[p.modeCode] || 'RUN');
       sl.modeLabel = `${preModeName} ${rateA}`;
     });
@@ -6625,8 +6832,9 @@ async function sendStartToSlot(unit, slotIdx, p, resumeCtx = null) {
       // UI {0:Charge, 1:Discharge, 2:Break-in, 3:Cycle, 4:Refresh, 5:Turbo} -> MC5000 {0:Charge, 3:Discharge, 2:Break-in, 4:Cycle, 1:Refresh, 0:Charge}
       const mc5kTaskMap = { 0: 0, 1: 3, 2: 2, 3: 4, 4: 1, 5: 0 };
       const effModeCode = isMc5000 ? (mc5kTaskMap[p.modeCode] ?? 0) : p.modeCode;
-      // MC5000 Cycle Mode order (Manual p.6): 0=C>D, 1=C>D>C, 2=D>C, 3=D>C>D (UI is 0=D>C, 1=C>D, 2=D>C>D, 3=C>D>C)
-      const effCycleMode = isMc5000 ? ([2, 0, 3, 1][p.cycleMode] ?? 2) : p.cycleMode;
+      // Unified SkyCharger 0x94 buf[24] (datas[21]) Cycle Sequence Enum across NC3000 Pro / Octa / MC5000:
+      // 0 = D->C, 1 = C->D, 2 = D->C->D, 3 = C->D->C
+      const effCycleMode = p.cycleMode;
       const minInMv = isMc5000 ? 1470 : (isOcta ? 1250 : (effModeCode === 4 ? 1100 : 1200));
       const maxInMv = isPro ? 1650 : 1800;
       const safeInMv = Math.round(Math.max(minInMv, Math.min(maxInMv, p.inStopMv)) / 10) * 10;
@@ -6690,7 +6898,10 @@ async function sendStartToSlot(unit, slotIdx, p, resumeCtx = null) {
       };
 
       const modeLogName = getUnitHwModeName(unit, effModeCode);
-      const startLogLabel = `Start 0x94 CH${slotIdx + 1} (${isOcta ? 'Ch' : 'Mask'}=0x${toHex2(maskByte)}, ${isMc5000 ? 'Chem=' + (MC5000_CHEM_NAMES[targetMc5kChem] || 'NiMH') + '(0x' + toHex2(targetMc5kChem) + '), ' : ''}Task=${modeLogName}(0x${toHex2(effModeCode)}), Cap=${safeCapMah === 0 ? 'OFF' : safeCapMah + 'mAh'}, Chg=${(effChgMa / 1000).toFixed(2)}A[${p.currentMode}], Dis=${(effDisMa / 1000).toFixed(2)}A, Target=${(safeInMv / 1000).toFixed(2)}V, Cut=${(safeOutMv / 1000).toFixed(2)}V, -dV=${safeDeltaVMv}mV, Timer=${p.timerMin === 0 ? 'OFF' : p.timerMin + 'Min'}, Temp=${p.tempCutC >= 71 ? 'OFF' : p.tempCutC + 'C'})`;
+      const cycleSeqLog = p.modeCode === 3
+        ? `, Cycle=${(['D>C', 'C>D', 'D>C>D', 'C>D>C'][effCycleMode] || effCycleMode)}(0x${toHex2(effCycleMode)})x${safeCycleCnt}`
+        : '';
+      const startLogLabel = `Start 0x94 CH${slotIdx + 1} (${isOcta ? 'Ch' : 'Mask'}=0x${toHex2(maskByte)}, ${isMc5000 ? 'Chem=' + (MC5000_CHEM_NAMES[targetMc5kChem] || 'NiMH') + '(0x' + toHex2(targetMc5kChem) + '), ' : ''}Task=${modeLogName}(0x${toHex2(effModeCode)})${cycleSeqLog}, Cap=${safeCapMah === 0 ? 'OFF' : safeCapMah + 'mAh'}, Chg=${(effChgMa / 1000).toFixed(2)}A[${p.currentMode}], Dis=${(effDisMa / 1000).toFixed(2)}A, Target=${(safeInMv / 1000).toFixed(2)}V, Cut=${(safeOutMv / 1000).toFixed(2)}V, -dV=${safeDeltaVMv}mV, Timer=${p.timerMin === 0 ? 'OFF' : p.timerMin + 'Min'}, Temp=${p.tempCutC >= 71 ? 'OFF' : p.tempCutC + 'C'})`;
 
       if (isMc5000) {
         const mcOk = await dispatchMc5000Safe44BStart(unit, slotIdx, maskByte, base94Params, startLogLabel, targetMc5kChem);
@@ -6920,14 +7131,86 @@ function upsertVaultRecord(rec, hasMeasuredIr = true, isCompletedDone = false, p
   return { rec, wasOverwritten };
 }
 
+function saveSnapshotStageToVault(unit, slot, stageSnap, reasonLabel = '循環分段完成', silent = false) {
+  if (!stageSnap || !state.autoSaveVault) return false;
+  if (unit && unit.recordToVault === false) {
+    appendHexLog(unit.unitId, unit.nickname, 'SYS', [], `已略過循環分段入庫（${unit.nickname} 設為【不錄】）`);
+    return false;
+  }
+  const capFinal = Math.round(stageSnap.capacity || 0);
+  if (capFinal < 10) return false;
+
+  const batchEl = document.getElementById('globalBatchInput');
+  const batchTag = (batchEl ? batchEl.value : 'MINI-Z-800HV').trim() || 'MINI-Z-800HV';
+  const def = MODEL_DEFS[unit.modelKey];
+
+  const liveV = stageSnap.voltage ?? slot.voltage ?? 1.22;
+  const rawVAvg = stageSnap.vAvg || liveV || 1.22;
+  const rawV3m = stageSnap.vAvg3m || rawVAvg;
+  const measuredIr = (stageSnap.ir !== null && stageSnap.ir !== undefined && stageSnap.ir > 0)
+    ? stageSnap.ir
+    : ((slot.ir !== null && slot.ir > 0) ? slot.ir : null);
+
+  const vAvgFinal = +Number(rawVAvg).toFixed(3);
+  const vAvg3mFinal = +Number(rawV3m).toFixed(3);
+  const irFinal = measuredIr !== null ? +Number(measuredIr).toFixed(1) : null;
+  const curveFinal = (stageSnap.curve && stageSnap.curve.length) ? stageSnap.curve.slice(-120) : [];
+  const detectedKind = stageSnap.runKind === 'C'
+    ? 'C'
+    : (stageSnap.runKind === 'D' ? 'D' : inferRecordKind(stageSnap.modeLabel, vAvgFinal, stageSnap.cellId || slot.cellId));
+  const modeFinal = stageSnap.modeLabel || (detectedKind === 'C' ? 'CYCLE · CHG' : 'CYCLE · DIS');
+  const peakTempFinal = stageSnap.peakTemp ?? slot.peakTemp ?? slot.temp ?? null;
+
+  const rawBaseName = (slot.cellId || stageSnap.cellId || `${def.shortTag}-${slot.channel}`).trim();
+  const finalCellId = buildSuffixedCellId(rawBaseName, detectedKind, state.autoSuffixCD);
+  const baseCellId = extractBaseCellId(finalCellId);
+
+  const rec = {
+    uid: 'v_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    checked: true,
+    cellId: finalCellId,
+    baseCellId,
+    recordKind: detectedKind,
+    batchTag,
+    chargerModel: def.name,
+    unitNickname: unit.nickname,
+    slotChannel: slot.channel,
+    mode: modeFinal,
+    capacity: capFinal,
+    ir: irFinal,
+    vAvg: vAvgFinal,
+    vAvg3m: vAvg3mFinal,
+    energyMwh: Math.round(capFinal * vAvgFinal),
+    peakTemp: peakTempFinal,
+    assignedPack: '',
+    isPartialDisconnect: false,
+    curve: curveFinal,
+    timestamp: Date.now()
+  };
+
+  const { wasOverwritten } = upsertVaultRecord(rec, measuredIr !== null, true, false);
+  persistVault();
+  if (!silent) {
+    renderVaultTable();
+    refreshMatcherEligibleCount();
+    const irDisp = rec.ir !== null && rec.ir > 0 ? `${rec.ir}mΩ` : '待測(無IR)';
+    const tag = wasOverwritten ? `[自動覆蓋 · ${reasonLabel}]` : `[自動入庫 · ${reasonLabel}]`;
+    appendHexLog(unit.unitId, unit.nickname, 'SYS', [], `${tag} ${rec.cellId} -> Cap=${rec.capacity}mAh, IR=${irDisp}, 3m=${rec.vAvg3m}V, Full=${rec.vAvg}V`);
+    showToast(`${tag} ${rec.cellId} (${irDisp} · ${rec.capacity}mAh · 3m:${rec.vAvg3m}V)`, 'success');
+  }
+  return true;
+}
+
 function autoSaveSlotIfActive(unit, slot, reasonLabel = '自動儲存', silent = false) {
   if (!state.autoSaveVault) {
     slot.runActive = false;
+    slot._stageSavedForSnap = false;
     return false;
   }
   if (unit && unit.recordToVault === false) {
     slot.runActive = false;
     slot.runSaved = true;
+    slot._stageSavedForSnap = false;
     appendHexLog(unit.unitId, unit.nickname, 'SYS', [], `已略過自動入庫（${unit.nickname} 設為【不錄】）`);
     return false;
   }
@@ -6938,11 +7221,24 @@ function autoSaveSlotIfActive(unit, slot, reasonLabel = '自動儲存', silent =
   const snap = slot.lastRunSnapshot;
   if (!snap && (!slot.hasLive || slot.voltage === null)) {
     slot.runActive = false;
+    slot._stageSavedForSnap = false;
+    return false;
+  }
+  if (slot._stageSavedForSnap && snap) {
+    const liveCapNow = slot.capacity || 0;
+    slot.runActive = false;
+    slot.runSaved = true;
+    slot._stageSavedForSnap = false;
+    if (liveCapNow > (snap.capacity || 0) && liveCapNow >= 10) {
+      snap.capacity = liveCapNow;
+      return saveSnapshotStageToVault(unit, slot, snap, reasonLabel, true);
+    }
     return false;
   }
   const effCap = Math.max(slot.capacity || 0, snap?.capacity || 0);
   slot.runActive = false;
   slot.runSaved = true;
+  slot._stageSavedForSnap = false;
   if (reasonLabel === '人為按停止' && effCap < 10) {
     slot.lastRunSnapshot = null;
     appendHexLog(unit.unitId, unit.nickname, 'SYS', [], `已略過短暫手動停止 (<10mAh · 實測 ${Math.round(effCap)}mAh) 自動入庫（如需保留可按槽位「存」鍵）`);
@@ -7952,8 +8248,486 @@ function exportPrintablePitSheet() {
   downloadText(html, `miniz-800hv-pitsheet-${dateTag()}.html`, 'text/html;charset=utf-8');
 }
 
-/* ==================== PRODUCTION EDITION: ZERO-OVERHEAD DEBUG STUB ==================== */
-function appendHexLog() {}
+/* ==================== BLE HEX DEBUG & BYTE INSPECTOR (ON-DEMAND VIA ?debug=1 / debug.html) ==================== */
+
+function appendHexLog(unitId, unitName, type, bytesArr, note = '') {
+  if (!state.debugMode) return;
+  const hex = bytesArr && bytesArr.length ? bytesArr.map(toHex2).join(' ') : '';
+  state.hexLogs.push({
+    id: state.hexLogs.length + 1,
+    ts: new Date().toTimeString().slice(0, 8),
+    unitId,
+    unitName,
+    type,
+    hex,
+    note
+  });
+  if (state.hexLogs.length > 2500) state.hexLogs.shift();
+  const badge = document.getElementById('badgeHexCount');
+  if (badge) badge.textContent = state.hexLogs.length;
+  if (state.activeTab === 'debug') renderHexStream();
+}
+
+function renderHexStream() {
+  const box = document.getElementById('hexStreamBox');
+  if (!box) return;
+  const uFilterEl = document.getElementById('hexUnitFilter');
+  const tFilterEl = document.getElementById('hexTypeFilter');
+  const uFilter = uFilterEl ? uFilterEl.value : 'ALL';
+  const tFilter = tFilterEl ? tFilterEl.value : 'ALL';
+
+  const list = state.hexLogs.filter(it => {
+    if (uFilter !== 'ALL' && it.unitId !== uFilter) return false;
+    if (tFilter !== 'ALL' && it.type !== tFilter) return false;
+    return true;
+  });
+
+  if (!list.length) {
+    box.innerHTML = `<div style="color:var(--text-2); text-align:center; padding-top:95px;">尚無 BLE Hex 封包記錄。<br/>連接叉電器後會自動記錄 0x57 / 0x91 / 0x9A / 0x94 / 0xFE 封包與 SYS 狀態事件，亦可按右上角「匯出 .txt」儲存完整紀錄。</div>`;
+    return;
+  }
+
+  box.innerHTML = list.map(it => `
+    <div class="hex-line hex-${it.type}" onclick="inspectHexFromLog('${it.hex}', '${it.unitId}')">
+      <span style="color:var(--text-2)">[${it.ts}]</span>
+      <b>[${esc(it.unitName)}] ${it.type}</b>
+      <span>${esc(it.hex)}</span>
+      ${it.note ? `<span style="color:var(--text-2)"> // ${esc(it.note)}</span>` : ''}
+    </div>
+  `).join('');
+
+  const pauseEl = document.getElementById('chkPauseHex');
+  if (!pauseEl || !pauseEl.checked) {
+    box.scrollTop = box.scrollHeight;
+  }
+}
+
+function inspectHexFromLog(hexStr, unitId) {
+  if (!hexStr) return;
+  const inp = document.getElementById('inspectorHexInput');
+  if (inp) inp.value = hexStr;
+  const u = state.units.find(x => x.unitId === unitId);
+  if (u) {
+    const sel = document.getElementById('inspectorModelSel');
+    if (sel) sel.value = u.modelKey;
+    loadOffsetEditorForModel();
+  }
+  renderByteInspector();
+}
+
+function parseHexBytes(str) {
+  const tokens = String(str || '').trim().split(/[\s,]+/).filter(Boolean);
+  const out = [];
+  for (const t of tokens) {
+    const clean = t.replace(/^0x/i, '');
+    if (!/^[0-9a-fA-F]{1,2}$/.test(clean)) return null;
+    out.push(parseInt(clean, 16));
+  }
+  return out;
+}
+
+function renderByteInspector() {
+  const inpEl = document.getElementById('inspectorHexInput');
+  const grid = document.getElementById('byteInspectorGrid');
+  const sumBox = document.getElementById('decodedSummaryBox');
+  const selEl = document.getElementById('inspectorModelSel');
+  if (!inpEl || !grid || !sumBox) return;
+  const raw = inpEl.value;
+  const bytes = parseHexBytes(raw);
+  const modelKey = (selEl && selEl.value) ? selEl.value : 'MC5000';
+  const prof = state.protoProfiles[modelKey] || DEFAULT_PROTOCOL_PROFILES.NC3000_PRO;
+  const off = prof.offsets || DEFAULT_PROTOCOL_PROFILES.NC3000_PRO.offsets;
+  const endian = off.endian || 'BE';
+
+  if (!bytes || !bytes.length) {
+    sumBox.textContent = '請輸入有效十六進位封包（例如 0F 16 91 01 ... 或 0F 8C 9A ...）';
+    grid.innerHTML = '';
+    return;
+  }
+
+  // 1. Short 6/7B Command Reply Decoder (0x94 / 0xFE / 0x06 / 0x05)
+  if (bytes.length <= 7 && bytes[0] === 0x0F) {
+    const cmd = bytes[2] || 0;
+    const maxS = MODEL_DEFS[modelKey].slots;
+    const b3 = bytes[3] ?? 0;
+    const b4 = bytes[4] ?? 0;
+    const cs = SkyRCProto.calcAdditiveChecksum(bytes.slice(0, -1), 2);
+    const isOctaMode = modelKey === 'NC3000_OCTA' || (b3 >= 5 && b3 <= 8);
+
+    let isOk = false;
+    let chTxt = '';
+    if (cmd === 0x94 || cmd === 0xFE || cmd === 0x06) {
+      if (isOctaMode) {
+        isOk = b4 === 0x01 && ((b3 >= 1 && b3 <= 8) || b3 === 0x00 || b3 === 0xFF);
+        chTxt = (b3 >= 1 && b3 <= 8) ? `CH${b3} (1-based ch=0x${toHex2(b3)})` : (b3 === 0x00 || b3 === 0xFF ? `ALL (0x${toHex2(b3)})` : `越界/錯誤 0x${toHex2(b3)}`);
+      } else if (modelKey === 'MC5000') {
+        const bitCh = bitmaskToSlotIdx(b3, maxS);
+        isOk = b4 === 0x01 && (bitCh >= 0 || b3 === 0x00 || b3 === 0x0F);
+        chTxt = bitCh >= 0 ? `CH${bitCh + 1} (Bitmask=0x${toHex2(b3)})` : ((b3 === 0x00 || b3 === 0x0F) ? `ALL (0x${toHex2(b3)})` : `Code 0x${toHex2(b3)}`);
+      } else {
+        isOk = b3 <= maxS && b4 === 0x01;
+        chTxt = b3 < maxS ? `CH${b3 + 1} (0-based idx=${b3})` : (b3 === maxS ? `ALL / Reject 0x${toHex2(b3)}` : `Code 0x${toHex2(b3)}`);
+      }
+    } else {
+      isOk = b3 === 0x00 || b4 === 0x01;
+      chTxt = `0x${toHex2(b3)}`;
+    }
+
+    sumBox.innerHTML =
+      `<b>[${isOctaMode ? 'NC3000 Octa 1..8 定址' : MODEL_DEFS[modelKey].name} 短指令回應解碼]</b> 長度: ${bytes.length}B | Cmd: <b>0x${toHex2(cmd)}</b> | ` +
+      `<span style="color:var(--yellow)">b[3] 通道識別: ${chTxt}</span> | ` +
+      `<span style="color:${isOk ? 'var(--green)' : 'var(--rose)'}; font-weight:800;">b[4] ACK狀態: 0x${toHex2(b4)} (${isOk ? 'ACK OK 確認成功' : '異常/拒絕'})</span> | ` +
+      `Checksum(校驗碼): 0x${toHex2(cs)}`;
+    const roles = ['HDR', 'LEN', 'CMD', isOctaMode ? 'CH_1_8' : 'CH_IDX', 'ACK_ST', 'CSUM', 'TRL'];
+    grid.innerHTML = bytes.map((b, i) => `
+      <div class="byte-cell ${i === 3 ? 'hl-slot' : i === 4 ? (isOk ? 'hl-cap' : 'hl-err') : ''}">
+        <div style="color:var(--text-2)">b[${i}] ${roles[i] || 'BYTE'}</div>
+        <div style="font-weight:800; font-size:12px; color:var(--text-0)">0x${toHex2(b)}</div>
+        <div style="color:var(--text-1)">Dec ${b}</div>
+      </div>
+    `).join('');
+    return;
+  }
+
+  // 2. 44-Byte `0x94` Start Command Frame Decoder
+  if (bytes[0] === 0x0F && bytes[2] === 0x94 && bytes.length >= 43) {
+    const isMc5kCmd = modelKey === 'MC5000';
+    const taskCode = bytes[4] ?? 0;
+    const taskName = isMc5kCmd ? (MC5000_MODE_NAMES[taskCode] || `MODE_${taskCode}`) : (NATIVE_MODE_NAMES[taskCode] || `MODE_${taskCode}`);
+    const capLim = readU32(bytes, 5, 'BE');
+    const chgMa = readU16(bytes, 9, 'BE');
+    const disMa = readU16(bytes, 11, 'BE');
+    const inMv = readU16(bytes, 15, 'BE');
+    const outMv = readU16(bytes, 17, 'BE');
+    const cycCnt = bytes[23] ?? 1;
+    const cycMode = bytes[24] ?? 0;
+    const cycModeName = ['D→C', 'C→D', 'D→C→D', 'C→D→C'][cycMode] || `SEQ_${cycMode}`;
+    const dvMv = bytes[25] ?? 0;
+    const tempCut = bytes[29] ?? 71;
+    const timerMin = readU16(bytes, 30, 'BE');
+    const chemCode = bytes[35] ?? 0;
+    sumBox.innerHTML =
+      `<b>[${MODEL_DEFS[modelKey].name} · 0x94 啟動指令 44B 拆解]</b> Mask/Ch: <b>0x${toHex2(bytes[3] || 0)}</b> | ` +
+      `Task: <b style="color:var(--cyan)">${taskName} (0x${toHex2(taskCode)})</b> | ` +
+      `CycleSeq(b[24]): <b style="color:var(--purple)">${cycModeName} (0x${toHex2(cycMode)}) ×${cycCnt}</b> | ` +
+      `Chg: <span style="color:var(--green)">${chgMa}mA</span> (${(inMv / 1000).toFixed(2)}V, -ΔV=${dvMv}mV) | ` +
+      `Dis: <span style="color:var(--amber)">${disMa}mA</span> (Cut ${(outMv / 1000).toFixed(2)}V) | ` +
+      `Cap: ${capLim === 0 ? 'OFF' : capLim + 'mAh'} | Timer: ${timerMin === 0 ? 'OFF' : timerMin + 'm'} | Temp: ${tempCut >= 71 ? 'OFF' : tempCut + '°C'}` +
+      (isMc5kCmd ? ` | Chem(b[35]): <b>${MC5000_CHEM_NAMES[chemCode] || '0x' + toHex2(chemCode)}</b>` : '');
+    grid.innerHTML = bytes.map((b, i) => {
+      let hl = '', role = '';
+      if (i === 0) role = 'HDR';
+      else if (i === 1) role = 'LEN';
+      else if (i === 2) role = 'CMD_94';
+      else if (i === 3) { hl = 'hl-slot'; role = 'MASK'; }
+      else if (i === 4) { hl = 'hl-slot'; role = 'TASK'; }
+      else if (i >= 5 && i <= 8) { hl = 'hl-cap'; role = 'CAP32'; }
+      else if (i === 9 || i === 10) { hl = 'hl-curr'; role = 'CHG_mA'; }
+      else if (i === 11 || i === 12) { hl = 'hl-curr'; role = 'DIS_mA'; }
+      else if (i === 15 || i === 16) { hl = 'hl-volt'; role = 'IN_mV'; }
+      else if (i === 17 || i === 18) { hl = 'hl-volt'; role = 'OUT_mV'; }
+      else if (i === 21) role = 'C_REST';
+      else if (i === 22) role = 'D_REST';
+      else if (i === 23) role = 'CYC_N';
+      else if (i === 24) { hl = 'hl-ir'; role = 'CYC_SEQ'; }
+      else if (i === 25) role = 'DELTA_V';
+      else if (i === 29) role = 'TEMP_C';
+      else if (i === 30 || i === 31) role = 'TIMER';
+      else if (i === 35) { hl = 'hl-slot'; role = 'MC_CHEM'; }
+      else if (i === bytes.length - 1) role = 'CSUM';
+      return `
+        <div class="byte-cell ${hl}" title="b[${i}] = 0x${toHex2(b)} (Dec ${b})">
+          <div style="color:var(--text-2)">b[${i}] ${role}</div>
+          <div style="font-weight:800; font-size:12px; color:var(--text-0)">0x${toHex2(b)}</div>
+          <div style="color:var(--text-1)">Dec ${b}</div>
+        </div>
+      `;
+    }).join('');
+    return;
+  }
+
+  // 3. NC3000 Octa 142-Byte `0x9A` 8-Channel Bulk Telemetry Inspector
+  if (bytes[2] === 0x9A && bytes.length >= 132) {
+    const octProf = state.protoProfiles.NC3000_OCTA || DEFAULT_PROTOCOL_PROFILES.NC3000_OCTA;
+    const lay = evaluateOcta0x9ACandidates(bytes, 8, octProf.octa9ABaseOffset, octProf.octa9AStride);
+    const expectedCs = SkyRCProto.calcAdditiveChecksum(bytes.slice(0, -1), 2);
+    const rowsHtml = [];
+    for (let ch = 0; ch < 8; ch++) {
+      if (lay.base + (ch + 1) * lay.stride > bytes.length) break;
+      const s = parseOcta0x9ASlotAt(bytes, lay.base, lay.stride, lay.hasErrByte, ch, octProf.offsets?.irDivisor || 1);
+      const stStr = s.errCode ? 'ERR' : s.hwState === 0 ? (s.vMv < 150 ? 'EMPTY' : 'IDLE') : s.hwState === 3 ? 'DIS' : (s.hwState === 1 || s.hwState === 2) ? 'CHG' : 'DONE';
+      rowsHtml.push(`CH${ch + 1}[b${s.byteOffset}]: <b>${stStr}</b> ${(s.vMv / 1000).toFixed(3)}V / ${s.cMa}mA / ${s.capMah}mAh / ${s.irRaw}mΩ`);
+    }
+    const hdrWord = (bytes[3] << 8) | bytes[4];
+    const hdrMode = hdrWord === 0x0001 ? '<span style="color:var(--rose)">Easy Mode (0x0001)</span>' : (hdrWord === 0x0002 ? '<span style="color:var(--green)">Expert Mode (0x0002)</span>' : `0x${toHex2(bytes[3])}${toHex2(bytes[4])}`);
+    sumBox.innerHTML =
+      `<b>[NC3000 Octa · 0x9A 全8槽 142B 遙測拆解]</b> 長度: ${bytes.length}B | 模式: <b>${hdrMode}</b> | 對齊: <b>b[${lay.base}] + 8×${lay.stride}B</b> | CS: 0x${toHex2(expectedCs)}<br/>` +
+      `<div style="margin-top:4px; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:3px; color:var(--cyan);">${rowsHtml.map(r => `<span>${r}</span>`).join('')}</div>`;
+
+    grid.innerHTML = bytes.map((b, i) => {
+      let hl = '', role = '';
+      if (i === 0) role = 'HDR';
+      else if (i === 1) role = 'LEN';
+      else if (i === 2) role = 'CMD_9A';
+      else if (i === 3 || i === 4) { hl = 'hl-slot'; role = 'SYS_MD'; }
+      else if (i === bytes.length - 1) role = 'CSUM';
+      else if (i >= lay.base && i < lay.base + 8 * lay.stride) {
+        const rel = i - lay.base;
+        const ch = Math.floor(rel / lay.stride) + 1;
+        const f = rel % lay.stride;
+        if (f <= 1) { hl = 'hl-curr'; role = `C${ch}_mA`; }
+        else if (f <= 3) { hl = 'hl-volt'; role = `C${ch}_mV`; }
+        else if (f <= 5) { role = `C${ch}_AUX`; }
+        else if (f <= 7) { hl = 'hl-cap'; role = `C${ch}_CAP`; }
+        else if (f <= 11) { role = `C${ch}_SEC`; }
+        else if (f <= 13) { hl = 'hl-ir'; role = `C${ch}_IR`; }
+        else if (f === 14) { hl = 'hl-slot'; role = `C${ch}_ST`; }
+        else if (f === 15) { role = `C${ch}_MD`; }
+        else { hl = b ? 'hl-err' : ''; role = `C${ch}_ER`; }
+      } else { role = 'HDR/TRL'; }
+      return `
+        <div class="byte-cell ${hl}" title="b[${i}] = 0x${toHex2(b)} (Dec ${b})">
+          <div style="color:var(--text-2)">b[${i}] ${role}</div>
+          <div style="font-weight:800; font-size:12px; color:var(--text-0)">0x${toHex2(b)}</div>
+          <div style="color:var(--text-1)">Dec ${b}</div>
+        </div>
+      `;
+    }).join('');
+    return;
+  }
+
+  const slotIdx = bytes.length > off.slot ? resolveSlotIndex(bytes[off.slot], modelKey, MODEL_DEFS[modelKey].slots) : -1;
+  const cMa = readU16(bytes, off.currentMa ?? 4, endian);
+  const vMv = readU16(bytes, off.voltageMv ?? 6, endian);
+  const cap = off.capacityU32 !== undefined ? readU32(bytes, off.capacityU32, endian) : readU16(bytes, off.capacityMah ?? 10, endian);
+  const elap = off.elapsedU32 !== undefined ? readU32(bytes, off.elapsedU32, endian) : readU16(bytes, off.elapsedSec ?? 14, endian);
+  const ir = readU16(bytes, off.irRaw ?? 16, endian) / (off.irDivisor || 1);
+  const stCode = (off.state !== undefined && off.state < bytes.length) ? bytes[off.state] : 0;
+  const mdCode = (off.mode !== undefined && off.mode < bytes.length) ? bytes[off.mode] : 0;
+  const errCode = (off.errorCode !== undefined && off.errorCode < bytes.length) ? bytes[off.errorCode] : 0;
+  const expectedCs = bytes.length >= 4 ? SkyRCProto.calcAdditiveChecksum(bytes.slice(0, bytes[bytes.length - 1] === 0xFF ? -3 : -1), 2) : 0;
+
+  const isMc5kInsp = modelKey === 'MC5000' || bytes.length === 24;
+  const stName = errCode ? 'ERROR'
+    : stCode === 0 ? 'STANDBY/IDLE'
+    : isMc5kInsp
+      ? (stCode === 2 ? 'CHARGE' : stCode === 3 ? ((mdCode === 0 || mdCode === 1 || mdCode === 2 || mdCode === 4) && cMa === 0 && elap <= 2 ? 'CHARGE(IR_PULSE)' : 'DISCHARGE') : stCode === 1 ? (cMa > 0 ? 'CHARGE' : 'REST') : 'DONE')
+      : (stCode === 3 ? 'DISCHARGE' : (stCode === 1 || (stCode === 2 && cMa > 0)) ? 'CHARGE' : stCode === 2 ? 'REST' : 'DONE');
+  const mdName = isMc5kInsp ? (MC5000_MODE_NAMES[mdCode] || `MODE_${mdCode}`) : (NATIVE_MODE_NAMES[mdCode] || `MODE_${mdCode}`);
+  const mm = String(Math.floor(elap / 60)).padStart(2, '0');
+  const ss = String(elap % 60).padStart(2, '0');
+  const chemInfo = (isMc5kInsp && bytes.length >= 24)
+    ? ` | Chem(b[21]): <b>${MC5000_CHEM_NAMES[bytes[21]] || '0x' + toHex2(bytes[21])}</b>`
+    : '';
+
+  sumBox.innerHTML =
+    `<b>[${MODEL_DEFS[modelKey].name} 單槽遙測解碼]</b> 長度: ${bytes.length}B | Cmd: 0x${toHex2(bytes[2] || 0)} | ` +
+    `<span style="color:var(--yellow)">Slot: ${slotIdx >= 0 ? 'CH' + (slotIdx + 1) : 'N/A'}</span> | ` +
+    `State: <b style="color:var(--amber)">${stName} (0x${toHex2(stCode)})</b> | Mode: <b>${mdName} (0x${toHex2(mdCode)})</b>${chemInfo} | ` +
+    `<span style="color:var(--amber)">Curr: ${cMa}mA</span> | ` +
+    `<span style="color:var(--cyan)">Volt: ${(vMv / 1000).toFixed(3)}V (${vMv}mV)</span> | ` +
+    `<span style="color:var(--green)">Cap: ${cap}mAh</span> | ` +
+    `Time: ${elap}s (${mm}:${ss}) | <span style="color:var(--purple); font-weight:800;">IR: ${ir}mΩ</span> | ` +
+    `<span style="color:${errCode ? 'var(--rose)' : 'var(--green)'}">Err: 0x${toHex2(errCode)}${errCode ? ' (' + (SLOT_ERR_LABELS[errCode] || 'ERR') + ')' : ' (OK)'}</span> | CS: 0x${toHex2(expectedCs)}`;
+
+  const capStart = off.capacityU32 ?? off.capacityMah ?? 8;
+  const capLen = off.capacityU32 !== undefined ? 4 : 2;
+  const timeStart = off.elapsedU32 ?? off.elapsedSec ?? 12;
+  const timeLen = off.elapsedU32 !== undefined ? 4 : 2;
+
+  grid.innerHTML = bytes.map((b, i) => {
+    let hl = '', role = '';
+    if (i === 0) role = 'HDR';
+    else if (i === 1) role = 'LEN';
+    else if (i === 2) role = 'CMD';
+    else if (i === off.slot) { hl = 'hl-slot'; role = 'MASK'; }
+    else if (i === off.currentMa || i === off.currentMa + 1) { hl = 'hl-curr'; role = 'CURR'; }
+    else if (i === off.voltageMv || i === off.voltageMv + 1) { hl = 'hl-volt'; role = 'VOLT'; }
+    else if (i >= capStart && i < capStart + capLen) { hl = 'hl-cap'; role = 'CAP32'; }
+    else if (i >= timeStart && i < timeStart + timeLen) { role = 'TIME32'; }
+    else if (i === off.irRaw || i === off.irRaw + 1) { hl = 'hl-ir'; role = 'IR_mΩ'; }
+    else if (i === off.state) { hl = 'hl-slot'; role = 'STATE'; }
+    else if (i === off.mode) { role = 'MODE'; }
+    else if (off.errorCode !== undefined && i === off.errorCode) { hl = b ? 'hl-err' : ''; role = 'ERR'; }
+    else if (isMc5kInsp && i === 21) { hl = 'hl-slot'; role = 'CHEM'; }
+    else if (i === bytes.length - 1) { role = 'CSUM'; }
+
+    const u16be = i + 1 < bytes.length ? ((bytes[i] << 8) | bytes[i + 1]) : '--';
+    return `
+      <div class="byte-cell ${hl}" title="b[${i}] = 0x${toHex2(b)} (Dec ${b}) | U16_BE[${i}..${i + 1}] = ${u16be}">
+        <div style="color:var(--text-2)">b[${i}] ${role}</div>
+        <div style="font-weight:800; font-size:12px; color:var(--text-0)">0x${toHex2(b)}</div>
+        <div style="color:var(--text-1)">${b} | BE:${u16be}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function loadOffsetEditorForModel() {
+  const sel = document.getElementById('inspectorModelSel');
+  const ed = document.getElementById('protocolJsonEditor');
+  if (!sel || !ed) return;
+  const mk = sel.value || 'MC5000';
+  ed.value = JSON.stringify(state.protoProfiles[mk], null, 2);
+}
+
+function saveOffsetEditorForModel() {
+  const sel = document.getElementById('inspectorModelSel');
+  const ed = document.getElementById('protocolJsonEditor');
+  if (!sel || !ed) return;
+  const mk = sel.value;
+  try {
+    const parsed = JSON.parse(ed.value);
+    state.protoProfiles[mk] = parsed;
+    saveProtocolProfiles();
+    renderByteInspector();
+    showToast(`已儲存 ${MODEL_DEFS[mk].name} Profile 設定！`, 'success');
+  } catch (e) {
+    showToast('JSON 語法錯誤: ' + e.message, 'error');
+  }
+}
+
+function resetProtocolProfiles() {
+  state.protoProfiles = JSON.parse(JSON.stringify(DEFAULT_PROTOCOL_PROFILES));
+  saveProtocolProfiles();
+  loadOffsetEditorForModel();
+  renderByteInspector();
+  showToast('已重置為 v6.5 實機預設 Profile', 'success');
+}
+
+function loadRawHexTemplate(kind) {
+  const inp = document.getElementById('manualHexInput');
+  const sel = document.getElementById('manualTxUnitSel');
+  if (!inp) return;
+  const unitId = sel ? sel.value : '';
+  const unit = state.units.find(u => u.unitId === unitId);
+  const slotCount = unit ? unit.slots.length : 4;
+
+  if (kind === 'HANDSHAKE_OCTA') {
+    (async () => {
+      await writeUnitBle(unitId, SkyRCProto.buildShortFrame(0x95, [0x01], false), 'Manual Octa 0x95(01) Session Wake');
+      await sleepMs(180);
+      await sendOctaPassiveStatusQuery(unitId, false);
+      if (unit) unit._last9ATxArg = 0x01;
+      await writeUnitBle(unitId, SkyRCProto.buildShortFrame(0x9A, [0x01], false), 'Manual Octa 0x9A Read All 8 Slots (0x01)');
+    })();
+    inp.value = '0F 03 95 01';
+  } else if (kind === 'POLL_9A_OCTA') {
+    (async () => {
+      if (unit) unit._last9ATxArg = 0x01;
+      await writeUnitBle(unitId, SkyRCProto.buildShortFrame(0x9A, [0x01], false), 'Manual Octa 0x9A Poll (0x01)');
+    })();
+    inp.value = '0F 03 9A 01';
+  } else if (kind === 'POLL_91_ALL') {
+    const isOctaSel = unit && (unit.modelKey === 'NC3000_OCTA' || unit.hwSerial === 'SK-100228');
+    if (isOctaSel) {
+      showToast('NC3000 Octa 請使用 0x9A 單封包讀齊 8 槽（已自動改發 0x9A 01）', 'info');
+      (async () => {
+        unit._last9ATxArg = 0x01;
+        await writeUnitBle(unitId, SkyRCProto.buildShortFrame(0x9A, [0x01], false), 'Manual Octa 0x9A Poll (0x01)');
+      })();
+      inp.value = '0F 03 9A 01';
+    } else {
+      (async () => {
+        for (let i = 0; i < Math.min(4, slotCount); i++) {
+          await writeUnitBle(unitId, SkyRCProto.buildPoll0x91SlotFrame(i), `Manual 0x91 Poll CH${i + 1}`);
+          await sleepMs(75);
+        }
+      })();
+      inp.value = '0F 03 91 01';
+    }
+  } else if (kind === 'DEV_57') {
+    inp.value = '0F 03 57 01';
+  } else if (kind === 'SYS_5F') {
+    inp.value = '0F 03 5F 01';
+  } else if (kind === 'TEMP_61') {
+    inp.value = '0F 03 61 01';
+  } else if (kind === 'STOP_CH1') {
+    inp.value = '0F 03 FE 01';
+  } else if (kind === 'CMD_94_CH1') {
+    const isMc = unit && (unit.modelKey === 'MC5000' || unit.hwSerial === 'SK-100213' || unit.hwSerial === 'SK-100214');
+    const f = SkyRCProto.buildMode0x94Frame({
+      slotMask: 0x01, modeCode: isMc ? 3 : 1, dischargeMa: 1000, outStopMa: isMc ? 0 : 1000, outStopMv: 900, tempCutC: 71, isMc5000: !!isMc, batteryType: 0x03
+    });
+    inp.value = Array.from(f).slice(0, -1).map(toHex2).join(' ');
+  }
+  updateManualHexPreview();
+}
+
+function updateManualHexPreview() {
+  const inp = document.getElementById('manualHexInput');
+  const badge = document.getElementById('manualCsBadge');
+  if (!inp || !badge) return;
+  const bytes = parseHexBytes(inp.value);
+  if (!bytes || bytes.length < 3) { badge.textContent = '0x00'; return; }
+  badge.textContent = '0x' + toHex2(SkyRCProto.calcAdditiveChecksum(bytes, 2));
+}
+
+async function sendManualHexPacket() {
+  const sel = document.getElementById('manualTxUnitSel');
+  const inp = document.getElementById('manualHexInput');
+  if (!inp) return;
+  const unitId = sel ? sel.value : '';
+  const bytes = parseHexBytes(inp.value);
+  if (!bytes || !bytes.length) { showToast('請輸入有效 Hex 位元組', 'warn'); return; }
+
+  const out = [...bytes];
+  const chkCs = document.getElementById('chkAutoAppendCs');
+  const chkFf = document.getElementById('chkAppendFFFF');
+  if (chkCs && chkCs.checked) {
+    out.push(SkyRCProto.calcAdditiveChecksum(out, 2));
+  }
+  if (chkFf && chkFf.checked) {
+    out.push(0xFF, 0xFF);
+  }
+
+  // Safety Interlock: Prevent accidental >44B overflow or 0x60 Factory Reset!
+  if (out.length > 44) {
+    showToast(tr('已攔截超長封包 (>44B)：防止叉電器韌體緩衝區溢位進入 Update Wizard！', 'Blocked oversized packet (>44B) to protect charger MCU!'), 'error');
+    return;
+  }
+  if (out.length >= 3 && out[0] === 0x0F && out[2] === 0x60) {
+    openConfirm(
+      '危險指令攔截 (0x60 出廠重置碼)',
+      '實機驗證確認 0F 03 60 01 61 會在 NC3000 Octa 觸發出廠重置 (Factory Reset)！確定仍要強制發送嗎？',
+      async () => {
+        const unit = state.units.find(u => u.unitId === unitId);
+        if (unit) unit._lastProbedTx = out;
+        const sent = await writeUnitBle(unitId, new Uint8Array(out), 'Manual Debug TX (Forced 0x60)');
+        showToast(sent ? `已發送 ${out.length} Bytes` : '機台未連線', sent ? 'warn' : 'info');
+      }
+    );
+    return;
+  }
+
+  const unit = state.units.find(u => u.unitId === unitId);
+  if (unit) unit._lastProbedTx = out;
+  const sent = await writeUnitBle(unitId, new Uint8Array(out), 'Manual Debug TX');
+  showToast(sent ? `已發送 ${out.length} Bytes 至實體叉電器` : '機台未連線，已記錄封包', sent ? 'success' : 'info');
+}
+
+function clearHexStream() {
+  state.hexLogs = [];
+  const badge = document.getElementById('badgeHexCount');
+  if (badge) badge.textContent = '0';
+  renderHexStream();
+}
+
+async function copyHexLogClipboard() {
+  const txt = state.hexLogs.map(l => `[${l.ts}] [${l.unitName}] ${l.type} ${l.hex} ${l.note ? '// ' + l.note : ''}`).join('\n');
+  if (!txt) { showToast('目前沒有 Log 可複製', 'warn'); return; }
+  try {
+    await navigator.clipboard.writeText(txt);
+    showToast('已複製全部 BLE Log 到剪貼簿！可直接貼上對話框。', 'success');
+  } catch (_) {
+    exportHexLogFile();
+  }
+}
+
+function exportHexLogFile() {
+  const txt = state.hexLogs.map(l => `[${l.ts}] [${l.unitName}] ${l.type} ${l.hex} ${l.note ? '// ' + l.note : ''}`).join('\n');
+  downloadText(txt || '(No BLE hex logs recorded yet)', `skyrc-ble-debug-${dateTag()}.txt`, 'text/plain;charset=utf-8');
+}
 
 /* ==================== RENDERING & HIGH-DPI CANVAS CHARTS ==================== */
 
@@ -7964,6 +8738,7 @@ function switchTab(tab) {
   if (tab === 'fleet') { renderLiveSlotsGrid(); drawTelemetryCanvas(); }
   else if (tab === 'vault') renderVaultTable();
   else if (tab === 'matcher') { refreshMatcherEligibleCount(); drawPackOverlayCanvas(state.selectedPackOverlayIdx); drawPackScatterCanvas(); }
+  else if (tab === 'debug') { loadOffsetEditorForModel(); renderByteInspector(); renderHexStream(); }
 }
 
 function renderAll() {
@@ -10251,8 +11026,31 @@ window.addEventListener('DOMContentLoaded', () => {
   onAutoReconnectToggleChange(state.autoReconnectBle);
   refreshCellIdModePreview();
   onNativeModeChange();
+  if (state.debugMode) {
+    const navDbg = document.getElementById('navTabDebug');
+    if (navDbg) navDbg.style.display = '';
+    const tBtnDbg = document.getElementById('tBtnOpenDebug');
+    if (tBtnDbg) tBtnDbg.style.display = '';
+    loadOffsetEditorForModel();
+    renderByteInspector();
+    updateManualHexPreview();
+  }
   renderAll();
-  switchUiEdition(state.uiEdition, false);
+  let openDebugDirectly = false;
+  if (state.debugMode) {
+    try {
+      const sp = new URLSearchParams(window.location.search || '');
+      const qTab = (sp.get('tab') || '').toLowerCase();
+      const hDbg = (window.location.hash || '').toLowerCase();
+      openDebugDirectly = qTab === 'debug' || hDbg === '#debug';
+    } catch (_) {}
+  }
+  if (openDebugDirectly) {
+    switchUiEdition('classic', false);
+    switchTab('debug');
+  } else {
+    switchUiEdition(state.uiEdition, false);
+  }
   // Do not silently hog BLE on page load so the official SkyRC mobile app can connect freely until user clicks Connect/Reconnect
 });
 </script>
