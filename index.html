@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SKYRC MINI-Z 800HV STUDIO (v6.5)</title>
+  <title>SKYRC MINI-Z 800HV STUDIO (v6.5.1)</title>
   <style>
     :root {
       --bg-0: #06080d;
@@ -1192,7 +1192,7 @@
       <div>
         <div class="brand-title">
           <span>SKYRC MINI-Z 800HV FLEET STUDIO</span>
-          <span class="pill pill-cyan">v6.5</span>
+          <span class="pill pill-cyan">v6.5.1</span>
           <span class="pill pill-green" id="hdrFleetSummary">0 ONLINE / 3 UNITS</span>
         </div>
       </div>
@@ -1428,10 +1428,10 @@
             <label class="f-lbl">循環順序 / 次數</label>
             <div style="display:flex; gap:5px;">
               <select id="cmdCycleSeq" onchange="syncCmdPreview()" style="width:60%">
-                <option value="0" selected>D → C</option>
-                <option value="1">C → D</option>
-                <option value="2">D → C → D</option>
-                <option value="3">C → D → C</option>
+                <option value="0" selected>C → D</option>
+                <option value="1">D → C</option>
+                <option value="2">C → D → C</option>
+                <option value="3">D → C → D</option>
               </select>
               <input type="number" class="input" id="cmdCycleCount" value="1" min="1" max="99" step="1" oninput="syncCmdPreview()" style="width:40%" />
             </div>
@@ -1846,7 +1846,7 @@
 
   </main>
 
-  <!-- ==================== PHONE & IPAD TOUCH EDITION SHELL (v6.5) ==================== -->
+  <!-- ==================== PHONE & IPAD TOUCH EDITION SHELL (v6.5.1) ==================== -->
   <div id="touchAppShell" class="touch-shell" aria-label="Phone and iPad Touch Interface">
     <header class="t-header">
       <div class="t-brand">
@@ -1854,7 +1854,7 @@
         <div>
           <div class="t-brand-title">
             <span id="tHdrAppTitle">800HV TOUCH</span>
-            <span class="pill pill-cyan">v6.5</span>
+            <span class="pill pill-cyan">v6.5.1</span>
             <button class="pill pill-green" id="tHdrOnlineBtn" onclick="switchTouchTab('chargers')" style="cursor:pointer; font-size:11px; padding:3px 9px;">0 / 0 ONLINE</button>
           </div>
         </div>
@@ -2034,10 +2034,10 @@
                 <label class="t-lbl" id="tLblCycleCfg">循環順序 / 次數</label>
                 <div style="display:flex; gap:6px;">
                   <select id="tCmdCycleSeq" style="width:60%" onchange="syncTouchCmdField('cmdCycleSeq', this.value)">
-                    <option value="0" selected>D → C</option>
-                    <option value="1">C → D</option>
-                    <option value="2">D → C → D</option>
-                    <option value="3">C → D → C</option>
+                    <option value="0" selected>C → D</option>
+                    <option value="1">D → C</option>
+                    <option value="2">C → D → C</option>
+                    <option value="3">D → C → D</option>
                   </select>
                   <input type="number" id="tCmdCycleCount" class="t-input" value="1" min="1" max="99" style="width:40%" oninput="syncTouchCmdField('cmdCycleCount', this.value)" />
                 </div>
@@ -3593,7 +3593,7 @@ const SkyRCProto = {
     buf[21] = (safeDisRest >> 8) & 0xFF;        // datas[18..19] dischargeRestTime (min)
     buf[22] = safeDisRest & 0xFF;
     buf[23] = Math.max(1, Math.min(isMc5000 ? 3 : 99, cycleCount)) & 0xFF; // datas[20] cycleCount
-    buf[24] = cycleMode & 0xFF;                 // datas[21] cycleMode (0=D>C, 1=C>D, 2=D>C>D, 3=C>D>C)
+    buf[24] = cycleMode & 0xFF;                 // datas[21] cycleMode (NC3000 Pro/Octa: 0=C>D, 1=D>C, 2=C>D>C, 3=D>C>D; MC5000: 0=C>D, 1=C>D>C, 2=D>C, 3=D>C>D)
     buf[25] = safeDeltaV & 0xFF;                // datas[22] detalV (mV)
     buf[26] = Math.round(trickleMa / 10) & 0xFF;// datas[23] track (trickleMa / 10)
     buf[27] = (restartMv >> 8) & 0xFF;          // datas[24..25] restartVolt / keepVolt (mV)
@@ -5649,7 +5649,7 @@ const QUICK_CMD_PRESETS = {
   NEW_FAST_MATCH_CD1: {
     label: '新電極速配對 (C→D×1)',
     modeCode: '3',
-    cycleSeq: '1',
+    cycleSeq: '0',
     cycleCount: '1',
     chgA: '1.00',
     disA: '1.80',
@@ -5936,7 +5936,7 @@ function syncCmdPreview() {
     const touchDetail = p.modeCode === 1
       ? `${(p.dischargeMa / 1000).toFixed(2)}A · Cut ${(p.outStopMv / 1000).toFixed(2)}V · Cap ${capLabel} · ${tmrLabel}`
       : (p.modeCode === 3
-          ? `${p.cycleMode === 1 ? 'C→D' : (p.cycleMode === 0 ? 'D→C' : (p.cycleMode === 2 ? 'D→C→D' : 'C→D→C'))}×${p.cycleCount} · C ${(p.chargeMa / 1000).toFixed(2)}A / D ${(p.dischargeMa / 1000).toFixed(2)}A`
+          ? `${(['C→D', 'D→C', 'C→D→C', 'D→C→D'][p.cycleMode] || 'C→D')}×${p.cycleCount} · C ${(p.chargeMa / 1000).toFixed(2)}A / D ${(p.dischargeMa / 1000).toFixed(2)}A`
           : `${(p.chargeMa / 1000).toFixed(2)}A · ${(p.inStopMv / 1000).toFixed(2)}V · -ΔV ${p.deltaVMv}mV · Cap ${capLabel} · ${tmrLabel}`);
     tSumEl.textContent = `${modeName} · ${touchDetail}`;
   }
@@ -6418,7 +6418,7 @@ function vaultHasOnlyComplementaryKind(baseId, incomingKind) {
 
 function assignAutoIncrementCellIdsForSlots(unit, targetSlots, modeCode = 1, cycleMode = 0) {
   const isMultiStageCD = (modeCode === 2 || modeCode === 3 || modeCode === 4);
-  const incomingKind = (modeCode === 1 || (modeCode === 3 && (cycleMode === 1 || cycleMode === 2))) ? 'D' : 'C';
+  const incomingKind = (modeCode === 1 || (modeCode === 3 && (cycleMode === 0 || cycleMode === 3))) ? 'D' : 'C';
   // If this charger is set to No-Record, never consume global sequential Cell ID numbers!
   if (unit && unit.recordToVault === false) {
     return [];
@@ -6790,7 +6790,8 @@ async function sendStartToSlot(unit, slotIdx, p, resumeCtx = null) {
     }
 
     // Reset software curve/metrics for target slot(s)
-    const firstStageKind = (p.modeCode === 1 || (p.modeCode === 3 && (p.cycleMode === 0 || p.cycleMode === 2))) ? 'D' : 'C';
+    // Canonical UI & NC3000 Pro/Octa 0x94 cycleMode: 0=C->D, 1=D->C, 2=C->D->C, 3=D->C->D
+    const firstStageKind = (p.modeCode === 1 || (p.modeCode === 3 && (p.cycleMode === 1 || p.cycleMode === 3))) ? 'D' : 'C';
     checkSlots.forEach(sl => {
       sl.vSum = 0; sl.vCount = 0; sl.vAvg = null;
       sl.vSum3m = 0; sl.vCount3m = 0; sl.vAvg3m = null;
@@ -6832,9 +6833,10 @@ async function sendStartToSlot(unit, slotIdx, p, resumeCtx = null) {
       // UI {0:Charge, 1:Discharge, 2:Break-in, 3:Cycle, 4:Refresh, 5:Turbo} -> MC5000 {0:Charge, 3:Discharge, 2:Break-in, 4:Cycle, 1:Refresh, 0:Charge}
       const mc5kTaskMap = { 0: 0, 1: 3, 2: 2, 3: 4, 4: 1, 5: 0 };
       const effModeCode = isMc5000 ? (mc5kTaskMap[p.modeCode] ?? 0) : p.modeCode;
-      // Unified SkyCharger 0x94 buf[24] (datas[21]) Cycle Sequence Enum across NC3000 Pro / Octa / MC5000:
-      // 0 = D->C, 1 = C->D, 2 = D->C->D, 3 = C->D->C
-      const effCycleMode = p.cycleMode;
+      // Hardware-verified 0x94 buf[24] (datas[21]) Cycle Sequence Enum (skyrc-ble-debug-20261212.txt on SK-100209 V2.56 & SK-100228 V1.40):
+      // - UI & NC3000 Pro / NC3000 Octa: 0 = C->D, 1 = D->C, 2 = C->D->C, 3 = D->C->D
+      // - MC5000 (Manual p.4 LCD order): 0 = C->D, 1 = C->D->C, 2 = D->C, 3 = D->C->D (0x00 = C->D on ALL models!)
+      const effCycleMode = isMc5000 ? ([0, 2, 1, 3][p.cycleMode] ?? 0) : p.cycleMode;
       const minInMv = isMc5000 ? 1470 : (isOcta ? 1250 : (effModeCode === 4 ? 1100 : 1200));
       const maxInMv = isPro ? 1650 : 1800;
       const safeInMv = Math.round(Math.max(minInMv, Math.min(maxInMv, p.inStopMv)) / 10) * 10;
@@ -6868,10 +6870,11 @@ async function sendStartToSlot(unit, slotIdx, p, resumeCtx = null) {
         ? Math.max(3, Math.min(12, Math.round(p.deltaVMv || 5)))
         : p.deltaVMv;
       const safeInStopMa = isMc5000 ? 0 : 100;
-      // On MC5000, D Cut-off Current is 0 (OFF = constant-current discharge to cut-off voltage) or 10..990mA (never >= 1000mA)
+      // On MC5000, D Cut-off Current is 0 (OFF = constant-current discharge to cut-off voltage) or 10..990mA (never >= 1000mA);
+      // On NC3000 Pro & Octa, setting outStopMa === effDisMa disables Linear Current Reduce in both Discharge (1) and Cycle (3)!
       const safeOutStopMa = isMc5000
-        ? ((p.modeCode === 1 && p.outStopMa > 0 && p.outStopMa < effDisMa) ? Math.min(990, Math.max(10, Math.round(p.outStopMa / 10) * 10)) : 0)
-        : ((effModeCode === 1 && p.outStopMa > 100) ? effDisMa : Math.min(100, effDisMa));
+        ? (((p.modeCode === 1 || p.modeCode === 3) && p.outStopMa > 0 && p.outStopMa < effDisMa) ? Math.min(990, Math.max(10, Math.round(p.outStopMa / 10) * 10)) : 0)
+        : (((effModeCode === 1 || effModeCode === 3) && p.outStopMa > 100) ? effDisMa : Math.min(100, effDisMa));
       const targetMc5kChem = (isMc5000 && s.hwChemCode === 0x05) ? 0x05 : 0x03; // 0x03 = NiMH (or preserve 0x05 = eneloop)
 
       const base94Params = {
@@ -6898,8 +6901,9 @@ async function sendStartToSlot(unit, slotIdx, p, resumeCtx = null) {
       };
 
       const modeLogName = getUnitHwModeName(unit, effModeCode);
+      const uiCycleName = ['C>D', 'D>C', 'C>D>C', 'D>C>D'][p.cycleMode] || 'C>D';
       const cycleSeqLog = p.modeCode === 3
-        ? `, Cycle=${(['D>C', 'C>D', 'D>C>D', 'C>D>C'][effCycleMode] || effCycleMode)}(0x${toHex2(effCycleMode)})x${safeCycleCnt}`
+        ? `, Cycle=${uiCycleName}(0x${toHex2(effCycleMode)})x${safeCycleCnt}`
         : '';
       const startLogLabel = `Start 0x94 CH${slotIdx + 1} (${isOcta ? 'Ch' : 'Mask'}=0x${toHex2(maskByte)}, ${isMc5000 ? 'Chem=' + (MC5000_CHEM_NAMES[targetMc5kChem] || 'NiMH') + '(0x' + toHex2(targetMc5kChem) + '), ' : ''}Task=${modeLogName}(0x${toHex2(effModeCode)})${cycleSeqLog}, Cap=${safeCapMah === 0 ? 'OFF' : safeCapMah + 'mAh'}, Chg=${(effChgMa / 1000).toFixed(2)}A[${p.currentMode}], Dis=${(effDisMa / 1000).toFixed(2)}A, Target=${(safeInMv / 1000).toFixed(2)}V, Cut=${(safeOutMv / 1000).toFixed(2)}V, -dV=${safeDeltaVMv}mV, Timer=${p.timerMin === 0 ? 'OFF' : p.timerMin + 'Min'}, Temp=${p.tempCutC >= 71 ? 'OFF' : p.tempCutC + 'C'})`;
 
@@ -8394,14 +8398,15 @@ function renderByteInspector() {
     const isMc5kCmd = modelKey === 'MC5000';
     const taskCode = bytes[4] ?? 0;
     const taskName = isMc5kCmd ? (MC5000_MODE_NAMES[taskCode] || `MODE_${taskCode}`) : (NATIVE_MODE_NAMES[taskCode] || `MODE_${taskCode}`);
-    const capLim = readU32(bytes, 5, 'BE');
-    const chgMa = readU16(bytes, 9, 'BE');
-    const disMa = readU16(bytes, 11, 'BE');
-    const inMv = readU16(bytes, 15, 'BE');
-    const outMv = readU16(bytes, 17, 'BE');
+    const chgMa = readU16(bytes, 5, 'BE');
+    const disMa = readU16(bytes, 7, 'BE');
+    const capLim = readU16(bytes, 9, 'BE');
+    const inMv = readU16(bytes, 11, 'BE');
+    const outMv = readU16(bytes, 13, 'BE');
+    const outStopMa = readU16(bytes, 17, 'BE');
     const cycCnt = bytes[23] ?? 1;
     const cycMode = bytes[24] ?? 0;
-    const cycModeName = ['D→C', 'C→D', 'D→C→D', 'C→D→C'][cycMode] || `SEQ_${cycMode}`;
+    const cycModeName = (isMc5kCmd ? ['C→D', 'C→D→C', 'D→C', 'D→C→D'] : ['C→D', 'D→C', 'C→D→C', 'D→C→D'])[cycMode] || `SEQ_${cycMode}`;
     const dvMv = bytes[25] ?? 0;
     const tempCut = bytes[29] ?? 71;
     const timerMin = readU16(bytes, 30, 'BE');
@@ -8411,7 +8416,7 @@ function renderByteInspector() {
       `Task: <b style="color:var(--cyan)">${taskName} (0x${toHex2(taskCode)})</b> | ` +
       `CycleSeq(b[24]): <b style="color:var(--purple)">${cycModeName} (0x${toHex2(cycMode)}) ×${cycCnt}</b> | ` +
       `Chg: <span style="color:var(--green)">${chgMa}mA</span> (${(inMv / 1000).toFixed(2)}V, -ΔV=${dvMv}mV) | ` +
-      `Dis: <span style="color:var(--amber)">${disMa}mA</span> (Cut ${(outMv / 1000).toFixed(2)}V) | ` +
+      `Dis: <span style="color:var(--amber)">${disMa}mA</span> (Cut ${(outMv / 1000).toFixed(2)}V, StopMa=${outStopMa}mA) | ` +
       `Cap: ${capLim === 0 ? 'OFF' : capLim + 'mAh'} | Timer: ${timerMin === 0 ? 'OFF' : timerMin + 'm'} | Temp: ${tempCut >= 71 ? 'OFF' : tempCut + '°C'}` +
       (isMc5kCmd ? ` | Chem(b[35]): <b>${MC5000_CHEM_NAMES[chemCode] || '0x' + toHex2(chemCode)}</b>` : '');
     grid.innerHTML = bytes.map((b, i) => {
@@ -8421,13 +8426,15 @@ function renderByteInspector() {
       else if (i === 2) role = 'CMD_94';
       else if (i === 3) { hl = 'hl-slot'; role = 'MASK'; }
       else if (i === 4) { hl = 'hl-slot'; role = 'TASK'; }
-      else if (i >= 5 && i <= 8) { hl = 'hl-cap'; role = 'CAP32'; }
-      else if (i === 9 || i === 10) { hl = 'hl-curr'; role = 'CHG_mA'; }
-      else if (i === 11 || i === 12) { hl = 'hl-curr'; role = 'DIS_mA'; }
-      else if (i === 15 || i === 16) { hl = 'hl-volt'; role = 'IN_mV'; }
-      else if (i === 17 || i === 18) { hl = 'hl-volt'; role = 'OUT_mV'; }
-      else if (i === 21) role = 'C_REST';
-      else if (i === 22) role = 'D_REST';
+      else if (i === 5 || i === 6) { hl = 'hl-curr'; role = 'CHG_mA'; }
+      else if (i === 7 || i === 8) { hl = 'hl-curr'; role = 'DIS_mA'; }
+      else if (i === 9 || i === 10) { hl = 'hl-cap'; role = 'CAP16'; }
+      else if (i === 11 || i === 12) { hl = 'hl-volt'; role = 'IN_mV'; }
+      else if (i === 13 || i === 14) { hl = 'hl-volt'; role = 'OUT_mV'; }
+      else if (i === 15 || i === 16) role = 'IN_CUT';
+      else if (i === 17 || i === 18) role = 'OUT_CUT';
+      else if (i === 19 || i === 20) role = 'C_REST';
+      else if (i === 21 || i === 22) role = 'D_REST';
       else if (i === 23) role = 'CYC_N';
       else if (i === 24) { hl = 'hl-ir'; role = 'CYC_SEQ'; }
       else if (i === 25) role = 'DELTA_V';
