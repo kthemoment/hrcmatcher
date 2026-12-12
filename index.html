@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SKYRC MINI-Z 800HV STUDIO (v6.3.1)</title>
+  <title>SKYRC MINI-Z 800HV STUDIO (v6.4)</title>
   <style>
     :root {
       --bg-0: #06080d;
@@ -509,6 +509,678 @@
       border: 1px solid rgba(255, 224, 102, 0.4);
       color: var(--yellow);
     }
+
+    /* ==================== PHONE & IPAD TOUCH EDITION (v6.4) ==================== */
+    body.edition-touch {
+      background-color: #080c14;
+      background-image: none;
+      font-size: 14px;
+      overscroll-behavior-y: contain;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body.edition-touch > header.topbar,
+    body.edition-touch > nav.nav-bar,
+    body.edition-touch > main.container,
+    body.edition-touch > #touchSuggestBanner,
+    body.edition-touch > #envBanner,
+    body.edition-touch > #octaEasyBanner {
+      display: none !important;
+    }
+    body.edition-touch #touchAppShell {
+      display: block !important;
+    }
+
+    .touch-shell {
+      display: none;
+      min-height: 100vh;
+      color: #eef4fc;
+      padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .t-header {
+      position: sticky;
+      top: 0;
+      z-index: 95;
+      background: rgba(11, 16, 26, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid #1d293e;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.38);
+      padding: max(10px, env(safe-area-inset-top, 10px)) 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .t-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .t-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #112236;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+      border: 1px solid #23456b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 14px;
+      color: #38bdf8;
+      flex-shrink: 0;
+    }
+    .t-brand-title {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .t-hdr-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .t-container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 12px 12px 24px;
+    }
+    @media (min-width: 768px) {
+      .t-header { padding-left: 22px; padding-right: 22px; }
+      .t-container { padding: 18px 22px 28px; }
+    }
+
+    .t-pane { display: none; }
+    .t-pane.active { display: block; }
+
+    .t-card {
+      background: #101724;
+      border: 1px solid #1e2b42;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 8px 22px rgba(0, 0, 0, 0.28);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .t-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 11px;
+    }
+    .t-card-title {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .t-btn {
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 700;
+      min-height: 44px;
+      padding: 9px 14px;
+      border-radius: 11px;
+      border: 1px solid #293a59;
+      background: #162033;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      color: #eef4fc;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: transform 0.08s ease, background-color 0.14s ease, border-color 0.14s ease;
+      user-select: none;
+    }
+    .t-btn:active:not(:disabled) { transform: scale(0.975); }
+    .t-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .t-btn-sm { min-height: 36px; padding: 6px 11px; font-size: 12.5px; border-radius: 9px; }
+    .t-btn-lg { min-height: 48px; padding: 11px 16px; font-size: 15px; border-radius: 12px; }
+    .t-btn-sky { background: rgba(14, 165, 233, 0.16); border-color: rgba(56, 189, 248, 0.45); color: #38bdf8; }
+    .t-btn-sky.active, .t-btn-sky:hover:not(:disabled) { background: rgba(14, 165, 233, 0.28); border-color: #38bdf8; color: #e0f2fe; }
+    .t-btn-emerald { background: rgba(16, 185, 129, 0.18); border-color: rgba(52, 211, 153, 0.48); color: #34d399; }
+    .t-btn-emerald.active, .t-btn-emerald:hover:not(:disabled) { background: rgba(16, 185, 129, 0.30); border-color: #34d399; color: #ecfdf5; }
+    .t-btn-amber { background: rgba(245, 158, 11, 0.17); border-color: rgba(251, 191, 36, 0.48); color: #fbbf24; }
+    .t-btn-amber.active, .t-btn-amber:hover:not(:disabled) { background: rgba(245, 158, 11, 0.28); border-color: #fbbf24; color: #fef3c7; }
+    .t-btn-coral { background: rgba(244, 63, 94, 0.17); border-color: rgba(251, 113, 133, 0.48); color: #fb7185; }
+    .t-btn-coral:hover:not(:disabled) { background: rgba(244, 63, 94, 0.28); border-color: #fb7185; color: #ffe4e6; }
+
+    /* Prevent iOS Safari / Bluefy viewport auto-zoom by enforcing 16px on all Touch UI form controls */
+    .touch-shell .t-input,
+    .touch-shell select,
+    .touch-shell input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+    .touch-shell textarea {
+      font-family: var(--mono);
+      font-size: 16px;
+      min-height: 44px;
+      background: #0a0f18;
+      color: #f1f5f9;
+      border: 1px solid #263652;
+      border-radius: 10px;
+      padding: 8px 11px;
+      outline: none;
+    }
+    .touch-shell .t-input:focus,
+    .touch-shell select:focus,
+    .touch-shell input:focus {
+      border-color: #38bdf8;
+    }
+    .touch-shell input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: #38bdf8;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .t-preset-rail {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .t-preset-rail-sub {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .t-preset-rail-sub::-webkit-scrollbar { display: none; }
+    @media (max-width: 420px) {
+      .t-preset-rail { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (min-width: 421px) and (max-width: 680px) {
+      .t-preset-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .t-preset-chip {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      text-align: left;
+      padding: 9px 11px;
+      min-height: 52px;
+      border-radius: 11px;
+      border: 1px solid #273754;
+      background: #141d2e;
+      color: #e2e8f0;
+      cursor: pointer;
+      gap: 2px;
+    }
+    .t-preset-chip .p-name { font-family: var(--mono); font-size: 13px; font-weight: 800; }
+    .t-preset-chip .p-sub { font-family: var(--mono); font-size: 11px; color: #8ea3c4; }
+    .t-preset-chip.active-sky { background: rgba(14, 165, 233, 0.2); border-color: #38bdf8; color: #e0f2fe; }
+    .t-preset-chip.active-sky .p-sub { color: #7dd3fc; }
+    .t-preset-chip.active-emerald { background: rgba(16, 185, 129, 0.2); border-color: #34d399; color: #ecfdf5; }
+    .t-preset-chip.active-emerald .p-sub { color: #6ee7b7; }
+    .t-preset-chip.active-amber { background: rgba(245, 158, 11, 0.2); border-color: #fbbf24; color: #fef3c7; }
+    .t-preset-chip.active-amber .p-sub { color: #fcd34d; }
+
+    .t-summary-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #0b101a;
+      border: 1px solid #1e2b42;
+      border-radius: 11px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+    }
+    .t-action-dock {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto;
+      gap: 8px;
+    }
+    @media (max-width: 430px) {
+      .t-action-dock {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .t-action-dock .t-dock-primary {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .t-drawer {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #1e2b42;
+    }
+    .t-drawer.open { display: block; }
+
+    .t-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .t-form-grid > div { min-width: 0; }
+    @media (max-width: 440px) {
+      .t-form-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (min-width: 768px) {
+      .t-form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .t-form-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .t-lbl {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #9bb0cf;
+      margin-bottom: 5px;
+    }
+
+    .t-filter-rail {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .t-filter-rail::-webkit-scrollbar { display: none; }
+    .t-pill-btn {
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #263652;
+      background: #121b2b;
+      color: #cbd5e1;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .t-pill-btn.active {
+      background: rgba(14, 165, 233, 0.22);
+      border-color: #38bdf8;
+      color: #e0f2fe;
+    }
+
+    .t-slots-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 680px) {
+      .t-slots-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1120px) {
+      .t-slots-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .t-slot-card {
+      min-width: 0;
+      background: #111927;
+      border: 1px solid #21304a;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 18px rgba(0, 0, 0, 0.24);
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .t-slot-card.focused {
+      border-color: #38bdf8;
+      background: #131e30;
+    }
+    .t-slot-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .t-slot-title {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #f1f5f9;
+      flex-wrap: wrap;
+    }
+    .t-slot-id-row {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .t-slot-id-input {
+      width: 0 !important;
+      flex: 1 1 0% !important;
+      min-width: 0 !important;
+      min-height: 44px;
+      font-family: var(--mono);
+      font-size: 18px !important;
+      font-weight: 900;
+      color: #fde047 !important;
+      background: #090e17 !important;
+      border: 1px solid #283a59 !important;
+      border-radius: 10px;
+      padding: 7px 11px;
+      outline: none;
+    }
+    .t-slot-id-input:focus {
+      border-color: #38bdf8 !important;
+    }
+    .t-slot-mini-btn {
+      flex-shrink: 0;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 11px;
+      font-size: 14px;
+    }
+    .t-slot-status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #64748b;
+      flex-shrink: 0;
+    }
+    .t-slot-card.st-CHARGE .t-slot-status-dot,
+    .t-slot-card.st-TURBO .t-slot-status-dot,
+    .t-slot-card.st-3STAGE .t-slot-status-dot,
+    .t-slot-card.st-CYCLE .t-slot-status-dot { background: #38bdf8; }
+    .t-slot-card.st-DISCHARGE .t-slot-status-dot { background: #fbbf24; }
+    .t-slot-card.st-DONE .t-slot-status-dot { background: #34d399; }
+    .t-slot-card.st-ERROR .t-slot-status-dot { background: #fb7185; }
+
+    .t-metrics-6 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 359px) {
+      .t-metrics-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .t-mbox {
+      min-width: 0;
+      background: #090e17;
+      border: 1px solid #1b273d;
+      border-radius: 10px;
+      padding: 8px 9px;
+    }
+    .t-mlbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #798ead;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+    .t-mval {
+      font-size: 17px;
+      font-weight: 800;
+      color: #f1f5f9;
+      margin-top: 2px;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+    .t-mval-sub {
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+
+    .t-units-grid,
+    .t-vault-grid,
+    .t-packs-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 768px) {
+      .t-units-grid,
+      .t-vault-grid,
+      .t-packs-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .t-unit-card,
+    .t-vault-card,
+    .t-pack-card {
+      min-width: 0;
+      background: #111927;
+      border: 1px solid #21304a;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 18px rgba(0, 0, 0, 0.24);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .t-unit-card.online {
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+    .t-unit-card.no-record {
+      border-style: dashed;
+      border-color: rgba(251, 113, 133, 0.45);
+    }
+    .t-vault-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .t-vault-id {
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 900;
+      color: #fde047;
+    }
+    .t-vault-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 359px) {
+      .t-vault-metrics { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .t-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 768px) {
+      .t-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .t-kpi-box {
+      min-width: 0;
+      background: #101724;
+      border: 1px solid #1e2b42;
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+    .t-kpi-lbl { font-size: 11px; font-weight: 700; color: #7e93b3; }
+    .t-kpi-val { font-family: var(--mono); font-size: 20px; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+    .t-seg-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+      background: #0a0f18;
+      border: 1px solid #1e2b42;
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 420px) {
+      .t-seg-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .t-seg-btn {
+      min-width: 0;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 40px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: #93a7c7;
+      cursor: pointer;
+    }
+    .t-seg-btn.active {
+      background: #19273f;
+      color: #38bdf8;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .t-unit-card .t-input {
+      width: 0;
+    }
+
+    .t-pack-cells {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      font-family: var(--mono);
+    }
+    @media (min-width: 520px) {
+      .t-pack-cells { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .t-cell-tile {
+      min-width: 0;
+      background: #090e17;
+      border: 1px solid #1f2d46;
+      border-radius: 10px;
+      padding: 9px 8px;
+      text-align: center;
+    }
+
+    .t-charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (min-width: 900px) {
+      .t-charts-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+    }
+    .t-canvas-wrap {
+      min-width: 0;
+      background: #070b12;
+      border: 1px solid #1d293e;
+      border-radius: 12px;
+      padding: 8px;
+    }
+    .t-chart-canvas {
+      width: 100%;
+      height: 210px;
+      display: block;
+    }
+
+    .t-bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 120;
+      background: rgba(10, 15, 25, 0.97);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid #202e47;
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .t-nav-item {
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: transparent;
+      color: #879ab9;
+      min-height: 54px;
+      padding: 5px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      font-family: var(--sans);
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .t-nav-item .t-nav-lbl { font-size: 12px; font-weight: 800; line-height: 1.1; }
+    .t-nav-item .t-nav-sub { font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: #647899; }
+    .t-nav-item.active {
+      background: rgba(14, 165, 233, 0.15);
+      border-color: rgba(56, 189, 248, 0.38);
+      color: #38bdf8;
+    }
+    .t-nav-item.active .t-nav-sub { color: #7dd3fc; }
+
+    /* Touch-friendly Modals & Toasts when in Phone/iPad Edition */
+    body.edition-touch .modal-card {
+      border-radius: 16px;
+      max-width: 560px;
+    }
+    body.edition-touch .modal-card .input,
+    body.edition-touch .modal-card select,
+    body.edition-touch .modal-card textarea {
+      font-size: 16px;
+      min-height: 44px;
+      padding: 8px 11px;
+    }
+    body.edition-touch .modal-card .btn {
+      min-height: 44px;
+      padding: 9px 16px;
+      font-size: 14px;
+      border-radius: 10px;
+    }
+    @media (max-width: 540px) {
+      body.edition-touch .modal-card .form-grid {
+        grid-template-columns: 1fr !important;
+      }
+      body.edition-touch .toast-wrap {
+        left: 12px;
+        right: 12px;
+        bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+        max-width: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -520,13 +1192,14 @@
       <div>
         <div class="brand-title">
           <span>SKYRC MINI-Z 800HV FLEET STUDIO</span>
-          <span class="pill pill-cyan">v6.3.1</span>
+          <span class="pill pill-cyan">v6.4</span>
           <span class="pill pill-green" id="hdrFleetSummary">0 ONLINE / 3 UNITS</span>
         </div>
       </div>
     </div>
 
     <div class="flex-row">
+      <button class="btn btn-cyan" id="btnSwitchToTouchUi" onclick="switchUiEdition('touch')" title="切換至專為手機及 iPad 觸控大字優化的全新版面（保留原有功能與藍牙連線）">📱 手機 / iPad 版</button>
       <div class="zoom-group" title="放大或縮小字體與介面 (Alt + / Alt - / Alt 0)">
         <button class="btn btn-xs" id="btnZoomOut" onclick="stepUiZoom(-10)" title="縮小字體 (Alt -)" aria-label="Zoom out">A−</button>
         <button class="btn btn-xs zoom-readout" id="btnZoomReset" onclick="resetUiZoom()" title="重設為 100% (Alt 0)" aria-label="Reset zoom to 100%">100%</button>
@@ -539,6 +1212,14 @@
       <button class="btn btn-green" onclick="reconnectPermittedBleDevices(true)" title="若 Chrome 已啟用 Web Bluetooth 新權限後端，可自動重連已授權 #Charger">自動重連已授權 BLE</button>
     </div>
   </header>
+
+  <div id="touchSuggestBanner" class="env-banner" style="background:rgba(14, 165, 233, 0.13); border-color:rgba(56, 189, 248, 0.5); color:#bae6fd; display:none;">
+    <div id="touchSuggestMsg">偵測到手機 / 平板螢幕：可一鍵切換至全新<b>「📱 手機 / iPad 觸控大字版」</b>，大字易睇易撳（隨時可切回經典桌面版）！</div>
+    <div class="flex-row" style="gap:6px;">
+      <button class="btn btn-xs btn-cyan" onclick="switchUiEdition('touch')">立即切換手機/iPad版</button>
+      <button class="btn btn-xs" onclick="dismissTouchSuggestBanner()">留用經典版</button>
+    </div>
+  </div>
 
   <div id="envBanner" class="env-banner">
     <div id="envBannerMsg"></div>
@@ -1044,6 +1725,480 @@
 
   </main>
 
+  <!-- ==================== PHONE & IPAD TOUCH EDITION SHELL (v6.4) ==================== -->
+  <div id="touchAppShell" class="touch-shell" aria-label="Phone and iPad Touch Interface">
+    <header class="t-header">
+      <div class="t-brand">
+        <div class="t-logo">MZ</div>
+        <div>
+          <div class="t-brand-title">
+            <span id="tHdrAppTitle">800HV TOUCH</span>
+            <span class="pill pill-cyan">v6.4</span>
+            <button class="pill pill-green" id="tHdrOnlineBtn" onclick="switchTouchTab('chargers')" style="cursor:pointer; font-size:11px; padding:3px 9px;">0 / 0 ONLINE</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="t-hdr-actions">
+        <button class="t-btn t-btn-sm t-btn-emerald" id="tBtnReconnectBle" onclick="reconnectPermittedBleDevices(true)">BLE 快連</button>
+        <div class="zoom-group" style="padding:2px;">
+          <button class="btn btn-xs" id="tBtnZoomOut" onclick="stepUiZoom(-10)" style="min-height:32px; padding:4px 9px; font-size:12px;">A−</button>
+          <button class="btn btn-xs zoom-readout" id="tBtnZoomReset" onclick="resetUiZoom()" style="min-height:32px; padding:4px 7px; font-size:11.5px;">100%</button>
+          <button class="btn btn-xs" id="tBtnZoomIn" onclick="stepUiZoom(10)" style="min-height:32px; padding:4px 9px; font-size:12px;">A+</button>
+        </div>
+        <button class="t-btn t-btn-sm" id="tBtnLangToggle" onclick="setAppLang(state.lang === 'en' ? 'zh' : 'en')">EN</button>
+        <button class="t-btn t-btn-sm t-btn-sky" id="tBtnSwitchClassic" onclick="switchUiEdition('classic')">🖥 經典版</button>
+      </div>
+    </header>
+
+    <div class="t-container">
+      <div id="tAlertZone"></div>
+
+      <!-- TOUCH TAB 1: LIVE PIT & QUICK LAUNCH -->
+      <section id="tPane-live" class="t-pane active">
+        <div class="t-card">
+          <div class="t-card-head">
+            <div class="t-card-title">
+              <span id="tLblQuickLaunch">⚡ 800HV 賽場一鍵預設</span>
+            </div>
+            <span class="pill pill-cyan" id="tNextIdBadge" style="font-size:11px; padding:3px 9px;">#001-C / 001-D</span>
+          </div>
+
+          <div class="t-preset-rail">
+            <button class="t-preset-chip" id="tPreset_MC_B_NORMAL_CHG" onclick="applyQuickCmdPreset('MC_B_NORMAL_CHG')">
+              <span class="p-name">MC-B Normal</span>
+              <span class="p-sub">1.50A · 1.47V · -ΔV 5mV</span>
+            </button>
+            <button class="t-preset-chip" id="tPreset_MC_T_PEAKS_CHG" onclick="applyQuickCmdPreset('MC_T_PEAKS_CHG')">
+              <span class="p-name">MC-T Peaks</span>
+              <span class="p-sub">1.80A · 1.65V · -ΔV 6mV</span>
+            </button>
+            <button class="t-preset-chip" id="tPreset_MC_D_DISCHARGE" onclick="applyQuickCmdPreset('MC_D_DISCHARGE')">
+              <span class="p-name">MC-D Discharge</span>
+              <span class="p-sub">1.00A · 0.90V · 90Min</span>
+            </button>
+          </div>
+
+          <div class="t-preset-rail-sub">
+            <button class="t-btn t-btn-sm" id="tPreset_NEW_FAST_MATCH_CD1" onclick="applyQuickCmdPreset('NEW_FAST_MATCH_CD1')">極速配對 (C→D×1)</button>
+            <button class="t-btn t-btn-sm" id="tPreset_NEW_09A_CHG" onclick="applyQuickCmdPreset('NEW_09A_CHG')">新電 0.9A 首充</button>
+            <button class="t-btn t-btn-sm" id="tPreset_MATCH_10A_DIS" onclick="applyQuickCmdPreset('MATCH_10A_DIS')">1.0A 測配放電</button>
+            <button class="t-btn t-btn-sm" id="tPreset_RACE_12A_PEAK" onclick="applyQuickCmdPreset('RACE_12A_PEAK')">賽前 1.2A 衝頂</button>
+          </div>
+
+          <div class="t-summary-strip">
+            <div class="mono" id="tActiveCmdSummary" style="font-size:12.5px; color:#cbd5e1; font-weight:700;">DISCHARGE · 1.00A · Cut 0.90V</div>
+            <button class="t-btn t-btn-sm" id="tBtnToggleCmdDrawer" onclick="toggleTouchDrawer('cmd')">⚙ 參數與編號 ▾</button>
+          </div>
+
+          <div class="t-action-dock">
+            <button class="t-btn t-btn-lg t-btn-emerald t-dock-primary" id="tBtnStartChecked" onclick="dispatchFleetCommand()">▶ 啟動已選槽位</button>
+            <button class="t-btn t-btn-lg t-btn-coral" id="tBtnStopChecked" onclick="stopScopedTargets()">■ 停止已選</button>
+            <button class="t-btn t-btn-lg" id="tBtnSaveChecked" onclick="captureCheckedSlotsManual()">💾 入庫</button>
+          </div>
+
+          <div id="tCmdDrawer" class="t-drawer">
+            <div class="flex-row" style="gap:12px; margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid #1e2b42;">
+              <label class="chk" style="font-size:13px; color:#e2e8f0;">
+                <input type="checkbox" id="tChkAutoSave" checked onchange="syncTouchAutoToggle('save', this.checked)" />
+                <span id="tLblAutoSave">自動入庫 + 同號覆蓋</span>
+              </label>
+              <label class="chk" style="font-size:13px; color:#e2e8f0;">
+                <input type="checkbox" id="tChkAutoSuffix" checked onchange="syncTouchAutoToggle('suffix', this.checked)" />
+                <span id="tLblAutoSuffix">自動加 -C / -D</span>
+              </label>
+              <label class="chk" style="font-size:13px; color:#e2e8f0;">
+                <input type="checkbox" id="tChkAutoReconn" checked onchange="syncTouchAutoToggle('reconn', this.checked)" />
+                <span id="tLblAutoReconn">斷線自動重連</span>
+              </label>
+            </div>
+
+            <div style="background:rgba(245, 158, 11, 0.08); border:1px solid rgba(245, 158, 11, 0.28); border-radius:12px; padding:11px; margin-bottom:12px;">
+              <div class="mono" id="tLblCellIdSec" style="font-size:12.5px; font-weight:800; color:#fbbf24; margin-bottom:8px;">Cell ID 電池編號設定</div>
+              <div class="t-form-grid" style="margin-bottom:8px;">
+                <div>
+                  <label class="t-lbl" id="tLblIdStyle">編號模式</label>
+                  <select id="tCellIdStyleSel" style="width:100%" onchange="syncTouchCellIdStyle(this.value)">
+                    <option value="PURE_NUM">純數字排位 (001, 002…)</option>
+                    <option value="CHARGER_PREFIX">跟隨叉電器名稱</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="t-lbl" id="tLblIdNext">起始 / 下一號</label>
+                  <input type="number" id="tCellIdNextNum" class="t-input" value="1" min="1" max="9999" style="width:100%; color:#fde047; font-weight:800;" oninput="syncTouchCellIdNext(this.value)" />
+                </div>
+              </div>
+              <div class="flex-row" style="gap:12px; margin-bottom:9px;">
+                <label class="chk" style="font-size:13px; color:#e2e8f0;">
+                  <input type="checkbox" id="tChkCellIdPlusOne" checked onchange="syncTouchCellPlusOne(this.checked)" />
+                  <span id="tLblPlusOne">Check +1 自動遞增</span>
+                </label>
+                <label class="chk" style="font-size:13px; color:#e2e8f0;">
+                  <input type="checkbox" id="tChkKeepSameCD" checked onchange="syncTouchKeepCD(this.checked)" />
+                  <span id="tLblKeepCD">同電 C↔D 保號</span>
+                </label>
+              </div>
+              <div class="flex-row" style="gap:7px;">
+                <button class="t-btn t-btn-sm t-btn-sky" id="tBtnApplyIds" onclick="applyCellNameToCheckedSlots()">套用編號</button>
+                <button class="t-btn t-btn-sm t-btn-amber" id="tBtnCheckPlusOne" onclick="checkVaultAndAssignNextPlusOne()">Check +1 防撞號</button>
+                <button class="t-btn t-btn-sm" id="tBtnReuseBatch" onclick="reuseLastBatchIdsForCD()">沿用上批號</button>
+                <button class="t-btn t-btn-sm" id="tBtnReset1" onclick="resetCellIdCounter(1)">↺ 歸 1</button>
+              </div>
+            </div>
+
+            <div class="t-form-grid">
+              <div>
+                <label class="t-lbl" id="tLblScope">發送目標</label>
+                <select id="tCmdTargetScope" style="width:100%" onchange="syncTouchCmdField('cmdTargetScope', this.value)"></select>
+              </div>
+              <div>
+                <label class="t-lbl" id="tLblMode">工作模式</label>
+                <select id="tCmdModeCode" style="width:100%" onchange="syncTouchCmdField('cmdModeCode', this.value, true)">
+                  <option value="0">Charge 充電</option>
+                  <option value="1" selected>Discharge 放電</option>
+                  <option value="2">Break-in 磨合</option>
+                  <option value="3">Cycle 循環</option>
+                  <option value="4">MaxBoost / Refresh</option>
+                  <option value="5">Turbo 快充</option>
+                  <option value="6">3-Stage 三段充</option>
+                </select>
+              </div>
+              <div id="tWrapCapLimit">
+                <label class="t-lbl" id="tLblCapLimit">容量上限 (mAh · 0=Off)</label>
+                <input type="number" id="tCmdCapLimit" class="t-input" value="1000" min="0" max="50000" step="100" style="width:100%" oninput="syncTouchCmdField('cmdCapLimit', this.value)" />
+              </div>
+              <div id="tWrapChgA" style="display:none;">
+                <label class="t-lbl" id="tLblChgA">充電電流 (A)</label>
+                <input type="number" id="tCmdChgA" class="t-input" value="1.00" min="0.05" max="5.00" step="0.05" style="width:100%" oninput="syncTouchCmdField('cmdChgA', this.value)" />
+              </div>
+              <div id="tWrapTurboA" style="display:none;">
+                <label class="t-lbl" id="tLblTurboA">Turbo 電流 (A)</label>
+                <select id="tCmdTurboA" style="width:100%" onchange="syncTouchCmdField('cmdTurboA', this.value)">
+                  <option value="1.50">1.50 A</option>
+                  <option value="1.80">1.80 A</option>
+                  <option value="2.00" selected>2.00 A</option>
+                  <option value="2.50">2.50 A</option>
+                  <option value="3.00">3.00 A</option>
+                </select>
+              </div>
+              <div id="tWrapDisA">
+                <label class="t-lbl" id="tLblDisA">放電電流 (A)</label>
+                <input type="number" id="tCmdDisA" class="t-input" value="1.00" min="0.05" max="2.50" step="0.05" style="width:100%" oninput="syncTouchCmdField('cmdDisA', this.value)" />
+              </div>
+              <div id="tWrapInCutV" style="display:none;">
+                <label class="t-lbl" id="tLblInCutV">目標電壓 (V)</label>
+                <input type="number" id="tCmdInCutV" class="t-input" value="1.65" min="1.10" max="1.80" step="0.01" style="width:100%" oninput="syncTouchCmdField('cmdInCutV', this.value)" />
+              </div>
+              <div id="tWrapOutCutV">
+                <label class="t-lbl" id="tLblOutCutV">截止電壓 (V)</label>
+                <input type="number" id="tCmdOutCutV" class="t-input" value="0.90" min="0.50" max="1.40" step="0.01" style="width:100%" oninput="syncTouchCmdField('cmdOutCutV', this.value)" />
+              </div>
+              <div id="tWrapDeltaPeak" style="display:none;">
+                <label class="t-lbl" id="tLblDeltaV">峰值壓降 -ΔV (mV)</label>
+                <input type="number" id="tCmdDeltaV" class="t-input" value="5" min="0" max="20" step="1" style="width:100%" oninput="syncTouchCmdField('cmdDeltaV', this.value)" />
+              </div>
+              <div id="tWrapTrickleMa" style="display:none;">
+                <label class="t-lbl" id="tLblTrickle">涓流 Trickle (mA)</label>
+                <input type="number" id="tCmdTrickleMa" class="t-input" value="0" min="0" max="300" step="10" style="width:100%" oninput="syncTouchCmdField('cmdTrickleMa', this.value)" />
+              </div>
+              <div id="tWrapCurrentMode" style="display:none;">
+                <label class="t-lbl" id="tLblCurMode">電流模式</label>
+                <select id="tCmdCurrentMode" style="width:100%" onchange="syncTouchCmdField('cmdCurrentMode', this.value)">
+                  <option value="FIXED" selected>Fixed 固定電流</option>
+                  <option value="IR_AUTO">IR Auto 自動降流</option>
+                </select>
+              </div>
+              <div id="tWrapCycleCfg" style="display:none;">
+                <label class="t-lbl" id="tLblCycleCfg">循環順序 / 次數</label>
+                <div style="display:flex; gap:6px;">
+                  <select id="tCmdCycleSeq" style="width:60%" onchange="syncTouchCmdField('cmdCycleSeq', this.value)">
+                    <option value="0" selected>D → C</option>
+                    <option value="1">C → D</option>
+                    <option value="2">D → C → D</option>
+                    <option value="3">C → D → C</option>
+                  </select>
+                  <input type="number" id="tCmdCycleCount" class="t-input" value="1" min="1" max="99" style="width:40%" oninput="syncTouchCmdField('cmdCycleCount', this.value)" />
+                </div>
+              </div>
+              <div id="tWrapMaxBoostCfg" style="display:none;">
+                <label class="t-lbl" id="tLblMaxBoost">MaxBoost 容量 (mAh)</label>
+                <input type="number" id="tCmdMaxBoostMah" class="t-input" value="800" min="100" max="5000" step="100" style="width:100%" oninput="syncTouchCmdField('cmdMaxBoostMah', this.value)" />
+              </div>
+              <div id="tWrapTimerMin">
+                <label class="t-lbl" id="tLblTimer">安全定時 (Min · 0=Off)</label>
+                <input type="number" id="tCmdTimerMin" class="t-input" value="0" min="0" max="1440" step="10" style="width:100%" oninput="syncTouchCmdField('cmdTimerMin', this.value)" />
+              </div>
+              <div id="tWrapTempCut">
+                <label class="t-lbl" id="tLblTemp">溫度保護</label>
+                <select id="tCmdTempCut" style="width:100%" onchange="syncTouchCmdField('cmdTempCut', this.value)">
+                  <option value="71" selected>OFF</option>
+                  <option value="50">50 °C</option>
+                  <option value="55">55 °C</option>
+                  <option value="60">60 °C</option>
+                  <option value="65">65 °C</option>
+                  <option value="70">70 °C</option>
+                </select>
+              </div>
+              <div>
+                <label class="t-lbl" id="tLblBatchTag">儲存批次 Batch Tag</label>
+                <input type="text" id="tGlobalBatchInput" class="t-input" value="MINI-Z-800HV" style="width:100%" oninput="syncTouchCmdField('globalBatchInput', this.value)" />
+              </div>
+            </div>
+
+            <div class="flex-row" id="tWrapNoLinear" style="margin-top:10px;">
+              <label class="chk" style="font-size:13px; color:#e2e8f0;">
+                <input type="checkbox" id="tChkNoLinear" checked onchange="syncTouchNoLinear(this.checked)" />
+                <span id="tLblNoLinear">恆流放電（D Cut-off Current = Off）</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="t-filter-rail" id="tUnitFilterRail"></div>
+
+        <div class="t-slots-grid" id="tLiveSlotsGrid"></div>
+
+        <div class="t-card" style="margin-top:12px;">
+          <div class="t-card-head">
+            <div class="t-card-title">
+              <span id="tFocusedChartTitle">📈 即時電壓曲線圖</span>
+            </div>
+            <div class="flex-row" style="gap:6px;">
+              <button class="t-btn t-btn-sm t-btn-sky" id="tBtnChartAll" onclick="showAllActiveCurves()">全部曲線</button>
+              <button class="t-btn t-btn-sm" id="tBtnChartClear" onclick="clearFocusedUnitCurves()">↺ 清除</button>
+            </div>
+          </div>
+          <div class="t-canvas-wrap">
+            <canvas id="touchTelemetryCanvas" class="t-chart-canvas" width="760" height="210"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- TOUCH TAB 2: CHARGERS & BLE FLEET -->
+      <section id="tPane-chargers" class="t-pane">
+        <div class="t-card">
+          <div class="t-card-head">
+            <div class="t-card-title">
+              <span id="tLblFleetTitle">🔌 叉電器藍牙連線與排位</span>
+            </div>
+            <div class="flex-row" style="gap:6px;">
+              <button class="t-btn t-btn-sm" id="tBtnAutoNumFleet" onclick="autoNumberFleetCells()">順序編號</button>
+              <button class="t-btn t-btn-sm t-btn-emerald" id="tBtnSaveAllFleet" onclick="captureAllFleetActiveSlots()">全部入庫</button>
+              <button class="t-btn t-btn-sm t-btn-coral" id="tBtnStopAllFleet" onclick="stopEntireFleet()">■ 全部停止</button>
+            </div>
+          </div>
+          <div class="t-preset-rail" id="tModelAddGrid" style="margin-bottom:4px;"></div>
+        </div>
+
+        <div class="t-units-grid" id="tFleetUnitsGrid"></div>
+      </section>
+
+      <!-- TOUCH TAB 3: TOUCH BATTERY VAULT -->
+      <section id="tPane-vault" class="t-pane">
+        <div class="t-kpi-grid">
+          <div class="t-kpi-box">
+            <div class="t-kpi-lbl" id="tLblKpiTotal">實體電池 TOTAL</div>
+            <div class="t-kpi-val" id="tKpiTotal">0</div>
+          </div>
+          <div class="t-kpi-box">
+            <div class="t-kpi-lbl" id="tLblKpiAvail">可用散電 AVAIL</div>
+            <div class="t-kpi-val" style="color:#34d399" id="tKpiAvail">0</div>
+          </div>
+          <div class="t-kpi-box">
+            <div class="t-kpi-lbl" id="tLblKpiLocked">已鎖車組 LOCKED</div>
+            <div class="t-kpi-val" style="color:#38bdf8" id="tKpiLocked">0</div>
+          </div>
+          <div class="t-kpi-box">
+            <div class="t-kpi-lbl" id="tLblKpiAvg">平均內阻 / 容量</div>
+            <div class="t-kpi-val" style="color:#fbbf24; font-size:15.5px;" id="tKpiAvgMetrics">-- mΩ / -- mAh</div>
+          </div>
+        </div>
+
+        <div class="t-card">
+          <div class="t-seg-bar">
+            <button class="t-seg-btn" id="tSegVault_UNIFIED" onclick="setVaultKindFilter('UNIFIED')">C+D 合一</button>
+            <button class="t-seg-btn active" id="tSegVault_ALL" onclick="setVaultKindFilter('ALL')">全部記錄</button>
+            <button class="t-seg-btn" id="tSegVault_D" onclick="setVaultKindFilter('D')">放電 -D</button>
+            <button class="t-seg-btn" id="tSegVault_C" onclick="setVaultKindFilter('C')">充電 -C</button>
+          </div>
+
+          <div class="t-form-grid" style="margin-bottom:10px;">
+            <div>
+              <input type="text" id="tVaultSearch" class="t-input" placeholder="搜尋編號 001 / 批次 / 車組…" style="width:100%" oninput="syncTouchVaultFilter('vaultSearchInput', this.value)" />
+            </div>
+            <div>
+              <select id="tVaultSortSel" style="width:100%" onchange="onTouchVaultSortChange(this.value)">
+                <option value="timestamp:desc">排序：最新時間 ↓</option>
+                <option value="cellId:asc">排序：電池編號 001→999 ↑</option>
+                <option value="ir:asc">排序：內阻 IR 低→高 ↑</option>
+                <option value="capacity:desc">排序：容量 mAh 高→低 ↓</option>
+                <option value="vAvg3m:desc">排序：3m 均壓 高→低 ↓</option>
+              </select>
+            </div>
+            <div>
+              <select id="tVaultModelFilter" style="width:100%" onchange="syncTouchVaultFilter('vaultModelFilter', this.value)">
+                <option value="ALL">全部叉電器型號</option>
+                <option value="NC3000 Pro">NC3000 Pro</option>
+                <option value="NC3000 Octa">NC3000 Octa</option>
+                <option value="MC5000">MC5000</option>
+                <option value="Manual">Manual / CSV</option>
+              </select>
+            </div>
+            <div>
+              <select id="tVaultPackFilter" style="width:100%" onchange="syncTouchVaultFilter('vaultPackFilter', this.value)">
+                <option value="ALL">全部編組狀態</option>
+                <option value="AVAILABLE">未編組散電</option>
+                <option value="LOCKED">已鎖定車組</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex-row" style="justify-content:space-between; gap:8px;">
+            <button class="t-btn t-btn-sm" id="tBtnToggleVaultTools" onclick="toggleTouchDrawer('vaultTools')">📂 新增 / 匯出入工具 ▾</button>
+            <button class="t-btn t-btn-sm t-btn-sky" id="tBtnGoMatch" onclick="switchTouchTab('matcher'); runMiniZMatcher();">⚡ 送入配對引擎 →</button>
+          </div>
+
+          <div id="tVaultToolsDrawer" class="t-drawer">
+            <div class="flex-row" style="gap:7px;">
+              <button class="t-btn t-btn-sm t-btn-sky" onclick="openManualAddModal()">+ 手動新增</button>
+              <button class="t-btn t-btn-sm t-btn-emerald" onclick="syncAllConnectedDoneSlotsManual()">🔄 補抓 DONE</button>
+              <button class="t-btn t-btn-sm" onclick="toggleVaultCheckAll(true)">全選</button>
+              <button class="t-btn t-btn-sm" onclick="toggleVaultCheckAll(false)">全不選</button>
+              <button class="t-btn t-btn-sm" onclick="openBulkCsvModal()">貼上 CSV</button>
+              <button class="t-btn t-btn-sm" onclick="exportVaultCsv()">匯出 CSV</button>
+              <button class="t-btn t-btn-sm" onclick="exportVaultJson()">備份 JSON</button>
+              <button class="t-btn t-btn-sm" onclick="document.getElementById('importJsonFile').click()">還原 JSON</button>
+              <button class="t-btn t-btn-sm" onclick="normalizeLegacyVaultSuffixes()">舊記錄補 -C/-D</button>
+              <button class="t-btn t-btn-sm t-btn-coral" onclick="confirmClearVault()">清空電池庫</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="t-vault-grid" id="tVaultCardsGrid"></div>
+      </section>
+
+      <!-- TOUCH TAB 4: 4-CELL RACE PACK MATCHER -->
+      <section id="tPane-matcher" class="t-pane">
+        <div class="t-card">
+          <div class="t-card-head">
+            <div class="t-card-title">
+              <span id="tLblMatcherTitle">🏆 800HV 車組配對引擎</span>
+            </div>
+            <span class="pill pill-green" id="tMatcherPoolBadge" style="font-size:11px; padding:3px 9px;">0 粒候選</span>
+          </div>
+
+          <div class="t-form-grid" style="margin-bottom:10px;">
+            <div>
+              <label class="t-lbl" id="tLblMatchStrat">賽制排列演算法</label>
+              <select id="tMatchStrategy" style="width:100%" onchange="syncTouchMatcherField('matchStrategy', this.value, true)">
+                <option value="TURBOMATCH_BUCKET" selected>TurboMatcher 容量分桶法</option>
+                <option value="TQ_QUAL_3M">3分鐘 TQ 排位爆發</option>
+                <option value="A_MAIN_8M">8分鐘 A-Main 耐力</option>
+                <option value="RCP_SMOOTH">RCP 線性平順</option>
+                <option value="GLOBAL_TIGHT">極差最小化</option>
+              </select>
+            </div>
+            <div>
+              <label class="t-lbl" id="tLblMatchSource">配對數據來源</label>
+              <select id="tMatchRecordKind" style="width:100%" onchange="syncTouchMatcherField('matchRecordKindFilter', this.value)">
+                <option value="MERGE_CD" selected>同電芯 -C/-D 自動合一</option>
+                <option value="ONLY_D">只用 -D 放電記錄</option>
+                <option value="BOTH_CD">必須齊備 -C 與 -D</option>
+                <option value="ONLY_C">只用 -C 充電記錄</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex-row" style="justify-content:space-between; gap:8px; margin-bottom:10px;">
+            <button class="t-btn t-btn-sm" id="tBtnToggleMatchAdv" onclick="toggleTouchDrawer('matchAdv')">⚙ 權重與淘汰門檻 ▾</button>
+            <div class="flex-row" style="gap:6px;">
+              <button class="t-btn t-btn-sm t-btn-sky" id="tBtnPitSheet" onclick="exportPrintablePitSheet()">車手卡 HTML</button>
+              <button class="t-btn t-btn-sm t-btn-emerald" id="tBtnMatchCsv" onclick="exportMatchedCsv()">配對 CSV</button>
+              <button class="t-btn t-btn-sm t-btn-coral" id="tBtnUnlockAll" onclick="unlockAllPacks()">解鎖全部</button>
+            </div>
+          </div>
+
+          <div id="tMatchAdvDrawer" class="t-drawer" style="margin-bottom:10px;">
+            <div class="t-form-grid">
+              <div>
+                <label class="t-lbl">內阻 IR 權重 (%)</label>
+                <input type="number" id="tWIr" class="t-input" value="35" min="0" max="100" style="width:100%" oninput="syncTouchMatcherField('wIrInput', this.value)" />
+              </div>
+              <div>
+                <label class="t-lbl">均壓 V_avg 權重 (%)</label>
+                <input type="number" id="tWVolt" class="t-input" value="25" min="0" max="100" style="width:100%" oninput="syncTouchMatcherField('wVoltInput', this.value)" />
+              </div>
+              <div>
+                <label class="t-lbl">容量 mAh 權重 (%)</label>
+                <input type="number" id="tWCap" class="t-input" value="40" min="0" max="100" style="width:100%" oninput="syncTouchMatcherField('wCapInput', this.value)" />
+              </div>
+              <div>
+                <label class="t-lbl">淘汰內阻上限 Max IR (mΩ)</label>
+                <input type="number" id="tMaxIr" class="t-input" value="34" step="0.5" style="width:100%" oninput="syncTouchMatcherField('filterMaxIr', this.value)" />
+              </div>
+              <div>
+                <label class="t-lbl">淘汰容量下限 Min (mAh)</label>
+                <input type="number" id="tMinCap" class="t-input" value="680" step="10" style="width:100%" oninput="syncTouchMatcherField('filterMinCap', this.value)" />
+              </div>
+              <div>
+                <label class="t-lbl">已鎖定車組處理</label>
+                <select id="tExcludeLocked" style="width:100%" onchange="syncTouchMatcherField('filterExcludeLocked', this.value)">
+                  <option value="YES" selected>排除已鎖定電池 (只配散電)</option>
+                  <option value="NO">連同已鎖定電池重新洗牌</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <button class="t-btn t-btn-lg t-btn-sky" id="tBtnRunMatcher" style="width:100%;" onclick="runMiniZMatcher()">⚡ 執行全局優化配對</button>
+        </div>
+
+        <div id="tMatcherSummaryLine" class="mono" style="margin-bottom:10px; font-size:13px; color:#cbd5e1;"></div>
+        <div class="t-packs-grid" id="tMatchedPacksGrid"></div>
+        <div id="tLeftoverCellsCard" class="t-card" style="display:none; margin-top:12px;"></div>
+
+        <div class="t-charts-grid" id="tMatcherChartsWrap">
+          <div class="t-card" style="margin-bottom:0;">
+            <div class="t-card-head">
+              <div class="t-card-title"><span id="tPackOverlayTitle">放電曲線重疊圖</span></div>
+            </div>
+            <div class="t-canvas-wrap">
+              <canvas id="touchPackCurveCanvas" class="t-chart-canvas" width="680" height="210"></canvas>
+            </div>
+          </div>
+          <div class="t-card" style="margin-bottom:0;">
+            <div class="t-card-head">
+              <div class="t-card-title"><span id="tLblScatterTitle">IR vs 容量分群散點圖</span></div>
+            </div>
+            <div class="t-canvas-wrap">
+              <canvas id="touchPackScatterCanvas" class="t-chart-canvas" width="580" height="210"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- BOTTOM TAB BAR -->
+    <nav class="t-bottom-nav" aria-label="Touch Navigation">
+      <button class="t-nav-item active" id="tNav_live" onclick="switchTouchTab('live')">
+        <span class="t-nav-lbl" id="tNavLbl_live">⚡ 實時通道</span>
+        <span class="t-nav-sub" id="tNavSub_live">0 CH</span>
+      </button>
+      <button class="t-nav-item" id="tNav_chargers" onclick="switchTouchTab('chargers')">
+        <span class="t-nav-lbl" id="tNavLbl_chargers">🔌 叉電器</span>
+        <span class="t-nav-sub" id="tNavSub_chargers">0 部</span>
+      </button>
+      <button class="t-nav-item" id="tNav_vault" onclick="switchTouchTab('vault')">
+        <span class="t-nav-lbl" id="tNavLbl_vault">🔋 電池庫</span>
+        <span class="t-nav-sub" id="tNavSub_vault">0 粒</span>
+      </button>
+      <button class="t-nav-item" id="tNav_matcher" onclick="switchTouchTab('matcher')">
+        <span class="t-nav-lbl" id="tNavLbl_matcher">🏆 配對組</span>
+        <span class="t-nav-sub" id="tNavSub_matcher">0 組</span>
+      </button>
+    </nav>
+  </div>
+
   <!-- ==================== MODAL & TOAST ==================== -->
   <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
     <div class="modal-card">
@@ -1085,7 +2240,9 @@ const LS_KEYS = {
   CELL_ID_CFG: 'skyrc_miniz_800hv_cellid_inc_v37',
   APP_LANG: 'skyrc_miniz_800hv_lang_v45',
   VAULT_VIEW_MODE: 'skyrc_miniz_800hv_vault_view_v51',
-  UI_ZOOM: 'skyrc_miniz_800hv_ui_zoom_v61'
+  UI_ZOOM: 'skyrc_miniz_800hv_ui_zoom_v61',
+  UI_EDITION: 'skyrc_miniz_800hv_ui_edition_v64',
+  TOUCH_SUGGEST_HIDE: 'skyrc_miniz_800hv_touch_hint_hide_v64'
 };
 
 const MAX_UNITS_PER_MODEL = 5;
@@ -1363,6 +2520,26 @@ const state = {
     } catch (_) {}
     return 100;
   })(),
+  uiEdition: (function() {
+    try {
+      const sp = typeof window !== 'undefined' && window.location ? new URLSearchParams(window.location.search || '') : null;
+      const qUi = sp ? (sp.get('ui') || '').toLowerCase() : '';
+      const hUi = (typeof window !== 'undefined' && window.location && window.location.hash) ? window.location.hash.toLowerCase() : '';
+      if (qUi === 'touch' || qUi === 'mobile' || qUi === 'ipad' || hUi === '#touch' || hUi === '#mobile') {
+        try { localStorage.setItem(LS_KEYS.UI_EDITION, 'touch'); } catch (_) {}
+        return 'touch';
+      }
+      if (qUi === 'classic' || qUi === 'desktop' || hUi === '#classic') {
+        try { localStorage.setItem(LS_KEYS.UI_EDITION, 'classic'); } catch (_) {}
+        return 'classic';
+      }
+      return localStorage.getItem(LS_KEYS.UI_EDITION) === 'touch' ? 'touch' : 'classic';
+    } catch (_) {
+      return 'classic';
+    }
+  })(),
+  touchTab: 'live',
+  activePresetKey: null,
   activeTab: 'fleet',
   unitFilter: 'ALL',
   focusedSlotKey: null,
@@ -1680,7 +2857,81 @@ const I18N_EXACT = {
   '起始或下一排自動遞增號碼': 'Starting or next auto-increment number',
   '輸入 Hex Bytes (例如 0F 03 9A 01 或 0F 03 91 01)': 'Enter Hex Bytes (e.g. 0F 03 9A 01 or 0F 03 91 01)',
   '輸入電池名稱（例如 KSH 會自動組成 KSH-01、KSH-02；留空則為 01、02）': 'Enter battery prefix name (e.g. KSH -> KSH-01, KSH-02)',
-  '電池名稱 (如 KSH / PN)': 'Name (e.g. KSH / PN)'
+  '電池名稱 (如 KSH / PN)': 'Name (e.g. KSH / PN)',
+  '📱 手機 / iPad 版': '📱 Phone / iPad UI',
+  '切換至專為手機及 iPad 觸控大字優化的全新版面（保留原有功能與藍牙連線）': 'Switch to the touch-optimized Phone & iPad UI (preserves all features & live BLE connections)',
+  '立即切換手機/iPad版': 'Switch to Touch UI',
+  '留用經典版': 'Keep Classic',
+  '🖥 經典版': '🖥 Classic UI',
+  'BLE 快連': 'Reconnect BLE',
+  '⚡ 800HV 賽場一鍵預設': '⚡ 800HV Race Quick Presets',
+  '極速配對 (C→D×1)': 'Fast Match (C→D×1)',
+  '新電 0.9A 首充': 'New 0.9A Charge',
+  '1.0A 測配放電': '1.0A Match Dis',
+  '賽前 1.2A 衝頂': '1.2A Race Peak',
+  '■ 停止已選': '■ Stop',
+  '💾 入庫': '💾 Save',
+  '自動入庫 + 同號覆蓋': 'Auto-Save + Overwrite',
+  '自動加 -C / -D': 'Auto -C / -D Suffix',
+  '斷線自動重連': 'BLE Auto-Reconnect',
+  'Cell ID 電池編號設定': 'Cell ID Numbering Settings',
+  '編號模式': 'Numbering Style',
+  '起始 / 下一號': 'Start / Next #',
+  '容量上限 (mAh · 0=Off)': 'Capacity Limit (mAh · 0=Off)',
+  '安全定時 (Min · 0=Off)': 'Safety Timer (Min · 0=Off)',
+  '儲存批次 Batch Tag': 'Batch Tag',
+  '恆流放電（D Cut-off Current = Off）': 'Constant-Current Discharge (D Cut-off Current = Off)',
+  '📈 即時電壓曲線圖': '📈 Live Voltage Curve',
+  '全部曲線': 'All Curves',
+  '↺ 清除': '↺ Clear',
+  '🔌 叉電器藍牙連線與排位': '🔌 Charger BLE & Order',
+  '實體電池 TOTAL': 'TOTAL CELLS',
+  '可用散電 AVAIL': 'AVAILABLE',
+  '已鎖車組 LOCKED': 'LOCKED PACKS',
+  '平均內阻 / 容量': 'AVG IR / CAP',
+  'C+D 合一': 'C+D Merged',
+  '全部記錄': 'All Records',
+  '放電 -D': 'Discharge -D',
+  '充電 -C': 'Charge -C',
+  '搜尋編號 001 / 批次 / 車組…': 'Search ID 001 / Batch / Pack…',
+  '排序：最新時間 ↓': 'Sort: Newest ↓',
+  '排序：電池編號 001→999 ↑': 'Sort: Cell ID 001→999 ↑',
+  '排序：內阻 IR 低→高 ↑': 'Sort: IR Low→High ↑',
+  '排序：容量 mAh 高→低 ↓': 'Sort: Capacity High→Low ↓',
+  '排序：3m 均壓 高→低 ↓': 'Sort: 3m Avg Volt High→Low ↓',
+  '全部叉電器型號': 'All Charger Models',
+  '全部編組狀態': 'All Pack Status',
+  '未編組散電': 'Available Only',
+  '已鎖定車組': 'Locked Packs Only',
+  '📂 新增 / 匯出入工具 ▾': '📂 Add / Import / Export ▾',
+  '⚡ 送入配對引擎 →': '⚡ Send to Matcher →',
+  '+ 手動新增': '+ Add Cell',
+  '🔄 補抓 DONE': '🔄 Sync DONE',
+  '全選': 'Select All',
+  '全不選': 'Unselect All',
+  '貼上 CSV': 'Paste CSV',
+  '舊記錄補 -C/-D': 'Tag Legacy -C/-D',
+  '🏆 800HV 車組配對引擎': '🏆 800HV Race Pack Matcher',
+  '賽制排列演算法': 'Matching Strategy',
+  '配對數據來源': 'Record Source',
+  '⚙ 權重與淘汰門檻 ▾': '⚙ Weights & Cutoffs ▾',
+  '車手卡 HTML': 'Pit Sheet',
+  '配對 CSV': 'Export CSV',
+  '解鎖全部': 'Unlock All',
+  '內阻 IR 權重 (%)': 'IR Weight (%)',
+  '均壓 V_avg 權重 (%)': 'V_avg Weight (%)',
+  '容量 mAh 權重 (%)': 'Cap Weight (%)',
+  '淘汰內阻上限 Max IR (mΩ)': 'Max IR Cutoff (mΩ)',
+  '淘汰容量下限 Min (mAh)': 'Min Cap Cutoff (mAh)',
+  '已鎖定車組處理': 'Locked Packs Mode',
+  '排除已鎖定電池 (只配散電)': 'Exclude Locked Cells',
+  '連同已鎖定電池重新洗牌': 'Re-Shuffle Including Locked',
+  '⚡ 執行全局優化配對': '⚡ Run Global Pack Matcher',
+  'IR vs 容量分群散點圖': 'IR vs Capacity Scatter',
+  '⚡ 實時通道': '⚡ Live Pit',
+  '🔌 叉電器': '🔌 Chargers',
+  '🔋 電池庫': '🔋 Vault',
+  '🏆 配對組': '🏆 Matcher'
 };
 
 function tr(zhStr, enStr) {
@@ -1695,7 +2946,11 @@ function initStaticI18nCatalog() {
   const skipDynamicIds = new Set([
     'modelHubRow', 'fleetUnitsGrid', 'unitFilterBar', 'liveSlotsGrid',
     'vaultTableBody', 'matchedPacksContainer', 'leftoverCellsBox', 'hexStreamBox',
-    'inspectorGrid', 'offsetEditorGrid'
+    'inspectorGrid', 'offsetEditorGrid', 'touchSuggestMsg',
+    'tAlertZone', 'tUnitFilterRail', 'tLiveSlotsGrid', 'tModelAddGrid', 'tFleetUnitsGrid',
+    'tVaultCardsGrid', 'tMatchedPacksGrid', 'tLeftoverCellsCard', 'tMatcherSummaryLine',
+    'tBtnStartChecked', 'tHdrOnlineBtn', 'tNextIdBadge', 'tActiveCmdSummary',
+    'tNavSub_live', 'tNavSub_chargers', 'tNavSub_vault', 'tNavSub_matcher', 'tBtnLangToggle'
   ]);
   function isInsideSkipped(el) {
     let cur = el;
@@ -1774,22 +3029,25 @@ function setAppLang(lang) {
   refreshCellIdModePreview();
   onNativeModeChange();
   checkEnvironment();
+  checkTouchSuggestBanner();
   renderAll();
+  if (typeof syncClassicToTouchControls === 'function') syncClassicToTouchControls();
   if (state.lastMatchedPacks && state.lastMatchedPacks.length > 0) {
     const pCnt = state.lastMatchedPacks.length;
     const pSize = state.lastMatchedPacks[0].cells.length;
     const allCells = state.lastMatchedPacks.flatMap(p => p.cells).concat(state.lastLeftovers || []);
     const bothCnt = allCells.filter(c => c._hasBothCD).length;
+    const sumHtml = state.lang === "en"
+      ? `Matched <b style="color:var(--green)">${pCnt} Mini-Z Packs (${pSize} cells/pack)</b> from <b>${allCells.length}</b> physical 800HV cells` +
+        (bothCnt > 0 ? ` <span style="color:var(--cyan)">(${bothCnt} cells unified from paired -C & -D records)</span>` : "") +
+        ((state.lastLeftovers || []).length ? ` (${state.lastLeftovers.length} spare cells)` : "")
+      : `已從 <b>${allCells.length}</b> 粒實體 800HV 電池配出 <b style="color:var(--green)">${pCnt} 組（每組 ${pSize} 粒）車電</b>` +
+        (bothCnt > 0 ? ` <span style="color:var(--cyan)">（已自動將 ${bothCnt} 粒同號 -C/-D 合一為同一實體電計算）</span>` : "") +
+        ((state.lastLeftovers || []).length ? `（餘下 ${state.lastLeftovers.length} 粒列為後備電）` : "");
     const sumLine = document.getElementById("matcherSummaryLine");
-    if (sumLine) {
-      sumLine.innerHTML = state.lang === "en"
-        ? `Matched <b style="color:var(--green)">${pCnt} Mini-Z Packs (${pSize} cells/pack)</b> from <b>${allCells.length}</b> physical 800HV cells` +
-          (bothCnt > 0 ? ` <span style="color:var(--cyan)">(${bothCnt} cells unified from paired -C & -D records)</span>` : "") +
-          ((state.lastLeftovers || []).length ? ` (${state.lastLeftovers.length} spare cells)` : "")
-        : `已從 <b>${allCells.length}</b> 粒實體 800HV 電池配出 <b style="color:var(--green)">${pCnt} 組（每組 ${pSize} 粒）車電</b>` +
-          (bothCnt > 0 ? ` <span style="color:var(--cyan)">（已自動將 ${bothCnt} 粒同號 -C/-D 合一為同一實體電計算）</span>` : "") +
-          ((state.lastLeftovers || []).length ? `（餘下 ${state.lastLeftovers.length} 粒列為後備電）` : "");
-    }
+    if (sumLine) sumLine.innerHTML = sumHtml;
+    const tSumLine = document.getElementById("tMatcherSummaryLine");
+    if (tSumLine) tSumLine.innerHTML = sumHtml;
     renderMatchedPacksCards();
     drawPackOverlayCanvas(state.selectedPackOverlayIdx || 0);
     drawPackScatterCanvas();
@@ -3008,11 +4266,13 @@ function refreshOctaEasyModeBanner() {
   const easyUnits = state.units.filter(u => u.connected && u.octaEasyMode);
   if (!easyUnits.length) {
     banner.style.display = 'none';
+    if (typeof renderTouchAlerts === 'function') renderTouchAlerts();
     return;
   }
   const names = easyUnits.map(u => esc(u.nickname)).join('、');
   banner.style.display = 'flex';
   msg.innerHTML = `<b>偵測到 ${names} 機身處於「Easy Mode 簡易模式」(0x9A Header=0x0001)！</b> 原廠簡易模式放入電池或按停止 3 秒後會強制自動以 1.00A 充電，且<b>不會測量 IR 內阻</b>。請先<b>拔出全部 8 粒電池</b>（運作中無法切換模式），長按機身滾輪進入 <code>System Settings - Mode - Expert</code> 改為專業模式！`;
+  if (typeof renderTouchAlerts === 'function') renderTouchAlerts();
 }
 
 async function probeUnitTelemetryProtocol(unitId) {
@@ -4297,6 +5557,7 @@ function applyQuickCmdPreset(presetKey, silent = false) {
     onAutoSuffixToggleChange(true);
   }
 
+  state.activePresetKey = presetKey;
   Object.keys(QUICK_CMD_PRESETS).forEach(k => {
     const btn = document.getElementById('btnPreset_' + k);
     if (btn) {
@@ -4308,9 +5569,21 @@ function applyQuickCmdPreset(presetKey, silent = false) {
             : ((k === 'RACE_12A_PEAK' || k === 'MC_T_PEAKS_CHG') ? ' btn-green' : ' btn-cyan'));
       btn.className = 'btn btn-xs' + (active ? colorCls : '');
     }
+    const tBtn = document.getElementById('tPreset_' + k);
+    if (tBtn) {
+      const active = k === presetKey;
+      if (tBtn.classList.contains('t-preset-chip')) {
+        tBtn.className = 't-preset-chip' + (active
+          ? (k === 'MC_D_DISCHARGE' ? ' active-amber' : (k === 'MC_T_PEAKS_CHG' ? ' active-emerald' : ' active-sky'))
+          : '');
+      } else {
+        tBtn.className = 't-btn t-btn-sm' + (active ? ' t-btn-sky' : '');
+      }
+    }
   });
 
   onNativeModeChange();
+  if (typeof syncClassicToTouchControls === 'function') syncClassicToTouchControls();
 
   const noteEl = document.getElementById('quickPresetStatusNote');
   const sumTxt = state.lang === 'en' ? (cfg.summaryEn || cfg.summary) : cfg.summary;
@@ -4347,12 +5620,28 @@ function onNativeModeChange() {
   show('wrapTempCut', true);
   show('wrapNoLinearChk', m === '1' || m === '3');
 
+  show('tWrapCapLimit', true);
+  show('tWrapChgA', m === '0' || m === '3' || m === '4' || m === '6');
+  show('tWrapTurboA', m === '5');
+  show('tWrapDisA', m === '1' || m === '3' || m === '4');
+  show('tWrapInCutV', hasChg);
+  show('tWrapOutCutV', m === '1' || m === '3' || m === '4');
+  show('tWrapTimerMin', true);
+  show('tWrapDeltaPeak', m === '0' || m === '3' || m === '4' || m === '5');
+  show('tWrapTrickleMa', m === '0' || m === '3' || m === '4' || m === '5');
+  show('tWrapCurrentMode', hasChg);
+  show('tWrapCycleCfg', m === '3');
+  show('tWrapMaxBoostCfg', m === '4');
+  show('tWrapTempCut', true);
+  show('tWrapNoLinear', m === '1' || m === '3');
+
+  const capLblTxt = (m === '2' || m === '6')
+    ? tr('電池標稱容量 (mAh)', 'Nominal Capacity (mAh)')
+    : tr('容量上限 (mAh · 0=Off)', 'Capacity Limit (mAh · 0=Off)');
   const lblCap = document.getElementById('lblCapLimit');
-  if (lblCap) {
-    lblCap.textContent = (m === '2' || m === '6')
-      ? tr('電池標稱容量 (mAh)', 'Nominal Capacity (mAh)')
-      : tr('容量上限 (mAh · 0=Off)', 'Capacity Limit (mAh · 0=Off)');
-  }
+  if (lblCap) lblCap.textContent = capLblTxt;
+  const tLblCap = document.getElementById('tLblCapLimit');
+  if (tLblCap) tLblCap.textContent = capLblTxt;
   syncCmdPreview();
 }
 
@@ -4435,6 +5724,24 @@ function gatherCurrentCmdParams() {
 
 function syncCmdPreview() {
   const p = gatherCurrentCmdParams();
+  const capLabel = p.capacityMah <= 0 ? 'OFF' : `${p.capacityMah}mAh`;
+  const tempLabel = p.tempCutC >= 71 ? 'OFF' : `${p.tempCutC}°C`;
+  const tmrLabel = p.timerMin === 0 ? 'OFF' : `${p.timerMin}Min`;
+  const curSummary = p.modeCode === 1
+    ? `D=${(p.dischargeMa / 1000).toFixed(2)}A · Cut=${(p.outStopMv / 1000).toFixed(2)}V`
+    : `C=${(p.chargeMa / 1000).toFixed(2)}A(${p.currentMode === 'IR_AUTO' ? 'IR Auto' : 'Fixed'}) · Target=${(p.inStopMv / 1000).toFixed(2)}V · -ΔV=${p.deltaVMv}mV`;
+
+  const tSumEl = document.getElementById('tActiveCmdSummary');
+  if (tSumEl) {
+    const modeName = NATIVE_MODE_NAMES[p.modeCode] || `MODE ${p.modeCode}`;
+    const touchDetail = p.modeCode === 1
+      ? `${(p.dischargeMa / 1000).toFixed(2)}A · Cut ${(p.outStopMv / 1000).toFixed(2)}V · Cap ${capLabel} · ${tmrLabel}`
+      : (p.modeCode === 3
+          ? `${p.cycleMode === 1 ? 'C→D' : (p.cycleMode === 0 ? 'D→C' : (p.cycleMode === 2 ? 'D→C→D' : 'C→D→C'))}×${p.cycleCount} · C ${(p.chargeMa / 1000).toFixed(2)}A / D ${(p.dischargeMa / 1000).toFixed(2)}A`
+          : `${(p.chargeMa / 1000).toFixed(2)}A · ${(p.inStopMv / 1000).toFixed(2)}V · -ΔV ${p.deltaVMv}mV · Cap ${capLabel} · ${tmrLabel}`);
+    tSumEl.textContent = `${modeName} · ${touchDetail}`;
+  }
+
   const el = document.getElementById('cmdHexPreviewBar');
   if (!el) return;
   const f = p.dialect === 'CLASSIC_05'
@@ -4461,12 +5768,6 @@ function syncCmdPreview() {
         turboFlag: p.turboFlag
       });
   const headHex = Array.from(f).slice(0, 12).map(toHex2).join(' ');
-  const capLabel = p.capacityMah <= 0 ? 'OFF' : `${p.capacityMah}mAh`;
-  const tempLabel = p.tempCutC >= 71 ? 'OFF' : `${p.tempCutC}°C`;
-  const tmrLabel = p.timerMin === 0 ? 'OFF' : `${p.timerMin}Min`;
-  const curSummary = p.modeCode === 1
-    ? `D=${(p.dischargeMa / 1000).toFixed(2)}A · Cut=${(p.outStopMv / 1000).toFixed(2)}V`
-    : `C=${(p.chargeMa / 1000).toFixed(2)}A(${p.currentMode === 'IR_AUTO' ? 'IR Auto' : 'Fixed'}) · Target=${(p.inStopMv / 1000).toFixed(2)}V · -ΔV=${p.deltaVMv}mV`;
   el.textContent = `${tr('封包', 'Packet')} (${f.length}B): ${headHex} ... | ${curSummary} · Cap=${capLabel} · Timer=${tmrLabel} · Temp=${tempLabel} · Checksum=0x${toHex2(f[f.length - 1])}`;
 }
 
@@ -4480,6 +5781,8 @@ function onAutoSaveToggleChange(enabled) {
       ? tr('自動儲存 + 同號覆蓋', 'Auto-Save + Overwrite')
       : tr('手動儲存（同號覆蓋）', 'Manual Save Only');
   }
+  const tChk = document.getElementById('tChkAutoSave');
+  if (tChk) tChk.checked = state.autoSaveVault;
 }
 
 function onAutoSuffixToggleChange(enabled) {
@@ -4492,6 +5795,8 @@ function onAutoSuffixToggleChange(enabled) {
       ? tr('自動加 -C(充) / -D(放)', 'Auto Suffix -C / -D')
       : tr('保持原電池名 (不加後綴)', 'Keep Raw ID (No Suffix)');
   }
+  const tChk = document.getElementById('tChkAutoSuffix');
+  if (tChk) tChk.checked = state.autoSuffixCD;
   refreshCellIdModePreview();
 }
 
@@ -4508,6 +5813,8 @@ function onAutoReconnectToggleChange(enabled) {
       ? tr('意外斷線自動重連', 'BLE Auto-Reconnect')
       : tr('斷線不自動重連', 'Auto-Reconnect OFF');
   }
+  const tChk = document.getElementById('tChkAutoReconn');
+  if (tChk) tChk.checked = state.autoReconnectBle;
 }
 
 function captureCheckedSlotsManual() {
@@ -4698,11 +6005,11 @@ function refreshCellIdModePreview() {
     pillCdEl.className = state.keepSameIdOnCDFlip ? 'pill pill-cyan' : 'pill';
     pillCdEl.textContent = tr('同電 C↔D 保號', 'Keep ID on C↔D');
   }
+  const sampleUnit = (state.unitFilter && state.unitFilter !== 'ALL')
+    ? state.units.find(x => x.unitId === state.unitFilter)
+    : (state.units.find(x => x.recordToVault !== false && x.connected) || state.units.find(x => x.recordToVault !== false) || state.units[0]);
+  const ex = formatSequentialCellId(sampleUnit, state.cellIdNextNum || 1);
   if (autoPfxBadge) {
-    const sampleUnit = (state.unitFilter && state.unitFilter !== 'ALL')
-      ? state.units.find(x => x.unitId === state.unitFilter)
-      : (state.units.find(x => x.recordToVault !== false && x.connected) || state.units.find(x => x.recordToVault !== false) || state.units[0]);
-    const ex = formatSequentialCellId(sampleUnit, state.cellIdNextNum || 1);
     if (state.cellIdStyle === 'PURE_NUM') {
       autoPfxBadge.textContent = state.autoSuffixCD ? `${ex}-C / ${ex}-D` : `${ex}`;
     } else {
@@ -4711,7 +6018,21 @@ function refreshCellIdModePreview() {
         : tr('自動跟隨叉電器名稱', 'Auto Charger Name');
     }
   }
+  const tNextBadge = document.getElementById('tNextIdBadge');
+  if (tNextBadge) {
+    tNextBadge.textContent = state.autoSuffixCD ? `#${ex}-C / ${ex}-D` : `#${ex}`;
+  }
   if (nextEl && document.activeElement !== nextEl) nextEl.value = String(state.cellIdNextNum);
+  const tStyleSel = document.getElementById('tCellIdStyleSel');
+  if (tStyleSel && document.activeElement !== tStyleSel) {
+    tStyleSel.value = state.cellIdStyle === 'CHARGER_PREFIX' ? 'CHARGER_PREFIX' : 'PURE_NUM';
+  }
+  const tNextEl = document.getElementById('tCellIdNextNum');
+  if (tNextEl && document.activeElement !== tNextEl) tNextEl.value = String(state.cellIdNextNum);
+  const tChkPlus = document.getElementById('tChkCellIdPlusOne');
+  if (tChkPlus) tChkPlus.checked = isPlusOne;
+  const tChkKeep = document.getElementById('tChkKeepSameCD');
+  if (tChkKeep) tChkKeep.checked = !!state.keepSameIdOnCDFlip;
 }
 
 function onCellIdPlusOneToggle(checked) {
@@ -6264,9 +7585,20 @@ function refreshMatcherEligibleCount() {
       ? `${pool.length} Cells (${kindTag}) → ${Math.floor(pool.length / pSize)} Packs`
       : `${pool.length} 粒實體電 (${kindTag}) → 可配 ${Math.floor(pool.length / pSize)} 組`;
   }
+  const tBadge = document.getElementById('tMatcherPoolBadge');
+  if (tBadge) {
+    tBadge.textContent = state.lang === 'en'
+      ? `${pool.length} Cells → ${Math.floor(pool.length / pSize)} Packs`
+      : `${pool.length} 粒候選 → ${Math.floor(pool.length / pSize)} 組`;
+  }
   const lockedPacks = new Set(state.vault.map(c => c.assignedPack).filter(Boolean));
   const pkBadge = document.getElementById('badgePackCount');
   if (pkBadge) pkBadge.textContent = state.lang === 'en' ? `${lockedPacks.size} Packs` : `${lockedPacks.size} 組`;
+  const tNavSubMatch = document.getElementById('tNavSub_matcher');
+  if (tNavSubMatch) {
+    const shownPacks = state.lastMatchedPacks.length || lockedPacks.size;
+    tNavSubMatch.textContent = state.lang === 'en' ? `${shownPacks} Packs` : `${shownPacks} 組`;
+  }
 }
 
 function runMiniZMatcher() {
@@ -6284,15 +7616,21 @@ function runMiniZMatcher() {
   const numPacks = Math.floor(pool.length / packSize);
   const container = document.getElementById('matchedPacksContainer');
   const sumLine = document.getElementById('matcherSummaryLine');
+  const tSumLine = document.getElementById('tMatcherSummaryLine');
 
   if (numPacks < 1) {
     state.lastMatchedPacks = [];
     state.lastLeftovers = pool;
     const hint = kindMode === 'BOTH_CD'
-      ? '（目前選了「必須同時齊備 -C 與 -D」，可改選「同電芯 -C/-D 自動合一」即可混合單記錄與雙記錄配對）'
-      : (kindMode === 'ONLY_D' ? '（目前選了「只配已有 -D 放電記錄」，可改選「同電芯 -C/-D 自動合一」）' : '');
-    sumLine.innerHTML = `<span style="color:var(--rose)">符合條件的候選電池僅有 ${pool.length} 粒，不足以組成 ${packSize} 顆車電組 ${hint}。</span>`;
+      ? tr('（目前選了「必須同時齊備 -C 與 -D」，可改選「同電芯 -C/-D 自動合一」即可混合單記錄與雙記錄配對）', '(Currently set to Require Both -C & -D; switch to Auto-Unify -C/-D)')
+      : (kindMode === 'ONLY_D' ? tr('（目前選了「只配已有 -D 放電記錄」，可改選「同電芯 -C/-D 自動合一」）', '(Currently set to -D Only; switch to Auto-Unify -C/-D)') : '');
+    const errHtml = state.lang === 'en'
+      ? `<span style="color:var(--rose)">Only ${pool.length} eligible cells found — need at least ${packSize} cells per pack ${hint}.</span>`
+      : `<span style="color:var(--rose)">符合條件的候選電池僅有 ${pool.length} 粒，不足以組成 ${packSize} 顆車電組 ${hint}。</span>`;
+    sumLine.innerHTML = errHtml;
+    if (tSumLine) tSumLine.innerHTML = errHtml;
     container.innerHTML = '';
+    if (typeof renderTouchMatcherPane === 'function') renderTouchMatcherPane();
     drawPackOverlayCanvas();
     drawPackScatterCanvas();
     return;
@@ -6423,20 +7761,26 @@ function runMiniZMatcher() {
   state.selectedPackOverlayIdx = 0;
 
   const mergedBothCnt = pool.filter(c => c._hasBothCD).length;
+  let sumHtml = '';
   if (state.lang === 'en') {
     const fbEn = (pool[0] && pool[0]._usedChargeFallback && kindMode === 'MERGE_CD')
       ? ` <span style="color:var(--amber)">(Fewer than ${packSize} -D cells; auto pre-matched via -C records)</span>`
       : (mergedBothCnt > 0 ? ` <span style="color:var(--cyan)">(${mergedBothCnt} cells unified from paired -C & -D records)</span>` : '');
-    sumLine.innerHTML = `Matched <b style="color:var(--green)">${packs.length} Mini-Z Packs (${packSize} cells/pack)</b> from <b>${pool.length}</b> physical 800HV cells` +
+    sumHtml = `Matched <b style="color:var(--green)">${packs.length} Mini-Z Packs (${packSize} cells/pack)</b> from <b>${pool.length}</b> physical 800HV cells` +
       fbEn + (leftovers.length ? ` (${leftovers.length} spare cells)` : '');
   } else {
     const fallbackNote = (pool[0] && pool[0]._usedChargeFallback && kindMode === 'MERGE_CD')
       ? ` <span style="color:var(--amber)">（目前未滿 ${packSize} 粒放電 -D，已自動以同電芯 -C 充電數據初篩）</span>`
       : (mergedBothCnt > 0 ? ` <span style="color:var(--cyan)">（已自動將 ${mergedBothCnt} 粒同號 -C/-D 合一為同一實體電計算）</span>` : '');
-    sumLine.innerHTML = `已從 <b>${pool.length}</b> 粒實體 800HV 電池配出 <b style="color:var(--green)">${packs.length} 組（每組 ${packSize} 粒）車電</b>` +
+    sumHtml = `已從 <b>${pool.length}</b> 粒實體 800HV 電池配出 <b style="color:var(--green)">${packs.length} 組（每組 ${packSize} 粒）車電</b>` +
       fallbackNote +
       (leftovers.length ? `（餘下 ${leftovers.length} 粒列為後備電）` : '');
   }
+  sumLine.innerHTML = sumHtml;
+  if (tSumLine) tSumLine.innerHTML = sumHtml;
+
+  const tNavSubMatch = document.getElementById('tNavSub_matcher');
+  if (tNavSubMatch) tNavSubMatch.textContent = state.lang === 'en' ? `${packs.length} Packs` : `${packs.length} 組`;
 
   renderMatchedPacksCards();
   drawPackOverlayCanvas(0);
@@ -6523,6 +7867,7 @@ function renderMatchedPacksCards() {
   } else {
     leftBox.style.display = 'none';
   }
+  if (typeof renderTouchMatcherPane === 'function') renderTouchMatcherPane();
 }
 
 function promptLockPack(idx, defaultName) {
@@ -6740,6 +8085,7 @@ function renderFleetRegistry() {
     if (prevTxU && state.units.some(u => u.unitId === prevTxU)) txUnitSel.value = prevTxU;
     txUnitSel._optSig = unitSig;
   }
+  if (typeof renderTouchChargersPane === 'function') renderTouchChargersPane();
 }
 
 function renderTargetScopes() {
@@ -6755,9 +8101,15 @@ function renderTargetScopes() {
     `<option value="MODEL_MC5000">${tr('所有 MC5000 已勾選 Channel', 'All Checked MC5000 Channels')}</option>`,
     ...state.units.map((u, uIdx) => `<option value="UNIT_${u.unitId}">${tr(`單機 #${uIdx + 1}：${esc(u.nickname)} (已勾選 Channel)`, `Unit #${uIdx + 1}: ${esc(u.nickname)} (Checked)`)}</option>`)
   ];
-  sel.innerHTML = opts.join('');
+  const html = opts.join('');
+  sel.innerHTML = html;
   sel._optSig = unitSig;
   if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+  const tSel = document.getElementById('tCmdTargetScope');
+  if (tSel && document.activeElement !== tSel) {
+    tSel.innerHTML = html;
+    tSel.value = sel.value;
+  }
 }
 
 function renameUnit(unitId, val) {
@@ -6990,17 +8342,17 @@ function renderLiveSlotsGrid() {
 
   grid.innerHTML = cards.join('');
 
-
-
   if (activeKey) {
     const el = grid.querySelector(`input[data-cellkey="${activeKey}"]`);
     if (el) el.focus();
   }
+  if (typeof renderTouchLivePane === 'function') renderTouchLivePane();
 }
 
 function toggleSlotChk(unitId, slotIdx, checked) {
   const u = state.units.find(x => x.unitId === unitId);
   if (u) u.slots[slotIdx].selected = checked;
+  if (typeof updateTouchCheckedCount === 'function') updateTouchCheckedCount();
 }
 
 function updateCellId(unitId, slotIdx, val) {
@@ -7071,6 +8423,11 @@ function syncChartSelectorsUI() {
     const wantCls = state.chartSlotScope === 'ALL_CH' ? 'btn btn-xs btn-cyan' : 'btn btn-xs';
     if (btnAll.className !== wantCls) btnAll.className = wantCls;
   }
+  const tBtnAll = document.getElementById('tBtnChartAll');
+  if (tBtnAll) {
+    const wantTCls = state.chartSlotScope === 'ALL_CH' ? 't-btn t-btn-sm t-btn-sky' : 't-btn t-btn-sm';
+    if (tBtnAll.className !== wantTCls) tBtnAll.className = wantTCls;
+  }
 }
 
 function clearFocusedUnitCurves() {
@@ -7113,6 +8470,9 @@ function setTextIfChanged(id, txt) {
 }
 
 function drawTelemetryCanvas() {
+  if (state.uiEdition === 'touch' && typeof drawTouchTelemetryCanvas === 'function') {
+    drawTouchTelemetryCanvas();
+  }
   if (state.activeTab && state.activeTab !== 'fleet') return;
   syncChartSelectorsUI();
   const c = document.getElementById('telemetryCanvas');
@@ -7249,6 +8609,10 @@ function setVaultKindFilter(kind) {
     if (btn) {
       btn.className = 'btn btn-xs' + (state.vaultKindFilter === k ? (k === 'D' ? ' btn-amber' : (k === 'C' ? ' btn-green' : ' btn-cyan')) : '');
     }
+    const tSeg = document.getElementById('tSegVault_' + k);
+    if (tSeg) {
+      tSeg.className = 't-seg-btn' + (state.vaultKindFilter === k ? ' active' : '');
+    }
   });
   renderVaultTable();
 }
@@ -7308,6 +8672,8 @@ function renderVaultTable() {
     document.getElementById('kpiAvgIr').textContent = '-- mΩ';
     document.getElementById('kpiAvgVCap').textContent = '-- V / -- mAh';
   }
+
+  if (typeof renderTouchVaultPane === 'function') renderTouchVaultPane();
 
   const q = (document.getElementById('vaultSearchInput').value || '').toLowerCase();
   const mFilter = document.getElementById('vaultModelFilter').value;
@@ -7445,6 +8811,9 @@ function toggleVaultCheckAll(checked) {
 
 function drawPackOverlayCanvas(packIdx = 0) {
   state.selectedPackOverlayIdx = packIdx;
+  if (state.uiEdition === 'touch' && typeof drawTouchPackOverlayCanvas === 'function') {
+    drawTouchPackOverlayCanvas(packIdx);
+  }
   const c = document.getElementById('packCurveCanvas');
   if (!c) return;
   const ctx = c.getContext('2d');
@@ -7504,6 +8873,9 @@ function drawPackOverlayCanvas(packIdx = 0) {
 }
 
 function drawPackScatterCanvas() {
+  if (state.uiEdition === 'touch' && typeof drawTouchPackScatterCanvas === 'function') {
+    drawTouchPackScatterCanvas();
+  }
   const c = document.getElementById('packScatterCanvas');
   if (!c) return;
   const ctx = c.getContext('2d');
@@ -7567,6 +8939,7 @@ function checkEnvironment() {
   } else {
     banner.style.display = 'none';
   }
+  if (typeof renderTouchAlerts === 'function') renderTouchAlerts();
 }
 
 function openModal(title, bodyHtml, footHtml) {
@@ -7587,8 +8960,8 @@ function openConfirm(title, text, onYes) {
     title,
     `<p style="font-size:12.5px; color:var(--text-1); line-height:1.6;">${esc(text)}</p>`,
     `
-      <button class="btn" onclick="closeModal()">取消</button>
-      <button class="btn btn-rose" onclick="const fn=state.modalConfirmFn; closeModal(); if(fn) fn();">確認執行</button>
+      <button class="btn" onclick="closeModal()">${tr('取消', 'Cancel')}</button>
+      <button class="btn btn-rose" onclick="const fn=state.modalConfirmFn; closeModal(); if(fn) fn();">${tr('確認執行', 'Confirm')}</button>
     `
   );
 }
@@ -7653,6 +9026,16 @@ function applyUiZoom(pct, persist = true) {
   }
   if (btnOut) btnOut.disabled = clamped <= UI_ZOOM_MIN;
   if (btnIn) btnIn.disabled = clamped >= UI_ZOOM_MAX;
+
+  const tBtnReset = document.getElementById('tBtnZoomReset');
+  const tBtnOut = document.getElementById('tBtnZoomOut');
+  const tBtnIn = document.getElementById('tBtnZoomIn');
+  if (tBtnReset) {
+    tBtnReset.textContent = `${clamped}%`;
+    tBtnReset.className = clamped === 100 ? 'btn btn-xs zoom-readout' : 'btn btn-xs btn-cyan zoom-readout';
+  }
+  if (tBtnOut) tBtnOut.disabled = clamped <= UI_ZOOM_MIN;
+  if (tBtnIn) tBtnIn.disabled = clamped >= UI_ZOOM_MAX;
 }
 
 function stepUiZoom(delta) {
@@ -7662,6 +9045,1160 @@ function stepUiZoom(delta) {
 function resetUiZoom() {
   applyUiZoom(100, true);
 }
+
+/* ==================== PHONE & IPAD TOUCH EDITION (v6.4) ==================== */
+
+let _touchEnvAlertDismissed = false;
+
+function dismissTouchEnvAlert() {
+  _touchEnvAlertDismissed = true;
+  renderTouchAlerts();
+}
+
+function checkTouchSuggestBanner() {
+  const banner = document.getElementById('touchSuggestBanner');
+  if (!banner) return;
+  if (state.uiEdition === 'touch') {
+    banner.style.display = 'none';
+    return;
+  }
+  let hidden = false;
+  try { hidden = localStorage.getItem(LS_KEYS.TOUCH_SUGGEST_HIDE) === '1'; } catch (_) {}
+  const isCompactOrTouch = (typeof window !== 'undefined' && window.innerWidth > 0 && window.innerWidth <= 960) ||
+    (typeof navigator !== 'undefined' && Number(navigator.maxTouchPoints) > 1);
+  if (hidden || !isCompactOrTouch) {
+    banner.style.display = 'none';
+    return;
+  }
+  const msgEl = document.getElementById('touchSuggestMsg');
+  if (msgEl) {
+    msgEl.innerHTML = tr(
+      '偵測到手機 / 平板螢幕：可一鍵切換至全新<b>「📱 手機 / iPad 觸控大字版」</b>，大字易睇易撳（隨時可切回經典桌面版，不會中斷藍牙）！',
+      'Phone / Tablet screen detected: Switch to the new <b>"📱 Phone / iPad Touch Edition"</b> for large, easy-to-read cards & thumb controls (switch back anytime without dropping BLE)!'
+    );
+  }
+  banner.style.display = 'flex';
+}
+
+function dismissTouchSuggestBanner() {
+  try { localStorage.setItem(LS_KEYS.TOUCH_SUGGEST_HIDE, '1'); } catch (_) {}
+  const banner = document.getElementById('touchSuggestBanner');
+  if (banner) banner.style.display = 'none';
+}
+
+function switchUiEdition(edition, persist = true) {
+  const isTouch = edition === 'touch';
+  state.uiEdition = isTouch ? 'touch' : 'classic';
+  if (document.body && document.body.classList) {
+    document.body.classList.toggle('edition-touch', isTouch);
+  }
+  if (persist) {
+    try { localStorage.setItem(LS_KEYS.UI_EDITION, state.uiEdition); } catch (_) {}
+  }
+  checkTouchSuggestBanner();
+  syncClassicToTouchControls();
+  renderTouchAlerts();
+  if (isTouch) {
+    switchTouchTab(state.touchTab || 'live');
+    renderTouchChargersPane();
+    renderTouchLivePane();
+    renderTouchVaultPane();
+    renderTouchMatcherPane();
+    drawTouchTelemetryCanvas();
+    drawTouchPackOverlayCanvas(state.selectedPackOverlayIdx || 0);
+    drawTouchPackScatterCanvas();
+  } else {
+    renderAll();
+    if (state.activeTab === 'matcher') {
+      drawPackOverlayCanvas(state.selectedPackOverlayIdx || 0);
+      drawPackScatterCanvas();
+    }
+  }
+}
+
+function switchTouchTab(tab) {
+  const valid = ['live', 'chargers', 'vault', 'matcher'];
+  const nextTab = valid.includes(tab) ? tab : 'live';
+  state.touchTab = nextTab;
+  valid.forEach(k => {
+    const navBtn = document.getElementById('tNav_' + k);
+    if (navBtn && navBtn.classList) navBtn.classList.toggle('active', k === nextTab);
+    const pane = document.getElementById('tPane-' + k);
+    if (pane && pane.classList) pane.classList.toggle('active', k === nextTab);
+  });
+  if (nextTab === 'live') {
+    renderTouchLivePane();
+    drawTouchTelemetryCanvas();
+  } else if (nextTab === 'chargers') {
+    renderTouchChargersPane();
+  } else if (nextTab === 'vault') {
+    renderTouchVaultPane();
+  } else if (nextTab === 'matcher') {
+    refreshMatcherEligibleCount();
+    renderTouchMatcherPane();
+    drawTouchPackOverlayCanvas(state.selectedPackOverlayIdx || 0);
+    drawTouchPackScatterCanvas();
+  }
+}
+
+function toggleTouchDrawer(which) {
+  const map = {
+    cmd: { drawer: 'tCmdDrawer', btn: 'tBtnToggleCmdDrawer', zh: '⚙ 參數與編號', en: '⚙ Params & IDs' },
+    vaultTools: { drawer: 'tVaultToolsDrawer', btn: 'tBtnToggleVaultTools', zh: '📂 新增 / 匯出入工具', en: '📂 Add / Import / Export' },
+    matchAdv: { drawer: 'tMatchAdvDrawer', btn: 'tBtnToggleMatchAdv', zh: '⚙ 權重與淘汰門檻', en: '⚙ Weights & Cutoffs' }
+  };
+  const item = map[which];
+  if (!item) return;
+  const dr = document.getElementById(item.drawer);
+  if (!dr || !dr.classList) return;
+  const nowOpen = !dr.classList.contains('open');
+  dr.classList.toggle('open', nowOpen);
+  const btn = document.getElementById(item.btn);
+  if (btn) {
+    btn.textContent = `${tr(item.zh, item.en)} ${nowOpen ? '▴' : '▾'}`;
+  }
+}
+
+function touchFilterUnitAndGoLive(unitId) {
+  setUnitViewFilter(unitId);
+  switchTouchTab('live');
+}
+
+function syncClassicToTouchControls() {
+  const copyVal = (srcId, dstId) => {
+    const s = document.getElementById(srcId);
+    const d = document.getElementById(dstId);
+    if (s && d && document.activeElement !== d) d.value = s.value;
+  };
+  const copyChk = (srcId, dstId) => {
+    const s = document.getElementById(srcId);
+    const d = document.getElementById(dstId);
+    if (s && d) d.checked = !!s.checked;
+  };
+
+  const cScope = document.getElementById('cmdTargetScope');
+  const tScope = document.getElementById('tCmdTargetScope');
+  if (cScope && tScope && document.activeElement !== tScope) {
+    if (tScope.innerHTML !== cScope.innerHTML) tScope.innerHTML = cScope.innerHTML;
+    tScope.value = cScope.value;
+  }
+
+  copyVal('cmdModeCode', 'tCmdModeCode');
+  copyVal('cmdCapLimit', 'tCmdCapLimit');
+  copyVal('cmdChgA', 'tCmdChgA');
+  copyVal('cmdTurboA', 'tCmdTurboA');
+  copyVal('cmdDisA', 'tCmdDisA');
+  copyVal('cmdInCutV', 'tCmdInCutV');
+  copyVal('cmdOutCutV', 'tCmdOutCutV');
+  copyVal('cmdDeltaV', 'tCmdDeltaV');
+  copyVal('cmdTrickleMa', 'tCmdTrickleMa');
+  copyVal('cmdCurrentMode', 'tCmdCurrentMode');
+  copyVal('cmdCycleSeq', 'tCmdCycleSeq');
+  copyVal('cmdCycleCount', 'tCmdCycleCount');
+  copyVal('cmdMaxBoostMah', 'tCmdMaxBoostMah');
+  copyVal('cmdTimerMin', 'tCmdTimerMin');
+  copyVal('cmdTempCut', 'tCmdTempCut');
+  copyVal('globalBatchInput', 'tGlobalBatchInput');
+  copyChk('chkNoLinearReduce', 'tChkNoLinear');
+
+  copyChk('chkAutoSaveVault', 'tChkAutoSave');
+  copyChk('chkAutoSuffixCD', 'tChkAutoSuffix');
+  copyChk('chkAutoReconnectBle', 'tChkAutoReconn');
+
+  copyVal('cellIdStyleSelect', 'tCellIdStyleSel');
+  copyVal('cellIdNextNumInput', 'tCellIdNextNum');
+  copyChk('chkCellIdPlusOne', 'tChkCellIdPlusOne');
+  copyChk('chkKeepSameIdCD', 'tChkKeepSameCD');
+
+  copyVal('vaultSearchInput', 'tVaultSearch');
+  copyVal('vaultModelFilter', 'tVaultModelFilter');
+  copyVal('vaultPackFilter', 'tVaultPackFilter');
+  const tSortSel = document.getElementById('tVaultSortSel');
+  if (tSortSel && state.vaultSort) {
+    const sortKey = `${state.vaultSort.key}:${state.vaultSort.dir}`;
+    if ([...(tSortSel.options || [])].some(o => o.value === sortKey)) tSortSel.value = sortKey;
+  }
+
+  copyVal('matchStrategy', 'tMatchStrategy');
+  copyVal('matchRecordKindFilter', 'tMatchRecordKind');
+  copyVal('wIrInput', 'tWIr');
+  copyVal('wVoltInput', 'tWVolt');
+  copyVal('wCapInput', 'tWCap');
+  copyVal('filterMaxIr', 'tMaxIr');
+  copyVal('filterMinCap', 'tMinCap');
+  copyVal('filterExcludeLocked', 'tExcludeLocked');
+
+  const langBtn = document.getElementById('tBtnLangToggle');
+  if (langBtn) langBtn.textContent = state.lang === 'en' ? '繁' : 'EN';
+
+  // Keep open drawer button labels localized
+  [
+    { drawer: 'tCmdDrawer', btn: 'tBtnToggleCmdDrawer', zh: '⚙ 參數與編號', en: '⚙ Params & IDs' },
+    { drawer: 'tVaultToolsDrawer', btn: 'tBtnToggleVaultTools', zh: '📂 新增 / 匯出入工具', en: '📂 Add / Import / Export' },
+    { drawer: 'tMatchAdvDrawer', btn: 'tBtnToggleMatchAdv', zh: '⚙ 權重與淘汰門檻', en: '⚙ Weights & Cutoffs' }
+  ].forEach(item => {
+    const dr = document.getElementById(item.drawer);
+    const btn = document.getElementById(item.btn);
+    if (btn) {
+      const isOpen = !!(dr && dr.classList && dr.classList.contains('open'));
+      btn.textContent = `${tr(item.zh, item.en)} ${isOpen ? '▴' : '▾'}`;
+    }
+  });
+
+  updateTouchNavBadges();
+  updateTouchCheckedCount();
+}
+
+function syncTouchCmdField(classicId, val, isModeChange = false) {
+  const el = document.getElementById(classicId);
+  if (el) el.value = val;
+  if (isModeChange) onNativeModeChange();
+  else syncCmdPreview();
+}
+
+function syncTouchNoLinear(checked) {
+  const el = document.getElementById('chkNoLinearReduce');
+  if (el) el.checked = !!checked;
+  syncCmdPreview();
+}
+
+function syncTouchAutoToggle(kind, checked) {
+  if (kind === 'save') {
+    const el = document.getElementById('chkAutoSaveVault');
+    if (el) el.checked = !!checked;
+    onAutoSaveToggleChange(!!checked);
+  } else if (kind === 'suffix') {
+    const el = document.getElementById('chkAutoSuffixCD');
+    if (el) el.checked = !!checked;
+    onAutoSuffixToggleChange(!!checked);
+  } else if (kind === 'reconn') {
+    const el = document.getElementById('chkAutoReconnectBle');
+    if (el) el.checked = !!checked;
+    onAutoReconnectToggleChange(!!checked);
+  }
+}
+
+function syncTouchCellIdStyle(val) {
+  const el = document.getElementById('cellIdStyleSelect');
+  if (el) el.value = val;
+  onCellIdStyleChange(val);
+}
+
+function syncTouchCellIdNext(val) {
+  const el = document.getElementById('cellIdNextNumInput');
+  if (el) el.value = val;
+  onCellIdConfigChange();
+}
+
+function syncTouchCellPlusOne(checked) {
+  const el = document.getElementById('chkCellIdPlusOne');
+  if (el) el.checked = !!checked;
+  onCellIdPlusOneToggle(!!checked);
+}
+
+function syncTouchKeepCD(checked) {
+  const el = document.getElementById('chkKeepSameIdCD');
+  if (el) el.checked = !!checked;
+  onKeepSameIdCDToggle(!!checked);
+}
+
+function syncTouchVaultFilter(classicId, val) {
+  const el = document.getElementById(classicId);
+  if (el) el.value = val;
+  renderVaultTable();
+}
+
+function onTouchVaultSortChange(val) {
+  const parts = String(val || 'timestamp:desc').split(':');
+  state.vaultSort = {
+    key: parts[0] || 'timestamp',
+    dir: parts[1] === 'asc' ? 'asc' : 'desc'
+  };
+  renderVaultTable();
+}
+
+function syncTouchMatcherField(classicId, val, isStrategy = false) {
+  const el = document.getElementById(classicId);
+  if (el) el.value = val;
+  if (isStrategy && typeof applyMatchStrategyPreset === 'function') {
+    applyMatchStrategyPreset();
+    syncClassicToTouchControls();
+  } else {
+    refreshMatcherEligibleCount();
+  }
+}
+
+function updateTouchNavBadges() {
+  const onlineCount = state.units.filter(u => u.connected).length;
+  const totalSlots = state.units.reduce((s, u) => s + u.slots.length, 0);
+  const hdrOnline = document.getElementById('tHdrOnlineBtn');
+  if (hdrOnline) {
+    hdrOnline.textContent = `${onlineCount} / ${state.units.length} ONLINE`;
+    hdrOnline.className = onlineCount > 0 ? 'pill pill-green' : 'pill pill-cyan';
+  }
+  const subLive = document.getElementById('tNavSub_live');
+  if (subLive) subLive.textContent = `${totalSlots} CH`;
+  const subChg = document.getElementById('tNavSub_chargers');
+  if (subChg) subChg.textContent = state.lang === 'en' ? `${onlineCount}/${state.units.length} Units` : `${onlineCount}/${state.units.length} 部`;
+
+  const physMap = buildUnifiedPhysicalCellMap(false);
+  const subVault = document.getElementById('tNavSub_vault');
+  if (subVault) subVault.textContent = state.lang === 'en' ? `${physMap.size} Cells` : `${physMap.size} 粒`;
+
+  const lockedPacks = new Set(state.vault.map(c => c.assignedPack).filter(Boolean));
+  const shownPacks = state.lastMatchedPacks.length || lockedPacks.size;
+  const subMatch = document.getElementById('tNavSub_matcher');
+  if (subMatch) subMatch.textContent = state.lang === 'en' ? `${shownPacks} Packs` : `${shownPacks} 組`;
+}
+
+function updateTouchCheckedCount() {
+  const btn = document.getElementById('tBtnStartChecked');
+  if (!btn) return;
+  let checkedCnt = 0;
+  state.units.forEach(u => {
+    if (state.unitFilter !== 'ALL' && state.unitFilter !== u.unitId) return;
+    u.slots.forEach(s => { if (s.selected) checkedCnt++; });
+  });
+  btn.textContent = checkedCnt > 0
+    ? tr(`▶ 啟動已選槽位 (${checkedCnt})`, `▶ Start Selected (${checkedCnt})`)
+    : tr('▶ 啟動已選槽位', '▶ Start Selected');
+}
+
+function renderTouchAlerts() {
+  const zone = document.getElementById('tAlertZone');
+  if (!zone) return;
+  const items = [];
+  if (!navigator.bluetooth && !_touchEnvAlertDismissed) {
+    items.push(`
+      <div class="t-card" style="background:rgba(245, 158, 11, 0.12); border-color:rgba(245, 158, 11, 0.45); color:#fde68a; padding:11px 13px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+          <div style="font-size:12.5px; line-height:1.5;">
+            ${tr(
+              '<b>藍牙提示：</b>iPhone / iPad 的 Safari 不支援 Web Bluetooth。請於 App Store 下載免費 <b>Bluefy – Web BLE Browser</b> 開啟此頁，或使用 Android App / Android Chrome 直接連線叉電器。',
+              '<b>BLE Tip:</b> iOS Safari does not support Web Bluetooth. On iPhone / iPad, open this URL in <b>Bluefy – Web BLE Browser</b>, or use the Android App / Android Chrome.'
+            )}
+          </div>
+          <button class="t-btn t-btn-sm" onclick="dismissTouchEnvAlert()">✕</button>
+        </div>
+      </div>
+    `);
+  }
+  const easyUnits = state.units.filter(u => u.connected && u.octaEasyMode);
+  if (easyUnits.length > 0) {
+    const names = easyUnits.map(u => esc(u.nickname)).join('、');
+    items.push(`
+      <div class="t-card" style="background:rgba(244, 63, 94, 0.14); border-color:rgba(244, 63, 94, 0.55); color:#fecdd3; padding:11px 13px;">
+        <div style="font-size:12.5px; line-height:1.55;">
+          ${tr(
+            `<b>⚠ 偵測到 ${names} 處於 Easy Mode！</b> 簡易模式會自動 1.0A 充電且不測內阻。請先拔出全部 8 粒電池，於機身長按進入 <code>System Settings → Mode → Expert</code>。`,
+            `<b>⚠ ${names} is in Easy Mode!</b> Easy Mode auto-charges at 1.0A without IR measurement. Remove all 8 cells and switch charger <code>System Settings → Mode → Expert</code>.`
+          )}
+        </div>
+      </div>
+    `);
+  }
+  zone.innerHTML = items.join('');
+}
+
+function renderTouchChargersPane() {
+  updateTouchNavBadges();
+  if (state.uiEdition !== 'touch') return;
+
+  const addGrid = document.getElementById('tModelAddGrid');
+  if (addGrid) {
+    addGrid.innerHTML = Object.values(MODEL_DEFS).map(def => {
+      const count = state.units.filter(u => u.modelKey === def.key).length;
+      const full = count >= def.maxUnits;
+      const cls = def.accent === 'green' ? 'active-emerald' : (def.accent === 'cyan' ? 'active-sky' : 'active-amber');
+      return `
+        <button class="t-preset-chip ${full ? '' : cls}" ${full ? 'disabled' : ''} onclick="addUnitByModel('${def.key}')">
+          <span class="p-name">${full ? tr(`已滿 (${def.name})`, `Full (${def.name})`) : `+ ${def.name}`}</span>
+          <span class="p-sub">${def.slots}CH · ${count}/${def.maxUnits} ${tr('部', 'Units')}</span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  const unitsGrid = document.getElementById('tFleetUnitsGrid');
+  if (!unitsGrid) return;
+  if (state.units.length === 0) {
+    unitsGrid.innerHTML = `
+      <div class="t-card" style="grid-column:1 / -1; text-align:center; padding:26px 16px; color:#94a3b8;">
+        <div style="font-size:15px; font-weight:800; color:#e2e8f0; margin-bottom:6px;">${tr('尚未加入叉電器', 'No Chargers Added Yet')}</div>
+        <div style="font-size:13px;">${tr('請點選上方「+ NC3000 Pro / Octa / MC5000」加入你的叉電器，即可藍牙連線及排位。', 'Tap "+ NC3000 Pro / Octa / MC5000" above to add your charger units.')}</div>
+      </div>
+    `;
+    return;
+  }
+
+  unitsGrid.innerHTML = state.units.map((u, uIdx) => {
+    const def = MODEL_DEFS[u.modelKey];
+    const isReconnecting = !u.connected && (!!u._autoReconnTimer || !!u._reconnectingNow);
+    const isRecOn = u.recordToVault !== false;
+    const dotCls = u.connected ? 'online' : (isReconnecting ? 'sim' : '');
+    const cardCls = [u.connected ? 'online' : '', isRecOn ? '' : 'no-record'].filter(Boolean).join(' ');
+    const subInfo = u.connected
+      ? `BLE: ${esc(u.deviceName)}${u.hwSerial ? ' · ' + esc(u.hwSerial) : ''}${u.fwVersion ? ' ' + esc(u.fwVersion) : ''}${u.internalTempC ? ' · ' + u.internalTempC.toFixed(1) + '°C' : ''}`
+      : (isReconnecting
+          ? `<span style="color:var(--amber)">${tr(`自動重連中 (#${u._autoReconnAttempt || 1})`, `Reconnecting (#${u._autoReconnAttempt || 1})`)}</span>`
+          : tr('離線 OFFLINE', 'OFFLINE'));
+
+    return `
+      <div class="t-unit-card ${cardCls}">
+        <div class="flex-row" style="justify-content:space-between; gap:8px;">
+          <div class="flex-row" style="gap:7px; flex:1; min-width:0;">
+            <span class="unit-rank-badge" style="font-size:12px; padding:3px 8px;">#${uIdx + 1}</span>
+            <span class="dot ${dotCls}"></span>
+            <input class="t-input" value="${esc(u.nickname)}" onchange="renameUnit('${u.unitId}', this.value)" style="flex:1; min-width:110px; font-weight:800;" />
+          </div>
+          <div class="flex-row" style="gap:5px;">
+            ${state.units.length > 1 ? `
+              <button class="t-btn t-btn-sm" style="padding:4px 10px;" ${uIdx === 0 ? 'disabled' : ''} onclick="moveUnitOrder('${u.unitId}', -1)">↑</button>
+              <button class="t-btn t-btn-sm" style="padding:4px 10px;" ${uIdx === state.units.length - 1 ? 'disabled' : ''} onclick="moveUnitOrder('${u.unitId}', 1)">↓</button>
+            ` : ''}
+            <span class="pill pill-${def.accent}" style="font-size:11px; padding:3px 8px;">${def.slots}CH</span>
+          </div>
+        </div>
+
+        <div class="mono" style="font-size:12px; color:#94a3b8; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span>${subInfo}</span>
+          ${def.requiresPin ? `<button class="t-btn t-btn-sm t-btn-amber" style="min-height:32px; padding:3px 9px;" onclick="promptUnitPin('${u.unitId}')">PIN: ${esc(u.pin)}</button>` : ''}
+        </div>
+
+        <div class="flex-row" style="gap:7px;">
+          <button class="t-btn ${u.connected ? 't-btn-coral' : 't-btn-sky'}" style="flex:1; min-height:46px;" onclick="connectUnitBle('${u.unitId}')">
+            ${u.connected ? tr('中斷藍牙連線', 'Disconnect BLE') : tr('🔗 連接 BLE', '🔗 Connect BLE')}
+          </button>
+          ${(!u.connected && u.ble && u.ble.lastDevice && !isReconnecting) ? `<button class="t-btn t-btn-emerald" style="min-height:46px;" onclick="quickReconnectLastBleDevice('${u.unitId}')">${tr('快連', 'Reconnect')}</button>` : ''}
+          ${isReconnecting ? `<button class="t-btn t-btn-amber" style="min-height:46px;" onclick="cancelUnitAutoReconnect('${u.unitId}')">${tr('停重連', 'Stop')}</button>` : ''}
+        </div>
+
+        <div class="flex-row" style="justify-content:space-between; gap:7px;">
+          <button class="t-btn t-btn-sm ${isRecOn ? 't-btn-emerald' : 't-btn-coral'}" style="flex:1;" onclick="toggleUnitRecordToVault('${u.unitId}')">
+            ${isRecOn ? tr('● 記錄入庫 ON', '● Record ON') : tr('○ 不錄 (略過)', '○ No Record')}
+          </button>
+          <button class="t-btn t-btn-sm" style="flex:1;" onclick="touchFilterUnitAndGoLive('${u.unitId}')">${tr('只看此機 →', 'View Channels →')}</button>
+          <button class="t-btn t-btn-sm t-btn-coral" onclick="removeUnit('${u.unitId}')" aria-label="Remove charger">✕</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderTouchLivePane() {
+  updateTouchNavBadges();
+  updateTouchCheckedCount();
+  if (state.uiEdition !== 'touch') return;
+
+  const totalSlots = state.units.reduce((s, u) => s + u.slots.length, 0);
+  const rail = document.getElementById('tUnitFilterRail');
+  if (rail) {
+    if (state.units.length === 0) {
+      rail.innerHTML = '';
+    } else {
+      rail.innerHTML =
+        `<button class="t-pill-btn ${state.unitFilter === 'ALL' ? 'active' : ''}" onclick="setUnitViewFilter('ALL')">${tr(`全部機台 (${totalSlots}槽)`, `All (${totalSlots}CH)`)}</button>` +
+        state.units.map((u, uIdx) =>
+          `<button class="t-pill-btn ${state.unitFilter === u.unitId ? 'active' : ''}" onclick="setUnitViewFilter('${u.unitId}')">#${uIdx + 1} ${esc(u.nickname)} (${u.slots.length})${u.recordToVault === false ? tr('·不錄', '·NoRec') : ''}</button>`
+        ).join('') +
+        `<button class="t-pill-btn" onclick="toggleSelectVisibleSlots(true)">${tr('全選', 'All')}</button>` +
+        `<button class="t-pill-btn" onclick="toggleSelectVisibleSlots(false)">${tr('全不選', 'None')}</button>` +
+        `<button class="t-pill-btn" onclick="applyCellNameToCheckedSlots()">${tr('順序排號', 'Auto ID')}</button>`;
+    }
+  }
+
+  const grid = document.getElementById('tLiveSlotsGrid');
+  if (!grid) return;
+
+  if (state.units.length === 0) {
+    grid.innerHTML = `
+      <div class="t-card" style="grid-column:1 / -1; text-align:center; padding:24px 16px;">
+        <div style="font-size:16px; font-weight:800; color:#f1f5f9; margin-bottom:6px;">${tr('歡迎使用 800HV 手機 / iPad 觸控版', 'Welcome to 800HV Phone & iPad Touch Edition')}</div>
+        <div style="font-size:13px; color:#94a3b8; margin-bottom:14px;">${tr('請先加入你的叉電器型號，然後點擊「連接 BLE」即可開始大字即時監控與充放電：', 'Tap a charger model below to add it, then connect via Bluetooth:')}</div>
+        <div class="t-preset-rail" style="margin-bottom:10px;">
+          <button class="t-preset-chip active-sky" onclick="addUnitByModel('NC3000_PRO')">
+            <span class="p-name">+ NC3000 Pro</span>
+            <span class="p-sub">4CH · SK-100209</span>
+          </button>
+          <button class="t-preset-chip active-emerald" onclick="addUnitByModel('NC3000_OCTA')">
+            <span class="p-name">+ NC3000 Octa</span>
+            <span class="p-sub">8CH · SK-100228</span>
+          </button>
+          <button class="t-preset-chip active-amber" onclick="addUnitByModel('MC5000')">
+            <span class="p-name">+ MC5000</span>
+            <span class="p-sub">4CH · SK-100214</span>
+          </button>
+        </div>
+        <button class="t-btn t-btn-sky" onclick="switchTouchTab('chargers')">${tr('🔌 前往叉電器連線管理 →', '🔌 Open Chargers Tab →')}</button>
+      </div>
+    `;
+    return;
+  }
+
+  const active = document.activeElement;
+  const activeKey = active && active.dataset ? active.dataset.tcellkey : null;
+
+  const cards = [];
+  state.units.forEach((u, uIdx) => {
+    if (state.unitFilter !== 'ALL' && state.unitFilter !== u.unitId) return;
+    const isUnitNoRec = u.recordToVault === false;
+    u.slots.forEach(s => {
+      const key = `${u.unitId}_${s.slotIdx}`;
+      const isFocused = state.focusedSlotKey === key;
+      const vStr = s.voltage !== null ? s.voltage.toFixed(3) + 'V' : (s.isEmpty ? 'EMPTY' : '--.---V');
+      const irStr = s.ir !== null && s.ir > 0
+        ? (Number.isInteger(s.ir) ? s.ir + ' mΩ' : s.ir.toFixed(1) + ' mΩ')
+        : (u.octaEasyMode && ACTIVE_RUN_STATES.has(s.status) ? tr('Easy不測', 'Easy N/A') : (ACTIVE_RUN_STATES.has(s.status) ? tr('待測中', 'Pending') : '-- mΩ'));
+      const capStr = s.capacity !== null ? Math.round(s.capacity) + 'mAh' : '-- mAh';
+      const v3mStr = s.vAvg3m !== null ? s.vAvg3m.toFixed(3) + 'V' : (s.vAvg !== null ? s.vAvg.toFixed(3) + 'V' : '--');
+      const hh = Math.floor(s.elapsedSec / 3600);
+      const mm = String(Math.floor((s.elapsedSec % 3600) / 60)).padStart(2, '0');
+      const ss = String(s.elapsedSec % 60).padStart(2, '0');
+      const timeStr = hh > 0 ? `${hh}:${mm}:${ss}` : `${mm}:${ss}`;
+      const activeModeTag = (s.status === 'IDLE')
+        ? (s.isEmpty ? 'EMPTY' : 'STBY')
+        : (s.status === 'STANDBY'
+            ? '--'
+            : (getUnitHwModeShort(u, s.hwModeCode) || (s.status === 'DISCHARGE' ? 'DIS' : (s.status === 'CHARGE' ? 'CHG' : ''))));
+      const box6Lbl = s.temp !== null ? tr('溫度 / 時間', 'TEMP / TIME') : tr('模式 / 時間', 'MODE / TIME');
+      const box6Val = s.temp !== null ? `${s.temp}°C · ${timeStr}` : (activeModeTag ? `${activeModeTag} · ${timeStr}` : timeStr);
+
+      const pillCls = s.status === 'DONE' ? 'pill-green'
+        : s.status === 'ERROR' ? 'pill-rose'
+        : s.status === 'DISCHARGE' ? 'pill-amber'
+        : (s.status === 'CHARGE' || s.status === 'TURBO' || s.status === '3STAGE') ? 'pill-cyan'
+        : s.status === 'CYCLE' ? 'pill-purple'
+        : (s.status === 'IDLE' && !s.isEmpty) ? 'pill-idle' : '';
+      const statusBadgeText = (s.status === 'ERROR' && s.errorText)
+        ? s.errorText
+        : (s.status === 'IDLE')
+          ? (s.isEmpty ? tr('EMPTY 空槽', 'EMPTY') : tr('STANDBY 待命', 'STANDBY'))
+          : (s.status === 'STANDBY')
+            ? tr('OFFLINE 離線', 'OFFLINE')
+            : (s.status === 'CHARGE')
+              ? tr('CHARGE 充電中', 'CHARGING')
+              : (s.status === 'DISCHARGE')
+                ? tr('DISCHARGE 放電中', 'DISCHARGING')
+                : (s.status === 'DONE')
+                  ? tr('DONE 完成', 'DONE')
+                  : (s.status === 'CYCLE' && s.modeLabel ? s.modeLabel : s.status);
+
+      cards.push(`
+        <div class="t-slot-card st-${s.status} ${isFocused ? 'focused' : ''}" onpointerdown="onSlotCardPointerDown(event, '${u.unitId}', ${s.slotIdx})">
+          <div class="t-slot-top">
+            <div class="t-slot-title" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
+              <input type="checkbox" class="t-slot-chk" ${s.selected ? 'checked' : ''} onchange="toggleSlotChk('${u.unitId}', ${s.slotIdx}, this.checked)" />
+              <span class="unit-rank-badge">#${uIdx + 1}</span>
+              <span>${esc(u.nickname)} · ${s.channel}</span>
+              ${isUnitNoRec ? `<span class="pill pill-rose" style="font-size:10px; padding:2px 6px;">${tr('不錄', 'NoRec')}</span>` : ''}
+            </div>
+            <span class="pill ${pillCls}" style="font-size:11px; padding:3px 9px;">${esc(statusBadgeText)}</span>
+          </div>
+
+          <div class="t-slot-id-row" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
+            <input class="t-slot-id-input" data-tcellkey="${key}" value="${esc(s.cellId)}" oninput="updateCellId('${u.unitId}', ${s.slotIdx}, this.value)" title="Cell ID" />
+            <button class="t-btn t-btn-emerald t-slot-mini-btn" onclick="startSingleSlot('${u.unitId}', ${s.slotIdx})" title="Start">▶</button>
+            <button class="t-btn t-btn-coral t-slot-mini-btn" onclick="stopSingleSlot('${u.unitId}', ${s.slotIdx})" title="Stop">■</button>
+            <button class="t-btn t-slot-mini-btn" onclick="captureSingleSlot('${u.unitId}', ${s.slotIdx})" title="Save">${tr('存', 'Save')}</button>
+          </div>
+
+          <div class="t-metrics-6">
+            <div class="t-mbox">
+              <div class="t-mlbl">${tr('電壓 VOLT', 'VOLTAGE')}</div>
+              <div class="t-mval" style="color:#38bdf8">${vStr}</div>
+            </div>
+            <div class="t-mbox">
+              <div class="t-mlbl">${tr('電流 AMPS', 'CURRENT')}</div>
+              <div class="t-mval">${(s.currentMa / 1000).toFixed(2)}A</div>
+            </div>
+            <div class="t-mbox">
+              <div class="t-mlbl">${tr('內阻 IR', 'IR (mΩ)')}</div>
+              <div class="t-mval" style="color:#fbbf24">${irStr}</div>
+            </div>
+            <div class="t-mbox">
+              <div class="t-mlbl">${tr('容量 CAP', 'CAPACITY')}</div>
+              <div class="t-mval" style="color:#34d399">${capStr}</div>
+            </div>
+            <div class="t-mbox">
+              <div class="t-mlbl">${tr('3m 均壓', '3M AVG V')}</div>
+              <div class="t-mval">${v3mStr}</div>
+            </div>
+            <div class="t-mbox">
+              <div class="t-mlbl">${box6Lbl}</div>
+              <div class="t-mval" style="font-size:13.5px;">${box6Val}</div>
+            </div>
+          </div>
+        </div>
+      `);
+    });
+  });
+
+  grid.innerHTML = cards.join('');
+
+  if (activeKey && typeof grid.querySelector === 'function') {
+    const el = grid.querySelector(`input[data-tcellkey="${activeKey}"]`);
+    if (el) el.focus();
+  }
+}
+
+function prepareTouchCanvas(canvasId, cssHeight = 210) {
+  const c = document.getElementById(canvasId);
+  if (!c) return null;
+  const fallbackW = (typeof window !== 'undefined' && window.innerWidth > 0)
+    ? Math.max(280, Math.min(window.innerWidth - 44, 760))
+    : 360;
+  const wCss = Math.max(260, Math.round(c.clientWidth || fallbackW));
+  const hCss = cssHeight;
+  const dpr = Math.min(3, Math.max(1, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+  const targetW = Math.round(wCss * dpr);
+  const targetH = Math.round(hCss * dpr);
+  if (c.width !== targetW || c.height !== targetH) {
+    c.width = targetW;
+    c.height = targetH;
+  }
+  const ctx = c.getContext('2d');
+  if (!ctx) return null;
+  if (typeof ctx.setTransform === 'function') ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, wCss, hCss);
+  return { c, ctx, wCss, hCss };
+}
+
+function drawTouchTelemetryCanvas() {
+  if (state.uiEdition !== 'touch' || state.touchTab !== 'live') return;
+  syncChartSelectorsUI();
+  const prep = prepareTouchCanvas('touchTelemetryCanvas', 210);
+  if (!prep) return;
+  const { ctx, wCss, hCss } = prep;
+
+  const isAllFleet = state.chartUnitScope === 'ALL_FLEET' || state.chartUnitScope === 'AUTO_UNIT';
+  const { unit, slot } = resolveFocusedSlot();
+  if (!isAllFleet && (!unit || !slot)) return;
+  const isSingleSlot = !isAllFleet && state.chartSlotScope !== 'ALL_CH';
+
+  if (isAllFleet) {
+    setTextIfChanged('tFocusedChartTitle', tr('📈 即時電壓曲線圖', '📈 Live Voltage Curve'));
+  } else if (!isSingleSlot) {
+    setTextIfChanged('tFocusedChartTitle', `📈 ${unit.nickname}`);
+  } else {
+    setTextIfChanged('tFocusedChartTitle', `📈 ${unit.nickname} · ${slot.channel} [${slot.cellId}]`);
+  }
+
+  let seriesEntries = [];
+  if (isAllFleet) {
+    state.units.forEach(u => {
+      const shortU = u.nickname.replace(/^NC3000\s+/i, '');
+      u.slots.forEach(s => {
+        if (s.curve.length >= 2) seriesEntries.push({ slot: s, label: `${shortU}·${s.channel}(${s.cellId})` });
+      });
+    });
+  } else if (!isSingleSlot) {
+    seriesEntries = unit.slots.map(s => ({ slot: s, label: `${s.channel}(${s.cellId})` }));
+  } else {
+    seriesEntries = [{ slot, label: `${unit.nickname}·${slot.channel}(${slot.cellId})` }];
+  }
+
+  const drawnEntries = seriesEntries.filter(e => e.slot.curve.length >= 2);
+  const colsPerRow = Math.max(2, Math.min(5, Math.floor((wCss - 54) / 128)));
+  const legendRows = Math.max(1, Math.min(3, Math.ceil(Math.max(1, drawnEntries.length) / colsPerRow)));
+  const padL = 46, padR = isSingleSlot ? 44 : 14, padT = 12 + legendRows * 16, padB = 22;
+  const w = Math.max(80, wCss - padL - padR);
+  const h = Math.max(60, hCss - padT - padB);
+
+  ctx.strokeStyle = '#192338';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (h / 4) * i;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(wCss - padR, y); ctx.stroke();
+  }
+
+  const allPts = drawnEntries.flatMap(e => e.slot.curve);
+  if (allPts.length < 2) {
+    ctx.fillStyle = '#7388a9';
+    ctx.font = '12.5px monospace';
+    ctx.fillText(tr('尚無活躍曲線數據（啟動充放電後即時繪製）', 'No active curves yet'), padL + 8, hCss / 2 + 4);
+    return;
+  }
+
+  const vs = allPts.map(p => p.v);
+  const minV = Math.min(0.88, ...vs);
+  const maxV = Math.max(1.48, ...vs);
+  const vSpan = Math.max(0.05, maxV - minV);
+
+  ctx.fillStyle = '#9eb0ce';
+  ctx.font = '11px monospace';
+  for (let i = 0; i <= 4; i++) {
+    const val = maxV - (vSpan / 4) * i;
+    ctx.fillText(val.toFixed(2) + 'V', 4, padT + (h / 4) * i + 4);
+  }
+
+  const maxT = Math.max(...allPts.map(p => p.t || 0));
+  ctx.fillStyle = '#7388a9';
+  ctx.font = '10.5px monospace';
+  ctx.fillText('0s', padL, hCss - 5);
+  if (maxT > 0) {
+    const mStr = maxT >= 60 ? `${Math.floor(maxT / 60)}m${String(maxT % 60).padStart(2, '0')}s` : `${maxT}s`;
+    ctx.fillText(mStr, wCss - padR - 44, hCss - 5);
+  }
+
+  const maxLegend = colsPerRow * legendRows;
+  drawnEntries.forEach((entry, idx) => {
+    const s = entry.slot;
+    const col = CHART_PALETTE[idx % CHART_PALETTE.length];
+    ctx.strokeStyle = col;
+    ctx.lineWidth = isSingleSlot ? 2.5 : 2.0;
+    ctx.beginPath();
+    s.curve.forEach((p, i) => {
+      const x = padL + (i / (s.curve.length - 1)) * w;
+      const y = padT + h - ((p.v - minV) / vSpan) * h;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    if (idx < maxLegend) {
+      const colIdx = idx % colsPerRow;
+      const rowIdx = Math.floor(idx / colsPerRow);
+      const colWidth = Math.floor(w / Math.min(colsPerRow, Math.max(1, drawnEntries.length)));
+      ctx.fillStyle = col;
+      ctx.font = 'bold 11px monospace';
+      ctx.fillText(`■ ${entry.label}`, padL + colIdx * colWidth, 14 + rowIdx * 15);
+    }
+  });
+
+  if (isSingleSlot && slot.curve.length >= 2) {
+    ctx.strokeStyle = '#ffb020';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    slot.curve.forEach((p, i) => {
+      const x = padL + (i / (slot.curve.length - 1)) * w;
+      const y = padT + h - (Math.min(3000, p.ma) / 3000) * h;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#ffb020';
+    ctx.font = '10.5px monospace';
+    ctx.fillText('3.0A', wCss - padR + 4, padT + 6);
+    ctx.fillText('1.5A', wCss - padR + 4, padT + h / 2 + 4);
+    ctx.fillText('0.0A', wCss - padR + 4, padT + h + 4);
+  }
+}
+
+function renderTouchVaultPane() {
+  updateTouchNavBadges();
+  const cells = state.vault;
+  const physMap = buildUnifiedPhysicalCellMap(false);
+  const physListAll = Array.from(physMap.values());
+  const dCellsAll = cells.filter(c => inferRecordKind(c) === 'D');
+  const cCellsAll = cells.filter(c => inferRecordKind(c) === 'C');
+  const kpiScope = state.vaultKindFilter === 'C' ? cCellsAll : (dCellsAll.length ? dCellsAll : cells);
+  const availPhys = physListAll.filter(g => !g.assignedPack).length;
+  const lockedPhys = physListAll.length - availPhys;
+  const bothCount = physListAll.filter(g => g.recD && g.recC).length;
+
+  setTextIfChanged('tKpiTotal', bothCount > 0 ? `${physListAll.length} (${bothCount} C+D)` : String(physListAll.length));
+  setTextIfChanged('tKpiAvail', String(availPhys));
+  setTextIfChanged('tKpiLocked', String(lockedPhys));
+
+  if (kpiScope.length > 0) {
+    const irCells = kpiScope.filter(c => c.ir !== null && c.ir > 0);
+    const avgIr = irCells.length ? (irCells.reduce((s, c) => s + c.ir, 0) / irCells.length).toFixed(1) + 'mΩ' : tr('待測', 'N/A');
+    const avgC  = Math.round(kpiScope.reduce((s, c) => s + c.capacity, 0) / kpiScope.length);
+    setTextIfChanged('tKpiAvgMetrics', `${avgIr} / ${avgC}mAh`);
+  } else {
+    setTextIfChanged('tKpiAvgMetrics', '-- mΩ / -- mAh');
+  }
+
+  ['UNIFIED', 'ALL', 'D', 'C'].forEach(k => {
+    const tSeg = document.getElementById('tSegVault_' + k);
+    if (tSeg) {
+      tSeg.className = 't-seg-btn' + (state.vaultKindFilter === k ? ' active' : '');
+      const cnt = k === 'UNIFIED' ? physListAll.length : (k === 'ALL' ? cells.length : (k === 'D' ? dCellsAll.length : cCellsAll.length));
+      const baseLbl = k === 'UNIFIED'
+        ? tr('C+D 合一', 'C+D Merged')
+        : (k === 'ALL' ? tr('全部', 'All') : (k === 'D' ? tr('放電 -D', '-D') : tr('充電 -C', '-C')));
+      tSeg.textContent = `${baseLbl} (${cnt})`;
+    }
+  });
+
+  if (state.uiEdition !== 'touch') return;
+
+  const cardsBox = document.getElementById('tVaultCardsGrid');
+  if (!cardsBox) return;
+
+  const q = (document.getElementById('vaultSearchInput')?.value || '').toLowerCase();
+  const mFilter = document.getElementById('vaultModelFilter')?.value || 'ALL';
+  const pFilter = document.getElementById('vaultPackFilter')?.value || 'ALL';
+  const kFilter = state.vaultKindFilter || 'ALL';
+  const { key, dir } = state.vaultSort;
+  const mul = dir === 'asc' ? 1 : -1;
+
+  if (kFilter === 'UNIFIED') {
+    const mergedRows = physListAll.map(g => buildMergedCandidateFromGroup(g, !g.recD)).filter(Boolean).filter(m => {
+      if (mFilter !== 'ALL' && m.chargerModel !== mFilter) return false;
+      if (pFilter === 'AVAILABLE' && m.assignedPack) return false;
+      if (pFilter === 'LOCKED' && !m.assignedPack) return false;
+      if (q && !(`${m.cellId} ${m._sourceTag} ${m.batchTag} ${m.unitNickname} ${m.assignedPack}`.toLowerCase().includes(q))) return false;
+      return true;
+    });
+
+    mergedRows.sort((a, b) => {
+      const va = key === 'recordKind' ? a._sourceTag : (a[key] ?? '');
+      const vb = key === 'recordKind' ? b._sourceTag : (b[key] ?? '');
+      if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * mul;
+      return String(va).localeCompare(String(vb), undefined, { numeric: true }) * mul;
+    });
+
+    if (!mergedRows.length) {
+      cardsBox.innerHTML = `
+        <div class="t-card" style="grid-column:1 / -1; text-align:center; padding:28px 16px; color:#94a3b8;">
+          ${tr('電池庫目前沒有符合條件的實體電池。可按上方「📂 新增 / 匯出入工具」新增或由實時通道入庫。', 'No matching physical cells in Vault.')}
+        </div>`;
+      return;
+    }
+
+    cardsBox.innerHTML = mergedRows.map(m => {
+      const bKey = m.baseCellId.toLowerCase();
+      const typePill = m._hasBothCD
+        ? `<span class="pill pill-cyan">${tr('D+C 合一', 'D+C')}${m._cdEffPct ? ' · ' + m._cdEffPct + '%' : ''}</span>`
+        : (m._sourceTag === 'D' ? `<span class="pill pill-amber">-D</span>` : `<span class="pill pill-green">-C</span>`);
+      const capStr = m._hasBothCD
+        ? `${m._pairedDischargeCap} / C:${m._pairedChargeCap}`
+        : `${m.capacity} mAh`;
+      const irStr = (m.ir !== null && m.ir > 0) ? `${Number(m.ir).toFixed(1)} mΩ` : tr('待測', 'N/A');
+      return `
+        <div class="t-vault-card">
+          <div class="t-vault-head">
+            <div class="flex-row" style="gap:8px;">
+              <input type="checkbox" class="t-slot-chk" ${m.checked ? 'checked' : ''} onchange="toggleVaultBaseGroup('${esc(bKey)}', this.checked)" />
+              <span class="t-vault-id">${esc(m.cellId)}</span>
+              ${typePill}
+            </div>
+            ${m.assignedPack ? `<span class="pill pill-green">${esc(m.assignedPack)}</span>` : `<span class="pill">${tr('散電', 'Avail')}</span>`}
+          </div>
+
+          <div class="t-vault-metrics">
+            <div class="t-mbox">
+              <div class="t-mlbl">${m._hasBothCD ? tr('容量 D / C (mAh)', 'CAP D / C') : tr('容量 CAP', 'CAPACITY')}</div>
+              <div class="t-mval" style="color:#34d399; font-size:15.5px;">${capStr}</div>
+            </div>
+            <div class="t-mbox">
+              <div class="t-mlbl">${tr('內阻 IR', 'IR (mΩ)')}</div>
+              <div class="t-mval" style="color:#fbbf24; font-size:16.5px;">${irStr}</div>
+            </div>
+            <div class="t-mbox">
+              <div class="t-mlbl">${tr('3m 均壓', '3M AVG V')}</div>
+              <div class="t-mval" style="color:#38bdf8; font-size:16.5px;">${(m.vAvg3m || m.vAvg).toFixed(3)}V</div>
+            </div>
+          </div>
+
+          <div class="mono" style="font-size:11.5px; color:#8fa3c4; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+            <span>${esc(m.unitNickname || m.chargerModel)} ${esc(m.slotChannel || '')} · ${esc(m.batchTag)}</span>
+            <span>V_avg ${m.vAvg.toFixed(3)}V · ${fmtTime(m.timestamp)}</span>
+          </div>
+
+          <div class="flex-row" style="justify-content:flex-end; gap:8px;">
+            <button class="t-btn t-btn-sm t-btn-sky" onclick="openEditVaultCellModal('${m.uid}')">${tr('修正', 'Edit')}</button>
+            <button class="t-btn t-btn-sm t-btn-coral" onclick="deleteVaultBaseGroup('${esc(bKey)}', '${esc(m.cellId)}')">${tr('刪除', 'Delete')}</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    return;
+  }
+
+  const list = cells.filter(c => {
+    const recK = inferRecordKind(c);
+    if (kFilter !== 'ALL' && recK !== kFilter) return false;
+    if (mFilter !== 'ALL' && c.chargerModel !== mFilter) return false;
+    if (pFilter === 'AVAILABLE' && c.assignedPack) return false;
+    if (pFilter === 'LOCKED' && !c.assignedPack) return false;
+    if (q && !(`${c.cellId} ${c.baseCellId || ''} ${recK} ${c.mode || ''} ${c.batchTag} ${c.unitNickname} ${c.assignedPack}`.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  list.sort((a, b) => {
+    const va = key === 'recordKind' ? inferRecordKind(a) : (a[key] ?? '');
+    const vb = key === 'recordKind' ? inferRecordKind(b) : (b[key] ?? '');
+    if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * mul;
+    return String(va).localeCompare(String(vb), undefined, { numeric: true }) * mul;
+  });
+
+  if (!list.length) {
+    cardsBox.innerHTML = `
+      <div class="t-card" style="grid-column:1 / -1; text-align:center; padding:28px 16px; color:#94a3b8;">
+        ${tr('電池庫目前沒有符合條件的記錄。可按上方「📂 新增 / 匯出入工具」新增電池數據。', 'No records match current filter.')}
+      </div>`;
+    return;
+  }
+
+  cardsBox.innerHTML = list.map(c => {
+    const recK = inferRecordKind(c);
+    const kindPill = recK === 'C'
+      ? `<span class="pill pill-green">${tr('-C 充電', '-C Chg')}</span>`
+      : `<span class="pill pill-amber">${tr('-D 放電', '-D Dis')}</span>`;
+    const irStr = (c.ir !== null && c.ir > 0) ? `${Number(c.ir).toFixed(1)} mΩ` : tr('待測', 'N/A');
+    return `
+      <div class="t-vault-card">
+        <div class="t-vault-head">
+          <div class="flex-row" style="gap:8px;">
+            <input type="checkbox" class="t-slot-chk" ${c.checked ? 'checked' : ''} onchange="toggleVaultItem('${c.uid}', this.checked)" />
+            <span class="t-vault-id">${esc(c.cellId)}</span>
+            ${kindPill}
+            ${c.isPartialDisconnect ? `<span class="pill pill-rose">${tr('斷線暫存', 'Partial')}</span>` : ''}
+          </div>
+          ${c.assignedPack ? `<span class="pill pill-green">${esc(c.assignedPack)}</span>` : `<span class="pill">${tr('散電', 'Avail')}</span>`}
+        </div>
+
+        <div class="t-vault-metrics">
+          <div class="t-mbox">
+            <div class="t-mlbl">${tr('容量 CAP', 'CAPACITY')}</div>
+            <div class="t-mval" style="color:#34d399; font-size:16.5px;">${c.capacity} mAh</div>
+          </div>
+          <div class="t-mbox">
+            <div class="t-mlbl">${tr('內阻 IR', 'IR (mΩ)')}</div>
+            <div class="t-mval" style="color:#fbbf24; font-size:16.5px;">${irStr}</div>
+          </div>
+          <div class="t-mbox">
+            <div class="t-mlbl">${tr('3m 均壓', '3M AVG V')}</div>
+            <div class="t-mval" style="color:#38bdf8; font-size:16.5px;">${(c.vAvg3m || c.vAvg).toFixed(3)}V</div>
+          </div>
+        </div>
+
+        <div class="mono" style="font-size:11.5px; color:#8fa3c4; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+          <span>${esc(c.unitNickname || c.chargerModel)} ${esc(c.slotChannel || '')} · ${esc(c.batchTag)}</span>
+          <span>V_avg ${c.vAvg.toFixed(3)}V · ${c.energyMwh}mWh · ${fmtTime(c.timestamp)}</span>
+        </div>
+
+        <div class="flex-row" style="justify-content:flex-end; gap:8px;">
+          <button class="t-btn t-btn-sm t-btn-sky" onclick="openEditVaultCellModal('${c.uid}')">${tr('修正', 'Edit')}</button>
+          <button class="t-btn t-btn-sm t-btn-coral" onclick="deleteVaultCell('${c.uid}')">${tr('刪除', 'Delete')}</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderTouchMatcherPane() {
+  updateTouchNavBadges();
+  if (state.uiEdition !== 'touch') return;
+
+  const box = document.getElementById('tMatchedPacksGrid');
+  if (!box) return;
+
+  if (!state.lastMatchedPacks.length) {
+    box.innerHTML = `
+      <div class="t-card" style="grid-column:1 / -1; text-align:center; padding:24px 16px; color:#94a3b8;">
+        ${tr('點擊上方「⚡ 執行全局優化配對」自動配出最佳 4 粒車組。', 'Tap "⚡ Run Global Pack Matcher" above to optimize 4-cell race packs.')}
+      </div>`;
+  } else {
+    box.innerHTML = state.lastMatchedPacks.map((pk, idx) => {
+      const code = `PACK-${String.fromCharCode(65 + idx)}`;
+      const color = CHART_PALETTE[idx % CHART_PALETTE.length];
+      const roleTag = idx === 0 ? tr('A-MAIN / TQ 主力組', 'A-MAIN / TQ #1') : (idx === 1 ? tr('決賽二號組', 'RACE SET #2') : `SET #${idx + 1}`);
+      const pillCls = pk.tier.startsWith('S') ? 'pill-green' : (pk.tier === 'A' ? 'pill-cyan' : 'pill-amber');
+
+      return `
+        <div class="t-pack-card" style="border-top:4px solid ${color};">
+          <div class="flex-row" style="justify-content:space-between;">
+            <div>
+              <span class="mono" style="font-size:18px; font-weight:900; color:${color};">${code}</span>
+              <span class="mono" style="font-size:12px; color:#94a3b8; margin-left:6px;">${roleTag}</span>
+            </div>
+            <span class="pill ${pillCls}" style="font-size:11.5px; padding:3px 9px;">${pk.tier} · ${pk.matchPct}%</span>
+          </div>
+
+          <div class="t-vault-metrics">
+            <div class="t-mbox">
+              <div class="t-mlbl">${tr('串聯總均壓', 'SUM VOLT')}</div>
+              <div class="t-mval" style="color:#38bdf8; font-size:16.5px;">${pk.sumV}V</div>
+            </div>
+            <div class="t-mbox">
+              <div class="t-mlbl">${tr('串聯總內阻', 'SUM IR')}</div>
+              <div class="t-mval" style="color:#fbbf24; font-size:16.5px;">${pk.sumIr}mΩ</div>
+            </div>
+            <div class="t-mbox">
+              <div class="t-mlbl">${tr('下限容量', 'MIN CAP')}</div>
+              <div class="t-mval" style="color:#34d399; font-size:16.5px;">${pk.minCap}mAh</div>
+            </div>
+          </div>
+
+          <div class="mono" style="display:flex; justify-content:space-between; font-size:12.5px; color:#cbd5e1; background:#090e17; padding:7px 11px; border-radius:9px; border:1px solid #1c283e;">
+            <span>ΔIR: <b style="color:${pk.dIr <= 2.0 ? '#34d399' : '#fbbf24'}">${pk.dIr}mΩ</b></span>
+            <span>ΔCap: <b style="color:${pk.dCap <= 16 ? '#34d399' : '#fbbf24'}">${pk.dCap}mAh</b></span>
+            <span>ΔV: <b style="color:${pk.dMv <= 9 ? '#34d399' : '#fbbf24'}">${pk.dMv}mV</b></span>
+          </div>
+
+          <div class="t-pack-cells">
+            ${pk.cells.slice().sort((a, b) => a.ir - b.ir).map((c, sIdx) => {
+              const isWeakest = c.capacity === pk.minCap && pk.dCap >= 10;
+              const bId = c.baseCellId || extractBaseCellId(c.cellId);
+              const srcTag = c._hasBothCD ? 'D+C' : (c._sourceTag === 'C' ? '-C' : '-D');
+              const capPfx = c._usedChargeFallback ? 'C:' : 'D:';
+              return `
+                <div class="t-cell-tile">
+                  <div style="font-size:10.5px; color:#7c90b0;">#${sIdx + 1} [${srcTag}]${isWeakest ? ` · <span style="color:#fb7185">${tr('瓶頸', 'Weak')}</span>` : ''}</div>
+                  <div style="color:#fde047; font-weight:900; font-size:15px; margin:2px 0;">${esc(bId)}</div>
+                  <div style="color:#fbbf24; font-size:12.5px; font-weight:700;">${c.ir}mΩ</div>
+                  <div style="color:#34d399; font-size:12.5px; font-weight:700;">${capPfx}${c.capacity}mAh</div>
+                  <div style="color:#38bdf8; font-size:11.5px;">3m:${(c.vAvg3m || c.vAvg).toFixed(3)}V</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex-row" style="justify-content:space-between; gap:8px;">
+            <button class="t-btn" style="flex:1;" onclick="drawPackOverlayCanvas(${idx}); document.getElementById('touchPackCurveCanvas')?.scrollIntoView({behavior:'smooth', block:'nearest'});">${tr('📈 檢視曲線', '📈 Curves')}</button>
+            <button class="t-btn t-btn-emerald" style="flex:1;" onclick="promptLockPack(${idx}, '${code}')">${tr(`🔒 鎖定 ${code}`, `🔒 Lock ${code}`)}</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  const leftCard = document.getElementById('tLeftoverCellsCard');
+  if (leftCard) {
+    if (state.lastLeftovers && state.lastLeftovers.length > 0) {
+      leftCard.style.display = 'block';
+      leftCard.innerHTML =
+        `<div class="mono" style="font-size:13px; font-weight:800; color:#fbbf24; margin-bottom:8px;">${tr(`後備 / 未湊滿單數電池 (${state.lastLeftovers.length} 粒)：`, `Spare / Unmatched Cells (${state.lastLeftovers.length}):`)}</div>` +
+        `<div class="flex-row" style="gap:7px;">` +
+        state.lastLeftovers.map(c => `<span class="pill" style="font-size:12px; padding:4px 10px;">${esc(c.cellId)} (${c.ir}mΩ · ${c.capacity}mAh)</span>`).join('') +
+        `</div>`;
+    } else {
+      leftCard.style.display = 'none';
+    }
+  }
+}
+
+function drawTouchPackOverlayCanvas(packIdx = 0) {
+  if (state.uiEdition !== 'touch' || state.touchTab !== 'matcher') return;
+  const prep = prepareTouchCanvas('touchPackCurveCanvas', 210);
+  if (!prep) return;
+  const { ctx, wCss, hCss } = prep;
+
+  const pk = state.lastMatchedPacks[packIdx];
+  const colsPerRow = wCss >= 500 ? 4 : 2;
+  const legendRows = colsPerRow === 2 ? 2 : 1;
+  const padL = 46, padR = 14, padT = 12 + legendRows * 16, padB = 20;
+  const w = Math.max(80, wCss - padL - padR);
+  const h = Math.max(60, hCss - padT - padB);
+
+  ctx.strokeStyle = '#192338';
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (h / 4) * i;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(wCss - padR, y); ctx.stroke();
+  }
+
+  if (!pk) {
+    ctx.fillStyle = '#7388a9';
+    ctx.font = '12px monospace';
+    ctx.fillText(tr('執行配對後顯示同組 4 粒放電曲線重疊度…', 'Run Pack Matcher to view 4-cell curve overlap…'), padL + 8, hCss / 2 + 4);
+    return;
+  }
+
+  setTextIfChanged(
+    'tPackOverlayTitle',
+    `PACK-${String.fromCharCode(65 + packIdx)} ${tr('放電曲線重疊', 'Curve Overlay')}`
+  );
+
+  const minV = 0.88, maxV = 1.36;
+  ctx.fillStyle = '#9eb0ce';
+  ctx.font = '11px monospace';
+  for (let i = 0; i <= 4; i++) {
+    ctx.fillText((maxV - ((maxV - minV) / 4) * i).toFixed(2) + 'V', 4, padT + (h / 4) * i + 4);
+  }
+
+  pk.cells.forEach((cell, idx) => {
+    const curve = cell.curve && cell.curve.length >= 2
+      ? cell.curve
+      : Array.from({ length: 30 }, (_, k) => {
+          const r = k / 29;
+          const knee = r > 0.85 ? (r - 0.85) * 2.0 : 0;
+          return { v: Math.max(0.90, cell.vAvg + 0.065 * (1 - r) - knee) };
+        });
+
+    const col = CHART_PALETTE[idx % CHART_PALETTE.length];
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    curve.forEach((pt, i) => {
+      const x = padL + (i / (curve.length - 1)) * w;
+      const y = padT + h - ((pt.v - minV) / (maxV - minV)) * h;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    const colIdx = idx % colsPerRow;
+    const rowIdx = Math.floor(idx / colsPerRow);
+    const colW = Math.floor(w / colsPerRow);
+    ctx.fillStyle = col;
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText(`■ ${cell.cellId}(${cell.ir}mΩ)`, padL + colIdx * colW, 14 + rowIdx * 15);
+  });
+}
+
+function drawTouchPackScatterCanvas() {
+  if (state.uiEdition !== 'touch' || state.touchTab !== 'matcher') return;
+  const prep = prepareTouchCanvas('touchPackScatterCanvas', 210);
+  if (!prep) return;
+  const { ctx, wCss, hCss } = prep;
+
+  const padL = 52, padR = 16, padT = 20, padB = 24;
+  const w = Math.max(80, wCss - padL - padR);
+  const h = Math.max(60, hCss - padT - padB);
+
+  ctx.strokeStyle = '#192338';
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (h / 4) * i;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(wCss - padR, y); ctx.stroke();
+  }
+
+  const all = state.lastMatchedPacks.flatMap(p => p.cells);
+  if (!all.length) {
+    ctx.fillStyle = '#7388a9';
+    ctx.font = '12px monospace';
+    ctx.fillText(tr('執行配對後顯示 IR vs 容量分群散點圖…', 'Run Pack Matcher to view IR vs Capacity scatter…'), padL + 8, hCss / 2 + 4);
+    return;
+  }
+
+  const irs = all.map(x => x.ir), caps = all.map(x => x.capacity);
+  const minIr = Math.min(...irs) - 1, maxIr = Math.max(...irs) + 1;
+  const minC  = Math.min(...caps) - 12, maxC = Math.max(...caps) + 12;
+
+  ctx.fillStyle = '#9eb0ce';
+  ctx.font = '10.5px monospace';
+  ctx.fillText(`${Math.round(maxC)}mAh`, 3, padT + 6);
+  ctx.fillText(`${Math.round(minC)}mAh`, 3, padT + h);
+  ctx.fillText(tr(`← 低內阻 ${minIr.toFixed(1)}mΩ`, `← Low IR ${minIr.toFixed(1)}mΩ`), padL, hCss - 6);
+  ctx.fillText(`${maxIr.toFixed(1)}mΩ →`, wCss - 72, hCss - 6);
+
+  state.lastMatchedPacks.forEach((pk, pIdx) => {
+    const col = CHART_PALETTE[pIdx % CHART_PALETTE.length];
+    pk.cells.forEach(cell => {
+      const x = padL + ((cell.ir - minIr) / Math.max(0.5, maxIr - minIr)) * w;
+      const y = padT + h - ((cell.capacity - minC) / Math.max(5, maxC - minC)) * h;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(x, y, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#06080d';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    });
+  });
+}
+
+window.addEventListener('resize', () => {
+  checkTouchSuggestBanner();
+  if (state.uiEdition === 'touch') {
+    if (state.touchTab === 'live') drawTouchTelemetryCanvas();
+    else if (state.touchTab === 'matcher') {
+      drawTouchPackOverlayCanvas(state.selectedPackOverlayIdx || 0);
+      drawTouchPackScatterCanvas();
+    }
+  }
+});
 
 window.addEventListener('keydown', (e) => {
   if (!e.altKey || e.ctrlKey || e.metaKey) return;
@@ -7715,6 +10252,7 @@ window.addEventListener('DOMContentLoaded', () => {
   refreshCellIdModePreview();
   onNativeModeChange();
   renderAll();
+  switchUiEdition(state.uiEdition, false);
   // Do not silently hog BLE on page load so the official SkyRC mobile app can connect freely until user clicks Connect/Reconnect
 });
 </script>

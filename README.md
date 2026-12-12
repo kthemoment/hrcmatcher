@@ -2,8 +2,9 @@
 
 Single-file WebBLE & Capacitor Android application for SkyRC Mini-Z 800HV battery charging, telemetry logging, and cell matching.
 
-## Web Version (Desktop / Chrome WebBLE)
-- Hosted directly from root [`index.html`](./index.html) (GitHub Pages compatible, zero external runtime dependencies).
+## Web Version (Desktop Classic & Phone / iPad Touch Edition)
+- **Classic Desktop Edition**: Hosted directly from root [`index.html`](./index.html) (GitHub Pages compatible, zero external runtime dependencies).
+- **Phone & iPad Touch Edition (`v6.4+`)**: Dedicated touch-first, large-font card interface accessible directly via [`mobile.html`](./mobile.html) (or `index.html?ui=touch`) and via the **`📱 手機 / iPad 版` / `🖥 經典版`** live switch button without interrupting active Bluetooth connections.
 
 ## Android App (Capacitor + Native BLE)
 

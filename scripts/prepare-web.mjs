@@ -34,4 +34,9 @@ if (idx === -1) {
 html = html.slice(0, idx) + bridgeTag + html.slice(idx + scriptMarker.length);
 
 fs.writeFileSync(path.join(wwwDir, 'index.html'), html, 'utf8');
-console.log('[prepare-web] Built www/index.html and www/capacitor-bridge.js');
+
+const srcMobilePath = path.join(rootDir, 'mobile.html');
+if (fs.existsSync(srcMobilePath)) {
+  fs.copyFileSync(srcMobilePath, path.join(wwwDir, 'mobile.html'));
+}
+console.log('[prepare-web] Built www/index.html, www/mobile.html, and www/capacitor-bridge.js');
