@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SKYRC MINI-Z 800HV STUDIO (v6.6)</title>
+  <title>SKYRC MINI-Z 800HV STUDIO (v6.6.1)</title>
   <style>
     :root {
       --bg-0: #06080d;
@@ -1202,7 +1202,7 @@
       <div>
         <div class="brand-title">
           <span>SKYRC MINI-Z 800HV FLEET STUDIO</span>
-          <span class="pill pill-cyan">v6.6</span>
+          <span class="pill pill-cyan">v6.6.1</span>
           <span class="pill pill-green" id="hdrFleetSummary">0 ONLINE / 3 UNITS</span>
         </div>
       </div>
@@ -1314,9 +1314,9 @@
             <span class="mono" style="font-size:11px; color:var(--cyan); font-weight:800;">800HV 賽前一鍵快速預設：</span>
             <button class="btn btn-xs" id="btnPreset_MC_B_NORMAL_CHG" onclick="applyQuickCmdPreset('MC_B_NORMAL_CHG')" title="MC-B Normal Charge：NiMH · Charge 1.50A · Target 1.47V · -ΔV 5mV · Capacity Off · Keep Volt Off · Trickle Off · Timer 60Min（自動存 -C）">MC-B Normal Charge</button>
             <button class="btn btn-xs" id="btnPreset_MC_T_PEAKS_CHG" onclick="applyQuickCmdPreset('MC_T_PEAKS_CHG')" title="MC-T Peaks Charge：NiMH · Charge 1.80A · Target 1.65V · -ΔV 6mV · Capacity Off · Keep Volt Off · Trickle Off · Timer 30Min（自動存 -C）">MC-T Peaks Charge</button>
-            <button class="btn btn-xs" id="btnPreset_MC_D_DISCHARGE" onclick="applyQuickCmdPreset('MC_D_DISCHARGE')" title="MC-D Discharge：NiMH · Discharge 1.00A · D Cut-off 0.90V · D Cut-off Current Off (恆流) · Capacity Off · Timer 90Min（自動存 -D）">MC-D Discharge</button>
+            <button class="btn btn-xs" id="btnPreset_MC_D_DISCHARGE" onclick="applyQuickCmdPreset('MC_D_DISCHARGE')" title="MC-D Discharge：NiMH · Discharge 1.00A · D Cut-off 0.90V · D Cut-off Current Off (恆流) · Capacity Off · Timer Off（自動存 -D）">MC-D Discharge</button>
             <span style="color:var(--border-hi); user-select:none;">|</span>
-            <button class="btn btn-xs btn-purple" id="btnPreset_NEW_FAST_MATCH_CD1" onclick="applyQuickCmdPreset('NEW_FAST_MATCH_CD1')" title="約 75 分鐘一次過完成新電喚醒 + 實戰放電測容：Cycle 先充後放 1 次 (C→D×1) · 1.00A 充 (-ΔV 4mV) · 休 5Min · 1.80A 恆流放至 0.90V · 50°C（分段自動存齊 -C 與 -D 兩筆記錄供配對）">新電極速配對 (C→D×1)</button>
+            <button class="btn btn-xs btn-purple" id="btnPreset_NEW_FAST_MATCH_CD1" onclick="applyQuickCmdPreset('NEW_FAST_MATCH_CD1')" title="約 75 分鐘一次過完成新電喚醒 + 實戰放電測容：Cycle 先充後放 1 次 (C→D×1) · 1.00A 充 (-ΔV 4mV) · 休 5Min · 1.80A 恆流放至 0.90V · Timer Off · 50°C（分段自動存齊 -C 與 -D 兩筆記錄供配對）">新電極速配對 (C→D×1)</button>
             <button class="btn btn-xs" id="btnPreset_NEW_09A_CHG" onclick="applyQuickCmdPreset('NEW_09A_CHG')" title="Step 1：Mode 0 充電 · 0.90A Fixed · 目標 1.65V · -ΔV 5mV · Trickle 0mA · 90Min · 55°C（完成自動存 -C）">新電 0.9A 首充 (-C)</button>
             <button class="btn btn-xs" id="btnPreset_MATCH_10A_DIS" onclick="applyQuickCmdPreset('MATCH_10A_DIS')" title="Step 2：Mode 1 放電 · 1.00A 恆流無降流 · 截止 0.90V · 60°C（完成自動存 -D 供配對）">1.0A 恆流測配放電 (-D)</button>
             <button class="btn btn-xs" id="btnPreset_RACE_12A_PEAK" onclick="applyQuickCmdPreset('RACE_12A_PEAK')" title="Step 3：落場前 35–40 分鐘 · Mode 0 充電 · 1.20A Fixed · 目標 1.65V · -ΔV 4mV · Trickle 0mA · 55°C（微溫落場爆發力最強）">賽前 1.2A 衝頂 (-C)</button>
@@ -1866,7 +1866,7 @@
 
   </main>
 
-  <!-- ==================== PHONE & IPAD TOUCH EDITION SHELL (v6.6) ==================== -->
+  <!-- ==================== PHONE & IPAD TOUCH EDITION SHELL (v6.6.1) ==================== -->
   <div id="touchAppShell" class="touch-shell" aria-label="Phone and iPad Touch Interface">
     <header class="t-header">
       <div class="t-brand">
@@ -1874,7 +1874,7 @@
         <div>
           <div class="t-brand-title">
             <span id="tHdrAppTitle">800HV TOUCH</span>
-            <span class="pill pill-cyan">v6.6</span>
+            <span class="pill pill-cyan">v6.6.1</span>
             <button class="pill pill-green" id="tHdrOnlineBtn" onclick="switchTouchTab('chargers')" style="cursor:pointer; font-size:11px; padding:3px 9px;">0 / 0 ONLINE</button>
           </div>
         </div>
@@ -1917,7 +1917,7 @@
             </button>
             <button class="t-preset-chip" id="tPreset_MC_D_DISCHARGE" onclick="applyQuickCmdPreset('MC_D_DISCHARGE')">
               <span class="p-name">MC-D Discharge</span>
-              <span class="p-sub">1.00A · 0.90V · 90Min</span>
+              <span class="p-sub">1.00A · 0.90V · Timer Off</span>
             </button>
           </div>
 
@@ -2402,6 +2402,7 @@ const LS_KEYS = {
 };
 
 const MAX_UNITS_PER_MODEL = 5;
+const MAX_NC_UNITS_PER_MODEL = 8;
 
 const SLOT_ERR_LABELS = {
   0x00: '',
@@ -2462,7 +2463,7 @@ const MODEL_DEFS = {
     shortTag: 'PRO',
     sku: 'SK-100209',
     slots: 4,
-    maxUnits: MAX_UNITS_PER_MODEL,
+    maxUnits: MAX_NC_UNITS_PER_MODEL,
     minChargeMa: 200,
     maxChargeMa: 3000,
     minDischargeMa: 200,
@@ -2478,7 +2479,7 @@ const MODEL_DEFS = {
     shortTag: 'OCTA',
     sku: 'SK-100228',
     slots: 8,
-    maxUnits: MAX_UNITS_PER_MODEL,
+    maxUnits: MAX_NC_UNITS_PER_MODEL,
     minChargeMa: 200,
     maxChargeMa: 3000,
     minDischargeMa: 200,
@@ -2835,7 +2836,8 @@ const I18N_EXACT = {
   '800HV 賽前一鍵快速預設：': '800HV Race Quick Presets:',
   'MC-B Normal Charge：NiMH · Charge 1.50A · Target 1.47V · -ΔV 5mV · Capacity Off · Keep Volt Off · Trickle Off · Timer 60Min（自動存 -C）': 'MC-B Normal Charge: NiMH · Charge 1.50A · Target 1.47V · -ΔV 5mV · Capacity Off · Keep Volt Off · Trickle Off · Timer 60Min (auto-saves -C)',
   'MC-T Peaks Charge：NiMH · Charge 1.80A · Target 1.65V · -ΔV 6mV · Capacity Off · Keep Volt Off · Trickle Off · Timer 30Min（自動存 -C）': 'MC-T Peaks Charge: NiMH · Charge 1.80A · Target 1.65V · -ΔV 6mV · Capacity Off · Keep Volt Off · Trickle Off · Timer 30Min (auto-saves -C)',
-  'MC-D Discharge：NiMH · Discharge 1.00A · D Cut-off 0.90V · D Cut-off Current Off (恆流) · Capacity Off · Timer 90Min（自動存 -D）': 'MC-D Discharge: NiMH · Discharge 1.00A · D Cut-off 0.90V · D Cut-off Current Off (Constant) · Capacity Off · Timer 90Min (auto-saves -D)',
+  'MC-D Discharge：NiMH · Discharge 1.00A · D Cut-off 0.90V · D Cut-off Current Off (恆流) · Capacity Off · Timer Off（自動存 -D）': 'MC-D Discharge: NiMH · Discharge 1.00A · D Cut-off 0.90V · D Cut-off Current Off (Constant) · Capacity Off · Timer Off (auto-saves -D)',
+  '約 75 分鐘一次過完成新電喚醒 + 實戰放電測容：Cycle 先充後放 1 次 (C→D×1) · 1.00A 充 (-ΔV 4mV) · 休 5Min · 1.80A 恆流放至 0.90V · Timer Off · 50°C（分段自動存齊 -C 與 -D 兩筆記錄供配對）': '~75m 1-step New-Cell Wakeup + Match Discharge: Cycle C→D ×1 · 1.00A Chg (-ΔV 4mV) · 5m Rest · 1.80A Constant Dis to 0.90V · Timer Off · 50°C (auto-saves both -C & -D records)',
   '設為 0 = Off（關閉容量上限保護）；開啟時為 100–10000 mAh': 'Set 0 = Off (disable capacity cut-off); active range: 100–10000 mAh',
   '新電極速配對 (C→D×1)': 'Fast New-Cell Match (C→D×1)',
   '新電 0.9A 首充 (-C)': 'New Cell 0.9A Init (-C)',
@@ -5704,11 +5706,11 @@ const QUICK_CMD_PRESETS = {
     deltaV: '5',
     trickleMa: '0',
     currentMode: 'FIXED',
-    timerMin: '90',
+    timerMin: '0',
     tempCut: '71',
     noLinear: true,
-    summary: '已載入【MC-D Discharge】：NiMH Discharge · 1.00A · D Cut-off 0.90V · D Cut-off Current=Off (恆流) · Capacity=Off · Timer=90Min（自動存 -D）',
-    summaryEn: 'Loaded [MC-D Discharge]: NiMH Discharge · 1.00A · D Cut-off 0.90V · D Cut-off Current=Off (Constant) · Capacity=Off · Timer=90Min (auto-saves -D)'
+    summary: '已載入【MC-D Discharge】：NiMH Discharge · 1.00A · D Cut-off 0.90V · D Cut-off Current=Off (恆流) · Capacity=Off · Timer=Off（自動存 -D）',
+    summaryEn: 'Loaded [MC-D Discharge]: NiMH Discharge · 1.00A · D Cut-off 0.90V · D Cut-off Current=Off (Constant) · Capacity=Off · Timer=Off (auto-saves -D)'
   },
   NEW_FAST_MATCH_CD1: {
     label: '新電極速配對 (C→D×1)',
@@ -5723,11 +5725,11 @@ const QUICK_CMD_PRESETS = {
     deltaV: '4',
     trickleMa: '0',
     currentMode: 'FIXED',
-    timerMin: '90',
+    timerMin: '0',
     tempCut: '50',
     noLinear: true,
-    summary: '已載入【新電極速配對】：Cycle 先充後放 1 次 (C→D×1) · 1.00A 充 (-ΔV=4mV) · 休 5Min · 1.80A 放至 0.90V · 50°C（分段自動存齊 -C 與 -D 兩筆記錄供配對）',
-    summaryEn: 'Loaded [Fast New-Cell Match]: Cycle C→D ×1 · 1.00A Chg (-ΔV=4mV) · 5m Rest · 1.80A Dis to 0.90V · 50°C (auto-saves both -C & -D records for Matcher)'
+    summary: '已載入【新電極速配對】：Cycle 先充後放 1 次 (C→D×1) · 1.00A 充 (-ΔV=4mV) · 休 5Min · 1.80A 放至 0.90V · Timer=Off · 50°C（分段自動存齊 -C 與 -D 兩筆記錄供配對）',
+    summaryEn: 'Loaded [Fast New-Cell Match]: Cycle C→D ×1 · 1.00A Chg (-ΔV=4mV) · 5m Rest · 1.80A Dis to 0.90V · Timer=Off · 50°C (auto-saves both -C & -D records for Matcher)'
   },
   NEW_09A_CHG: {
     label: '新電 0.9A 首充 (-C)',
