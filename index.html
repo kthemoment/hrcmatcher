@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SKYRC MINI-Z 800HV STUDIO (v6.6.1)</title>
+  <title>HRC MINI-Z BATTERIES STUDIO (v6.6.2)</title>
   <style>
     :root {
       --bg-0: #06080d;
@@ -75,7 +75,7 @@
       background: linear-gradient(135deg, rgba(0,229,255,0.22), rgba(0,245,155,0.1));
       border: 1px solid rgba(0,229,255,0.45);
       display: flex; align-items: center; justify-content: center;
-      font-family: var(--mono); font-weight: 800; color: var(--cyan); font-size: 14px;
+      font-family: var(--mono); font-weight: 800; color: var(--cyan); font-size: 11.5px;
     }
     .brand-title {
       font-family: var(--mono);
@@ -571,7 +571,7 @@
       justify-content: center;
       font-family: var(--mono);
       font-weight: 800;
-      font-size: 14px;
+      font-size: 11.5px;
       color: #38bdf8;
       flex-shrink: 0;
     }
@@ -1198,11 +1198,11 @@
   <!-- ==================== TOP TELEMETRY HEADER ==================== -->
   <header class="topbar">
     <div class="brand-wrap">
-      <div class="brand-logo">MZ</div>
+      <div class="brand-logo">HRC</div>
       <div>
         <div class="brand-title">
-          <span>SKYRC MINI-Z 800HV FLEET STUDIO</span>
-          <span class="pill pill-cyan">v6.6.1</span>
+          <span>HRC MINI-Z BATTERIES STUDIO</span>
+          <span class="pill pill-cyan">v6.6.2</span>
           <span class="pill pill-green" id="hdrFleetSummary">0 ONLINE / 3 UNITS</span>
         </div>
       </div>
@@ -1866,15 +1866,15 @@
 
   </main>
 
-  <!-- ==================== PHONE & IPAD TOUCH EDITION SHELL (v6.6.1) ==================== -->
+  <!-- ==================== PHONE & IPAD TOUCH EDITION SHELL (v6.6.2) ==================== -->
   <div id="touchAppShell" class="touch-shell" aria-label="Phone and iPad Touch Interface">
     <header class="t-header">
       <div class="t-brand">
-        <div class="t-logo">MZ</div>
+        <div class="t-logo">HRC</div>
         <div>
           <div class="t-brand-title">
-            <span id="tHdrAppTitle">800HV TOUCH</span>
-            <span class="pill pill-cyan">v6.6.1</span>
+            <span id="tHdrAppTitle">HRC MINI-Z BATTERIES STUDIO</span>
+            <span class="pill pill-cyan">v6.6.2</span>
             <button class="pill pill-green" id="tHdrOnlineBtn" onclick="switchTouchTab('chargers')" style="cursor:pointer; font-size:11px; padding:3px 9px;">0 / 0 ONLINE</button>
           </div>
         </div>
@@ -2371,7 +2371,7 @@
 
 <script>
 /* ============================================================================
- * SKYRC MINI-Z 800HV FLEET STUDIO — v4.0 CELL NAME BUILDER + CHECK +1 AUTO-INCREMENT & MATCHER CURVES
+ * HRC MINI-Z BATTERIES STUDIO — CELL NAME BUILDER + CHECK +1 AUTO-INCREMENT & MATCHER CURVES
  * ----------------------------------------------------------------------------
  * Calibrated against `skyrc-ble-debug-20261201.txt` (273 live `0x9A` frames) & Manual V.12:
  *  1. ZERO AUTO-CHARGE ON CONNECT & CLEAN `0xFE`-ONLY STOP:
@@ -8502,14 +8502,14 @@ function exportPrintablePitSheet() {
     </div>
   `).join('');
 
-  const html = `<!DOCTYPE html><html lang="zh-Hant-HK"><head><meta charset="UTF-8"><title>Mini-Z 800HV Pit Sheet</title>
+  const html = `<!DOCTYPE html><html lang="zh-Hant-HK"><head><meta charset="UTF-8"><title>HRC MINI-Z BATTERIES STUDIO — Pit Sheet</title>
   <style>body{font-family:monospace;padding:20px;color:#111}h1{font-size:18px;border-bottom:2px solid #111;padding-bottom:6px}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.card{border:1.5px solid #222;border-radius:6px;padding:10px;page-break-inside:avoid}
   .hd{display:flex;justify-content:space-between;font-weight:bold;font-size:14px;margin-bottom:4px}.sum{font-size:11px;margin-bottom:6px;color:#333}
   table{width:100%;border-collapse:collapse;font-size:11px}th,td{border-top:1px solid #ccc;padding:3px 4px;text-align:left}
   @media print{.noprint{display:none}}</style></head><body>
   <div class="noprint" style="margin-bottom:10px"><button onclick="window.print()" style="padding:6px 14px;cursor:pointer;font-weight:bold">列印賽場車手卡</button></div>
-  <h1>KYOSHO SPEED HOUSE 800HV — MINI-Z RACE PIT SHEET (${dateTag()})</h1>
+  <h1>HRC MINI-Z BATTERIES STUDIO — RACE PIT SHEET (${dateTag()})</h1>
   <div class="grid">${cards}</div></body></html>`;
 
   downloadText(html, `miniz-800hv-pitsheet-${dateTag()}.html`, 'text/html;charset=utf-8');
@@ -10569,7 +10569,7 @@ function renderTouchLivePane() {
   if (state.units.length === 0) {
     grid.innerHTML = `
       <div class="t-card" style="grid-column:1 / -1; text-align:center; padding:24px 16px;">
-        <div style="font-size:16px; font-weight:800; color:#f1f5f9; margin-bottom:6px;">${tr('歡迎使用 800HV 手機 / iPad 觸控版', 'Welcome to 800HV Phone & iPad Touch Edition')}</div>
+        <div style="font-size:16px; font-weight:800; color:#f1f5f9; margin-bottom:6px;">${tr('歡迎使用 HRC MINI-Z BATTERIES STUDIO 觸控版', 'Welcome to HRC MINI-Z BATTERIES STUDIO')}</div>
         <div style="font-size:13px; color:#94a3b8; margin-bottom:14px;">${tr('請先加入你的叉電器型號，然後點擊「連接 BLE」即可開始大字即時監控與充放電：', 'Tap a charger model below to add it, then connect via Bluetooth:')}</div>
         <div class="t-preset-rail" style="margin-bottom:10px;">
           <button class="t-preset-chip active-sky" onclick="addUnitByModel('NC3000_PRO')">

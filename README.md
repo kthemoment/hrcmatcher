@@ -1,6 +1,6 @@
-# SkyRC Mini-Z 800HV Studio (`hrcmatcher`)
+# HRC MINI-Z BATTERIES STUDIO (`hrcmatcher`)
 
-Single-file WebBLE & Capacitor Android application for SkyRC Mini-Z 800HV battery charging, telemetry logging, and cell matching.
+Single-file WebBLE & Capacitor Android application for Mini-Z NiMH battery charging, telemetry logging, and cell matching (supporting SkyRC NC3000 Pro, NC3000 Octa, and MC5000).
 
 ## Web Version (Desktop Classic, Phone / iPad Touch & BLE Debug Console)
 - **Classic Desktop Edition**: Hosted directly from root [`index.html`](./index.html) (GitHub Pages compatible, zero external runtime dependencies).
@@ -18,7 +18,7 @@ The Android build wraps [`index.html`](./index.html) in Capacitor 8 and injects 
 ### Option A: Download Pre-built APK from GitHub Actions
 1. Open the **Actions** tab in this GitHub repository.
 2. Click the latest **Build Android APK** workflow run.
-3. Download **`SkyRC-800HV-Studio-debug-apk`** from **Artifacts**, unzip it, and install `app-debug.apk` on your Android device.
+3. Download **`HRC-MINI-Z-BATTERIES-STUDIO-debug-apk`** from **Artifacts**, unzip it, and install `app-debug.apk` on your Android device.
 
 ### Option B: Build Locally
 Prerequisites: Node.js 22+, Java 21, and Android SDK (API 36).
