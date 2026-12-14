@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>HRC MINI-Z BATTERIES STUDIO (v6.7.0)</title>
+  <title>HRC MINI-Z BATTERIES STUDIO (v6.7.1)</title>
   <style>
     :root {
       --bg-0: #06080d;
@@ -1202,7 +1202,7 @@
       <div>
         <div class="brand-title">
           <span>HRC MINI-Z BATTERIES STUDIO</span>
-          <span class="pill pill-cyan">v6.7.0</span>
+          <span class="pill pill-cyan">v6.7.1</span>
           <span class="pill pill-green" id="hdrFleetSummary">0 ONLINE / 3 UNITS</span>
         </div>
       </div>
@@ -1720,13 +1720,21 @@
           </div>
 
           <div>
-            <label class="f-lbl">淘汰內阻上限 Max IR (mΩ)</label>
-            <input type="number" class="input" id="filterMaxIr" value="34" step="0.5" oninput="refreshMatcherEligibleCount()" style="width:100%" />
+            <label class="f-lbl">主力門檻 Max IR (mΩ)</label>
+            <input type="number" class="input" id="filterMaxIr" value="34" step="0.5" oninput="refreshMatcherEligibleCount()" style="width:100%" title="主力車組的內阻門檻；超出門檻的已選電池預設仍會在次選按最接近程度配對成組" />
           </div>
 
           <div>
-            <label class="f-lbl">淘汰容量下限 Min (mAh)</label>
-            <input type="number" class="input" id="filterMinCap" value="680" step="10" oninput="refreshMatcherEligibleCount()" style="width:100%" />
+            <label class="f-lbl">主力門檻 Min (mAh)</label>
+            <input type="number" class="input" id="filterMinCap" value="680" step="10" oninput="refreshMatcherEligibleCount()" style="width:100%" title="主力車組的容量門檻；低於門檻的已選電池預設仍會在次選按最接近程度配對成組" />
+          </div>
+
+          <div style="grid-column: span 2;">
+            <label class="f-lbl">其餘 / 超門檻已選電池處理</label>
+            <select id="filterTailMode" onchange="refreshMatcherEligibleCount()" style="width:100%">
+              <option value="MATCH_ALL_CLOSEST" selected>盡量配對全部已選（主力先配 · 其餘/超門檻亦按權重最接近成組）</option>
+              <option value="STRICT_CUTOFF">嚴格淘汰超門檻（只配達標主力電池）</option>
+            </select>
           </div>
 
           <div>
@@ -1896,7 +1904,7 @@
 
   </main>
 
-  <!-- ==================== PHONE & IPAD TOUCH EDITION SHELL (v6.7.0) ==================== -->
+  <!-- ==================== PHONE & IPAD TOUCH EDITION SHELL (v6.7.1) ==================== -->
   <div id="touchAppShell" class="touch-shell" aria-label="Phone and iPad Touch Interface">
     <header class="t-header">
       <div class="t-brand">
@@ -1904,7 +1912,7 @@
         <div>
           <div class="t-brand-title">
             <span id="tHdrAppTitle">HRC MINI-Z BATTERIES STUDIO</span>
-            <span class="pill pill-cyan">v6.7.0</span>
+            <span class="pill pill-cyan">v6.7.1</span>
             <button class="pill pill-green" id="tHdrOnlineBtn" onclick="switchTouchTab('chargers')" style="cursor:pointer; font-size:11px; padding:3px 9px;">0 / 0 ONLINE</button>
           </div>
         </div>
@@ -2347,12 +2355,19 @@
                 <input type="number" id="tWCap" class="t-input" value="30" min="0" max="100" style="width:100%" oninput="syncTouchMatcherField('wCapInput', this.value)" />
               </div>
               <div>
-                <label class="t-lbl">淘汰內阻上限 Max IR (mΩ)</label>
+                <label class="t-lbl">主力門檻 Max IR (mΩ)</label>
                 <input type="number" id="tMaxIr" class="t-input" value="34" step="0.5" style="width:100%" oninput="syncTouchMatcherField('filterMaxIr', this.value)" />
               </div>
               <div>
-                <label class="t-lbl">淘汰容量下限 Min (mAh)</label>
+                <label class="t-lbl">主力門檻 Min (mAh)</label>
                 <input type="number" id="tMinCap" class="t-input" value="680" step="10" style="width:100%" oninput="syncTouchMatcherField('filterMinCap', this.value)" />
+              </div>
+              <div style="grid-column: 1 / -1;">
+                <label class="t-lbl">其餘 / 超門檻已選電池處理</label>
+                <select id="tTailMode" style="width:100%" onchange="syncTouchMatcherField('filterTailMode', this.value)">
+                  <option value="MATCH_ALL_CLOSEST" selected>盡量配對全部已選（主力先配 · 其餘最接近成組）</option>
+                  <option value="STRICT_CUTOFF">嚴格淘汰超門檻（只配達標主力）</option>
+                </select>
               </div>
               <div>
                 <label class="t-lbl">已鎖定車組處理</label>
@@ -3190,6 +3205,15 @@ const I18N_EXACT = {
   '容量 mAh 權重 (%)': 'Cap Weight (%)',
   '淘汰內阻上限 Max IR (mΩ)': 'Max IR Cutoff (mΩ)',
   '淘汰容量下限 Min (mAh)': 'Min Cap Cutoff (mAh)',
+  '主力門檻 Max IR (mΩ)': 'Elite Pack Max IR (mΩ)',
+  '主力門檻 Min (mAh)': 'Elite Pack Min Cap (mAh)',
+  '主力車組的內阻門檻；超出門檻的已選電池預設仍會在次選按最接近程度配對成組': 'Elite pack IR threshold; ticked cells above this are still closest-matched in secondary sets by default',
+  '主力車組的容量門檻；低於門檻的已選電池預設仍會在次選按最接近程度配對成組': 'Elite pack capacity threshold; ticked cells below this are still closest-matched in secondary sets by default',
+  '其餘 / 超門檻已選電池處理': 'Remaining / Over-Cutoff Ticked Cells',
+  '盡量配對全部已選（主力先配 · 其餘/超門檻亦按權重最接近成組）': 'Match All Ticked Cells (Elite First · Closest-Match All Remaining)',
+  '盡量配對全部已選（主力先配 · 其餘最接近成組）': 'Match All Ticked (Elite First · Closest-Match Remaining)',
+  '嚴格淘汰超門檻（只配達標主力電池）': 'Strict Cutoff (Match Qualified Elite Only)',
+  '嚴格淘汰超門檻（只配達標主力）': 'Strict Cutoff (Qualified Only)',
   '已鎖定車組處理': 'Locked Packs Mode',
   '排除已鎖定電池 (只配散電)': 'Exclude Locked Cells',
   '連同已鎖定電池重新洗牌': 'Re-Shuffle Including Locked',
@@ -8712,7 +8736,7 @@ function updateMatcherWeightSumBadge() {
 }
 
 function onMatcherWeightInput() {
-  updateMatcherWeightSumBadge();
+  refreshMatcherEligibleCount();
   if (typeof syncClassicToTouchControls === 'function') syncClassicToTouchControls();
 }
 
@@ -8823,73 +8847,165 @@ function buildMergedCandidateFromGroup(g, useChargeAsPrimary = false) {
   };
 }
 
-function getMatcherCandidatePool() {
+function collectMatcherPools() {
   const maxIr = parseFloat(document.getElementById('filterMaxIr')?.value) || 999;
   const minCap = parseFloat(document.getElementById('filterMinCap')?.value) || 0;
   const excludeLocked = (document.getElementById('filterExcludeLocked')?.value || 'YES') === 'YES';
   const packSize = parseInt(document.getElementById('matchPackSize')?.value, 10) || 4;
   const kindMode = document.getElementById('matchRecordKindFilter')?.value || 'MERGE_CD';
+  const tailMode = document.getElementById('filterTailMode')?.value || 'MATCH_ALL_CLOSEST';
+  const { rawIr } = readMatcherWeights();
 
   const groups = buildUnifiedPhysicalCellMap(true);
-  const dMergedPool = [];
-  const bothOnlyPool = [];
-  const cMergedPool = [];
+  const dRaw = [];
+  const bothRaw = [];
+  const cRaw = [];
+  const cOnlyRaw = [];
+  const dOnlyRaw = [];
+  const measuredIrs = [];
 
   for (const g of groups.values()) {
     if (excludeLocked && g.assignedPack) continue;
 
     if (g.recD) {
       const candD = buildMergedCandidateFromGroup(g, false);
-      if (candD && candD.ir !== null && candD.ir > 0 && candD.ir <= maxIr && candD.capacity >= minCap) {
-        dMergedPool.push(candD);
-        if (g.recC) bothOnlyPool.push(candD);
+      if (candD && Number(candD.capacity) > 0) {
+        dRaw.push(candD);
+        if (candD.ir !== null && candD.ir !== undefined && Number(candD.ir) > 0) measuredIrs.push(Number(candD.ir));
+        if (g.recC) bothRaw.push(candD);
+        else dOnlyRaw.push(candD);
       }
     }
     if (g.recC) {
       const candC = buildMergedCandidateFromGroup(g, true);
-      if (candC && candC.ir !== null && candC.ir > 0 && candC.ir <= maxIr && candC.capacity >= minCap) {
-        cMergedPool.push(candC);
+      if (candC && Number(candC.capacity) > 0) {
+        cRaw.push(candC);
+        if (candC.ir !== null && candC.ir !== undefined && Number(candC.ir) > 0) measuredIrs.push(Number(candC.ir));
+        if (!g.recD) cOnlyRaw.push(candC);
       }
     }
   }
 
-  if (kindMode === 'ONLY_C') return cMergedPool;
-  if (kindMode === 'BOTH_CD') return bothOnlyPool;
-  if (kindMode === 'ONLY_D') return dMergedPool;
-
-  // Default `MERGE_CD`:
-  // Prioritize unified physical cells with `-D` (automatically merged with `-C` if present in either C->D or D->C order);
-  // if user hasn't run `-D` yet (< packSize) and has >= packSize `-C` cells, seamlessly fall back to `-C`!
-  if (dMergedPool.length >= packSize || cMergedPool.length < packSize) {
-    return dMergedPool;
+  let fallbackIr = 20.0;
+  if (measuredIrs.length > 0) {
+    const sortedIrs = measuredIrs.slice().sort((a, b) => a - b);
+    fallbackIr = +sortedIrs[Math.floor(sortedIrs.length / 2)].toFixed(1);
   }
-  return cMergedPool;
+
+  function splitByCutoff(rawList) {
+    const qualified = [];
+    const overflow = [];
+    for (const orig of rawList) {
+      const hasIr = orig.ir !== null && orig.ir !== undefined && Number(orig.ir) > 0;
+      const irVal = hasIr ? Number(orig.ir) : fallbackIr;
+      const overIr = hasIr ? (irVal > maxIr) : (rawIr > 0);
+      const underCap = Number(orig.capacity) < minCap;
+      const beyond = overIr || underCap;
+      const cand = {
+        ...orig,
+        ir: irVal,
+        _missingIr: !hasIr,
+        _overIr: overIr && hasIr,
+        _underCap: underCap,
+        _beyondCutoff: beyond
+      };
+      if (!beyond) qualified.push(cand);
+      else overflow.push(cand);
+    }
+    return { qualified, overflow, all: qualified.concat(overflow) };
+  }
+
+  let primary = { qualified: [], overflow: [], all: [] };
+  let cOnlyExtraPool = [];
+  let dOnlyExtraPool = [];
+
+  if (kindMode === 'ONLY_C') {
+    primary = splitByCutoff(cRaw);
+  } else if (kindMode === 'BOTH_CD') {
+    primary = splitByCutoff(bothRaw);
+  } else if (kindMode === 'ONLY_D') {
+    primary = splitByCutoff(dRaw);
+  } else {
+    // Default `MERGE_CD`:
+    const dSplit = splitByCutoff(dRaw);
+    const cSplit = splitByCutoff(cRaw);
+    if (tailMode === 'STRICT_CUTOFF') {
+      primary = (dSplit.qualified.length >= packSize || cSplit.qualified.length < packSize) ? dSplit : cSplit;
+    } else {
+      if (dSplit.all.length >= packSize || cSplit.all.length < packSize) {
+        primary = dSplit;
+        cOnlyExtraPool = splitByCutoff(cOnlyRaw).all;
+      } else {
+        primary = cSplit;
+        dOnlyExtraPool = splitByCutoff(dOnlyRaw).all;
+      }
+    }
+  }
+
+  return {
+    tailMode,
+    maxIr,
+    minCap,
+    packSize,
+    kindMode,
+    qualifiedPool: primary.qualified,
+    overflowPool: primary.overflow,
+    primaryAllPool: primary.all,
+    cOnlyExtraPool,
+    dOnlyExtraPool,
+    strictDroppedCount: primary.overflow.length
+  };
+}
+
+function getMatcherCandidatePool() {
+  const pools = collectMatcherPools();
+  if (pools.tailMode === 'STRICT_CUTOFF') {
+    return pools.qualifiedPool;
+  }
+  return pools.primaryAllPool.concat(pools.cOnlyExtraPool, pools.dOnlyExtraPool);
 }
 
 function refreshMatcherEligibleCount() {
-  const pool = getMatcherCandidatePool();
-  const pSize = parseInt(document.getElementById('matchPackSize')?.value, 10) || 4;
-  const kindMode = document.getElementById('matchRecordKindFilter')?.value || 'MERGE_CD';
-  const bothCnt = pool.filter(c => c._hasBothCD).length;
-  const usedChgFallback = pool.length > 0 && pool[0]._usedChargeFallback && kindMode === 'MERGE_CD';
+  const pools = collectMatcherPools();
+  const pSize = pools.packSize;
+  const kindMode = pools.kindMode;
+  const isMatchAll = pools.tailMode !== 'STRICT_CUTOFF';
+  const activePool = isMatchAll
+    ? pools.primaryAllPool.concat(pools.cOnlyExtraPool, pools.dOnlyExtraPool)
+    : pools.qualifiedPool;
+  const totalPacks = isMatchAll
+    ? (Math.floor(pools.primaryAllPool.length / pSize) + Math.floor(pools.cOnlyExtraPool.length / pSize))
+    : Math.floor(pools.qualifiedPool.length / pSize);
+
+  const bothCnt = activePool.filter(c => c._hasBothCD).length;
+  const usedChgFallback = pools.primaryAllPool.length > 0 && pools.primaryAllPool[0]._usedChargeFallback && kindMode === 'MERGE_CD';
+  const tailCnt = pools.overflowPool.length + pools.cOnlyExtraPool.length;
+  const splitNoteZh = isMatchAll
+    ? (tailCnt > 0 ? ` · 主力${pools.qualifiedPool.length}+其餘${tailCnt}` : '')
+    : (pools.strictDroppedCount > 0 ? ` · 淘汰${pools.strictDroppedCount}` : '');
+  const splitNoteEn = isMatchAll
+    ? (tailCnt > 0 ? ` · ${pools.qualifiedPool.length} Elite + ${tailCnt} Tail` : '')
+    : (pools.strictDroppedCount > 0 ? ` · ${pools.strictDroppedCount} Cut` : '');
+
   const kindTag = state.lang === 'en'
     ? (kindMode === 'MERGE_CD'
         ? (usedChgFallback ? 'Merged · -C Fallback' : `Merged${bothCnt > 0 ? ' · ' + bothCnt + ' C+D' : ''}`)
-        : (kindMode === 'BOTH_CD' ? 'Both C+D' : (kindMode === 'ONLY_C' ? '-C Only' : '-D Only')))
+        : (kindMode === 'BOTH_CD' ? 'Both C+D' : (kindMode === 'ONLY_C' ? '-C Only' : '-D Only'))) + splitNoteEn
     : (kindMode === 'MERGE_CD'
         ? (usedChgFallback ? '同電合一 · 暫以-C初篩' : `同電合一${bothCnt > 0 ? ' · ' + bothCnt + '粒齊C+D' : ''}`)
-        : (kindMode === 'BOTH_CD' ? '齊備C+D' : (kindMode === 'ONLY_C' ? '只用-C' : '放電-D')));
+        : (kindMode === 'BOTH_CD' ? '齊備C+D' : (kindMode === 'ONLY_C' ? '只用-C' : '放電-D'))) + splitNoteZh;
+
   const badge = document.getElementById('matcherPoolBadge');
   if (badge) {
     badge.textContent = state.lang === 'en'
-      ? `${pool.length} Cells (${kindTag}) → ${Math.floor(pool.length / pSize)} Packs`
-      : `${pool.length} 粒實體電 (${kindTag}) → 可配 ${Math.floor(pool.length / pSize)} 組`;
+      ? `${activePool.length} Cells (${kindTag}) → ${totalPacks} Packs`
+      : `${activePool.length} 粒已選 (${kindTag}) → 可配 ${totalPacks} 組`;
   }
   const tBadge = document.getElementById('tMatcherPoolBadge');
   if (tBadge) {
     tBadge.textContent = state.lang === 'en'
-      ? `${pool.length} Cells → ${Math.floor(pool.length / pSize)} Packs`
-      : `${pool.length} 粒候選 → ${Math.floor(pool.length / pSize)} 組`;
+      ? `${activePool.length} Cells → ${totalPacks} Packs`
+      : `${activePool.length} 粒已選 → ${totalPacks} 組`;
   }
   const lockedPacks = new Set(state.vault.map(c => c.assignedPack).filter(Boolean));
   const pkBadge = document.getElementById('badgePackCount');
@@ -8902,11 +9018,78 @@ function refreshMatcherEligibleCount() {
   updateMatcherWeightSumBadge();
 }
 
+function buildLeftoverSummaryHtml(leftovers, isTouch = false) {
+  if (!leftovers || !leftovers.length) return '';
+  const pSize = parseInt(document.getElementById('matchPackSize')?.value, 10) || 4;
+  const pools = collectMatcherPools();
+  const needMore = Math.max(1, pSize - (leftovers.length % pSize || pSize));
+  const isStrict = pools.tailMode === 'STRICT_CUTOFF' && pools.strictDroppedCount > 0;
+
+  let statsLine = '';
+  if (leftovers.length >= 2 && leftovers.length < pSize) {
+    const measIrs = leftovers.filter(c => !c._missingIr).map(c => c.ir);
+    const caps = leftovers.map(c => c.capacity);
+    const v8s = leftovers.map(c => resolveCellV8m(c));
+    const dIrStr = measIrs.length >= 2 ? `${(Math.max(...measIrs) - Math.min(...measIrs)).toFixed(1)}mΩ` : '--';
+    const dCap = Math.max(...caps) - Math.min(...caps);
+    const dMv8 = Math.round((Math.max(...v8s) - Math.min(...v8s)) * 1000);
+    const avgIrStr = measIrs.length ? `${(measIrs.reduce((a, b) => a + b, 0) / measIrs.length).toFixed(1)}mΩ` : '--';
+    const avgCap = Math.round(caps.reduce((a, b) => a + b, 0) / caps.length);
+    const avgV8 = (v8s.reduce((a, b) => a + b, 0) / v8s.length).toFixed(3);
+    statsLine = `<div class="mono" style="font-size:${isTouch ? '11.5px' : '11px'}; color:${isTouch ? '#94a3b8' : 'var(--text-1)'}; margin-bottom:7px;">` +
+      tr(
+        `此 ${leftovers.length} 粒目前互差：ΔIR <b>${dIrStr}</b> · ΔCap <b>${dCap}mAh</b> · Δ8m <b>${dMv8}mV</b> ｜ 建議再補 <b>${needMore}</b> 粒約 <span style="color:var(--cyan)">${avgIrStr} / ${avgCap}mAh / 8m:${avgV8}V</span> 即可多湊 1 組`,
+        `Current spread: ΔIR <b>${dIrStr}</b> · ΔCap <b>${dCap}mAh</b> · Δ8m <b>${dMv8}mV</b> ｜ Add <b>${needMore}</b> more cell(s) near <span style="color:var(--cyan)">${avgIrStr} / ${avgCap}mAh / 8m:${avgV8}V</span> to complete +1 pack`
+      ) +
+      `</div>`;
+  } else if (leftovers.length === 1) {
+    const c0 = leftovers[0];
+    const ir0 = c0._missingIr ? tr('待測', 'N/A') : `${c0.ir}mΩ`;
+    statsLine = `<div class="mono" style="font-size:${isTouch ? '11.5px' : '11px'}; color:${isTouch ? '#94a3b8' : 'var(--text-1)'}; margin-bottom:7px;">` +
+      tr(
+        `已將偏離最大的單數電池留作後備；再補 <b>${pSize - 1}</b> 粒約 <span style="color:var(--cyan)">${ir0} / ${c0.capacity}mAh / 8m:${resolveCellV8m(c0).toFixed(3)}V</span> 即可多湊 1 組`,
+        `Outlier cell held as spare; add <b>${pSize - 1}</b> more cell(s) near <span style="color:var(--cyan)">${ir0} / ${c0.capacity}mAh / 8m:${resolveCellV8m(c0).toFixed(3)}V</span> to complete +1 pack`
+      ) +
+      `</div>`;
+  }
+
+  const strictHint = isStrict
+    ? `<div class="mono" style="font-size:${isTouch ? '11.5px' : '11px'}; color:var(--rose); margin-top:6px;">` +
+      tr(
+        `提示：另有 ${pools.strictDroppedCount} 粒已選電池因超出門檻被嚴格淘汰；如想連同超門檻電池一併按最接近配對，請將「其餘 / 超門檻已選電池處理」改為「盡量配對全部已選」。`,
+        `Tip: ${pools.strictDroppedCount} ticked cell(s) were excluded by Strict Cutoff. Switch to "Match All Ticked Cells" to closest-match them too.`
+      ) +
+      `</div>`
+    : '';
+
+  const pillsHtml = leftovers.map(c => {
+    const irTxt = c._missingIr ? tr('IR待測', 'IR N/A') : `${c.ir}mΩ`;
+    const srcTxt = c._sourceTag === 'C' ? ' [-C]' : '';
+    return isTouch
+      ? `<span class="pill" style="font-size:12px; padding:4px 10px;">${esc(c.cellId)}${srcTxt} (${irTxt} · ${c.capacity}mAh · 8m:${resolveCellV8m(c).toFixed(3)}V)</span>`
+      : `<span class="pill">${esc(c.cellId)}${srcTxt} (${irTxt} / ${c.capacity}mAh / 8m:${resolveCellV8m(c).toFixed(3)}V)</span>`;
+  }).join('');
+
+  return `<div class="mono" style="font-size:${isTouch ? '13px' : '11.5px'}; font-weight:${isTouch ? '800' : '700'}; color:${isTouch ? '#fbbf24' : 'var(--amber)'}; margin-bottom:5px;">` +
+    tr(
+      `未湊滿 ${pSize} 粒尾數 / 後備電池（餘 ${leftovers.length} 粒 · 差 ${needMore} 粒成組）：`,
+      `Unpaired Odd Remainder / Spare Cells (${leftovers.length} left · need ${needMore} more for a pack):`
+    ) +
+    `</div>` +
+    statsLine +
+    `<div class="flex-row" style="${isTouch ? 'gap:7px;' : ''}">${pillsHtml}</div>` +
+    strictHint;
+}
+
 function runMiniZMatcher() {
   const strategy = document.getElementById('matchStrategy').value;
   const packSize = parseInt(document.getElementById('matchPackSize').value, 10) || 4;
-  const kindMode = document.getElementById('matchRecordKindFilter')?.value || 'ONLY_D';
-  const pool = getMatcherCandidatePool();
+  const kindMode = document.getElementById('matchRecordKindFilter')?.value || 'MERGE_CD';
+  const pools = collectMatcherPools();
+  const isMatchAll = pools.tailMode !== 'STRICT_CUTOFF';
+  const pool = isMatchAll
+    ? pools.primaryAllPool.concat(pools.cOnlyExtraPool, pools.dOnlyExtraPool)
+    : pools.qualifiedPool;
 
   updateMatcherWeightSumBadge();
   const { rawIr, rawV3m, rawV8m, rawVFull, rawCap, rawSum } = readMatcherWeights();
@@ -8937,21 +9120,26 @@ function runMiniZMatcher() {
   ].filter(Boolean);
   const vBasisLabel = vBasisParts.length > 0 ? vBasisParts.join('+') : '8m';
 
-  const numPacks = Math.floor(pool.length / packSize);
+  const nPrimaryPossible = isMatchAll
+    ? Math.floor(pools.primaryAllPool.length / packSize)
+    : Math.floor(pools.qualifiedPool.length / packSize);
+  const nCExtraPossible = isMatchAll ? Math.floor(pools.cOnlyExtraPool.length / packSize) : 0;
 
-  if (numPacks < 1) {
+  if (nPrimaryPossible + nCExtraPossible < 1) {
     state.lastMatchedPacks = [];
     state.lastLeftovers = pool;
-    const hint = kindMode === 'BOTH_CD'
+    const strictDropHint = (!isMatchAll && pools.strictDroppedCount > 0)
+      ? tr(`（另有 ${pools.strictDroppedCount} 粒已選電池超出門檻被淘汰，改選「盡量配對全部已選」即可按最接近配對成組）`, ` (${pools.strictDroppedCount} ticked cells were cut by threshold; switch to "Match All Ticked Cells" to pair them)`)
+      : '';
+    const hint = strictDropHint || (kindMode === 'BOTH_CD'
       ? tr('（目前選了「必須同時齊備 -C 與 -D」，可改選「同電芯 -C/-D 自動合一」即可混合單記錄與雙記錄配對）', '(Currently set to Require Both -C & -D; switch to Auto-Unify -C/-D)')
-      : (kindMode === 'ONLY_D' ? tr('（目前選了「只配已有 -D 放電記錄」，可改選「同電芯 -C/-D 自動合一」）', '(Currently set to -D Only; switch to Auto-Unify -C/-D)') : '');
+      : (kindMode === 'ONLY_D' ? tr('（目前選了「只配已有 -D 放電記錄」，可改選「同電芯 -C/-D 自動合一」）', '(Currently set to -D Only; switch to Auto-Unify -C/-D)') : ''));
     const errHtml = state.lang === 'en'
       ? `<span style="color:var(--rose)">Only ${pool.length} eligible cells found — need at least ${packSize} cells per pack ${hint}.</span>`
-      : `<span style="color:var(--rose)">符合條件的候選電池僅有 ${pool.length} 粒，不足以組成 ${packSize} 顆車電組 ${hint}。</span>`;
+      : `<span style="color:var(--rose)">目前候選電池僅有 ${pool.length} 粒，不足以組成 ${packSize} 顆車電組 ${hint}。</span>`;
     sumLine.innerHTML = errHtml;
     if (tSumLine) tSumLine.innerHTML = errHtml;
-    container.innerHTML = '';
-    if (typeof renderTouchMatcherPane === 'function') renderTouchMatcherPane();
+    renderMatchedPacksCards();
     drawPackOverlayCanvas();
     drawPackScatterCanvas();
     return;
@@ -8960,70 +9148,63 @@ function runMiniZMatcher() {
   const getV3 = (c) => resolveCellV3m(c);
   const getV8 = (c) => resolveCellV8m(c);
   const getVf = (c) => Number(c.vAvg || resolveCellV8m(c) || resolveCellV3m(c) || 0);
-  const mean = (arr, fn) => arr.reduce((s, x) => s + fn(x), 0) / arr.length;
-  const std  = (arr, fn, m) => Math.sqrt(arr.reduce((s, x) => s + Math.pow(fn(x) - m, 2), 0) / arr.length) || 1;
+  const mean = (arr, fn) => arr.reduce((s, x) => s + fn(x), 0) / Math.max(1, arr.length);
+  const std  = (arr, fn, m) => Math.sqrt(arr.reduce((s, x) => s + Math.pow(fn(x) - m, 2), 0) / Math.max(1, arr.length)) || 1;
 
-  const mIr = mean(pool, c => c.ir),       sIr = std(pool, c => c.ir, mIr);
-  const mV3 = mean(pool, getV3),           sV3 = std(pool, getV3, mV3);
-  const mV8 = mean(pool, getV8),           sV8 = std(pool, getV8, mV8);
-  const mVf = mean(pool, getVf),           sVf = std(pool, getVf, mVf);
-  const mC  = mean(pool, c => c.capacity), sC  = std(pool, c => c.capacity, mC);
+  function scoreSubPool(subPool) {
+    if (!subPool.length) return [];
+    const mIr = mean(subPool, c => c.ir),       sIr = std(subPool, c => c.ir, mIr);
+    const mV3 = mean(subPool, getV3),           sV3 = std(subPool, getV3, mV3);
+    const mV8 = mean(subPool, getV8),           sV8 = std(subPool, getV8, mV8);
+    const mVf = mean(subPool, getVf),           sVf = std(subPool, getVf, mVf);
+    const mC  = mean(subPool, c => c.capacity), sC  = std(subPool, c => c.capacity, mC);
 
-  const scored = pool.map(c => {
-    const v3 = getV3(c);
-    const v8 = getV8(c);
-    const vf = getVf(c);
-    const zIr = (c.ir - mIr) / sIr;
-    const zV3 = (v3 - mV3) / sV3;
-    const zV8 = (v8 - mV8) / sV8;
-    const zVf = (vf - mVf) / sVf;
-    const zC  = (c.capacity - mC) / sC;
+    const list = subPool.map(c => {
+      const v3 = getV3(c);
+      const v8 = getV8(c);
+      const vf = getVf(c);
+      const zIr = (c.ir - mIr) / sIr;
+      const zV3 = (v3 - mV3) / sV3;
+      const zV8 = (v8 - mV8) / sV8;
+      const zVf = (vf - mVf) / sVf;
+      const zC  = (c.capacity - mC) / sC;
 
-    const vMetric = wVTotal > 0
-      ? ((wV3m * v3) + (wV8m * v8) + (wVFull * vf)) / wVTotal
-      : v8;
+      const vMetric = wVTotal > 0
+        ? ((wV3m * v3) + (wV8m * v8) + (wVFull * vf)) / wVTotal
+        : v8;
 
-    // Scale paired C+D bonus by (wIr + wCap) so setting IR=0% & Cap=0% keeps pure-voltage sorting strictly 100% pure!
-    let cdBonus = 0;
-    const cdScale = Math.min(1, (wIr + wCap) * 1.5);
-    if (cdScale > 0 && c._hasBothCD && !c._usedChargeFallback && c._pairedChargeCap && c._pairedChargeCap > 100) {
-      const eff = Math.min(1.02, c.capacity / c._pairedChargeCap);
-      cdBonus += (eff - 0.92) * 1.2 * cdScale;
-      if (c._dualIrDiff !== null && c._dualIrDiff <= 2.0) cdBonus += 0.08 * cdScale;
-    }
+      // Scale paired C+D bonus by (wIr + wCap) so setting IR=0% & Cap=0% keeps pure-voltage sorting strictly 100% pure!
+      let cdBonus = 0;
+      const cdScale = Math.min(1, (wIr + wCap) * 1.5);
+      if (cdScale > 0 && c._hasBothCD && !c._usedChargeFallback && c._pairedChargeCap && c._pairedChargeCap > 100) {
+        const eff = Math.min(1.02, c.capacity / c._pairedChargeCap);
+        cdBonus += (eff - 0.92) * 1.2 * cdScale;
+        if (c._dualIrDiff !== null && c._dualIrDiff <= 2.0) cdBonus += 0.08 * cdScale;
+      }
 
-    const zVoltWeighted = (zV3 * wV3m) + (zV8 * wV8m) + (zVf * wVFull);
-    const rcpVoltPenalty = (Math.abs(v3 - 1.240) * wV3m) + (Math.abs(v8 - 1.232) * wV8m) + (Math.abs(vf - 1.228) * wVFull);
-    const perf = strategy === 'RCP_SMOOTH'
-      ? (-rcpVoltPenalty * 35) - (zIr * wIr) + (zC * wCap * 0.6) + cdBonus
-      : (-zIr * wIr) + zVoltWeighted + (zC * wCap) + cdBonus;
+      const zVoltWeighted = (zV3 * wV3m) + (zV8 * wV8m) + (zVf * wVFull);
+      const rcpVoltPenalty = (Math.abs(v3 - 1.240) * wV3m) + (Math.abs(v8 - 1.232) * wV8m) + (Math.abs(vf - 1.228) * wVFull);
+      const perf = strategy === 'RCP_SMOOTH'
+        ? (-rcpVoltPenalty * 35) - (zIr * wIr) + (zC * wCap * 0.6) + cdBonus
+        : (-zIr * wIr) + zVoltWeighted + (zC * wCap) + cdBonus;
 
-    return { cell: c, v3, v8, vf, zIr, zV3, zV8, zVf, zC, vMetric, perf };
-  });
-
-  // Stage 1 Sorting:
-  // - TURBOMATCH_BUCKET (when Capacity weight > 0%): Bucket first by 22mAh Runtime/Capacity band, then rank by weighted `perf`!
-  // - If Capacity weight is explicitly 0% (excluded) or other strategy: Rank strictly by weighted `perf`!
-  if (strategy === 'TURBOMATCH_BUCKET' && wCap > 0) {
-    scored.sort((a, b) => {
-      const bandA = Math.round(a.cell.capacity / 22);
-      const bandB = Math.round(b.cell.capacity / 22);
-      if (bandA !== bandB) return bandB - bandA;
-      return b.perf - a.perf;
+      return { cell: c, v3, v8, vf, zIr, zV3, zV8, zVf, zC, vMetric, perf };
     });
-  } else {
-    scored.sort((a, b) => b.perf - a.perf);
+
+    if (strategy === 'TURBOMATCH_BUCKET' && wCap > 0) {
+      list.sort((a, b) => {
+        const bandA = Math.round(a.cell.capacity / 22);
+        const bandB = Math.round(b.cell.capacity / 22);
+        if (bandA !== bandB) return bandB - bandA;
+        return b.perf - a.perf;
+      });
+    } else {
+      list.sort((a, b) => b.perf - a.perf);
+    }
+    return list;
   }
 
-  const active = scored.slice(0, numPacks * packSize);
-  const leftovers = scored.slice(numPacks * packSize).map(x => x.cell);
-
-  const groups = [];
-  for (let i = 0; i < numPacks; i++) {
-    groups.push(active.slice(i * packSize, (i + 1) * packSize));
-  }
-
-  function groupSpreadCost(grp) {
+  function groupSpreadCost(grp, strictReversalGuard = true) {
     const irs = grp.map(x => x.cell.ir);
     const v3s = grp.map(x => x.v3 * 1000);
     const v8s = grp.map(x => x.v8 * 1000);
@@ -9034,8 +9215,8 @@ function runMiniZMatcher() {
     const dMv8 = Math.max(...v8s) - Math.min(...v8s);
     const dMvf = Math.max(...vfs) - Math.min(...vfs);
     const dCap = Math.max(...cs) - Math.min(...cs);
-    // Hard knee penalty in TURBOMATCH_BUCKET & A_MAIN_8M when ΔCap > 20mAh (only when Capacity factor is selected: wCap > 0)
-    const reversalGuard = wCap > 0 && (strategy === 'TURBOMATCH_BUCKET' || strategy === 'A_MAIN_8M') && dCap > 20
+
+    const reversalGuard = strictReversalGuard && wCap > 0 && (strategy === 'TURBOMATCH_BUCKET' || strategy === 'A_MAIN_8M') && dCap > 20
       ? Math.pow((dCap - 20) / 8.0, 2) * 1.6 * Math.min(1, wCap * 2.5)
       : 0;
     return Math.pow(dIr / 1.6, 2) * wIr
@@ -9046,36 +9227,316 @@ function runMiniZMatcher() {
       + reversalGuard;
   }
 
-  if (numPacks > 1) {
-    const maxBandGap = strategy === 'TQ_QUAL_3M' ? 1 : (strategy === 'TURBOMATCH_BUCKET' || strategy === 'A_MAIN_8M' ? 2 : numPacks);
-    for (let pass = 0; pass < 26; pass++) {
-      let improved = false;
-      for (let p1 = 0; p1 < numPacks; p1++) {
-        for (let p2 = p1 + 1; p2 < numPacks && (p2 - p1) <= maxBandGap; p2++) {
-          const g1 = groups[p1], g2 = groups[p2];
-          const base = groupSpreadCost(g1) + groupSpreadCost(g2);
-          let bestDelta = -1e-6, bestPair = null;
+  function pairWeightedDistSq(a, b) {
+    return Math.pow((a.cell.ir - b.cell.ir) / 1.6, 2) * wIr
+      + Math.pow(((a.v3 - b.v3) * 1000) / 7.5, 2) * wV3m
+      + Math.pow(((a.v8 - b.v8) * 1000) / 7.5, 2) * wV8m
+      + Math.pow(((a.vf - b.vf) * 1000) / 7.5, 2) * wVFull
+      + Math.pow((a.cell.capacity - b.cell.capacity) / 14.0, 2) * wCap;
+  }
 
-          for (let i = 0; i < packSize; i++) {
-            for (let j = 0; j < packSize; j++) {
-              const tmp = g1[i]; g1[i] = g2[j]; g2[j] = tmp;
-              const delta = (groupSpreadCost(g1) + groupSpreadCost(g2)) - base;
-              if (delta < bestDelta) { bestDelta = delta; bestPair = [i, j]; }
-              g2[j] = g1[i]; g1[i] = tmp;
+  // Exact C(n, pSize) combination search for small pools (e.g. 5..7 cells -> at most C(7,4)=35 subsets)
+  function pickBestSubsetFromSmallPool(items, pSize, evalFn) {
+    if (items.length <= pSize) return { chosen: items.slice(), rem: [] };
+    let bestCost = Infinity;
+    let bestIdxArr = null;
+    const cur = [];
+    function dfs(start) {
+      if (cur.length === pSize) {
+        const sub = cur.map(i => items[i]);
+        const c = evalFn(sub);
+        if (c < bestCost - 1e-9) {
+          bestCost = c;
+          bestIdxArr = cur.slice();
+        }
+        return;
+      }
+      const need = pSize - cur.length;
+      for (let i = start; i <= items.length - need; i++) {
+        cur.push(i);
+        dfs(i + 1);
+        cur.pop();
+      }
+    }
+    dfs(0);
+    const chosenSet = new Set(bestIdxArr || [0, 1, 2, 3].slice(0, pSize));
+    return {
+      chosen: items.filter((_, idx) => chosenSet.has(idx)),
+      rem: items.filter((_, idx) => !chosenSet.has(idx))
+    };
+  }
+
+  // Exhaustive Closest-Match Multi-Pack Optimizer (Nearest-Neighbor Quartet Seeding + Exact Tail Quartet + Full 2-Opt + Outlier Spare-Swap)
+  function buildClosestMatchGroups(scoredItems, pSize, strictReversal = false) {
+    const costFn = (g) => groupSpreadCost(g, strictReversal);
+    const rem = scoredItems.slice();
+    const groups = [];
+
+    while (rem.length > pSize + 3) {
+      const step = rem.length > 48 ? Math.max(1, Math.floor(rem.length / 32)) : 1;
+      let bestQuartetIdx = null;
+      let bestQuartetCost = Infinity;
+
+      for (let s = 0; s < rem.length; s += step) {
+        const anchor = rem[s];
+        const dists = rem.map((cand, idx) => ({ idx, d: idx === s ? -1 : pairWeightedDistSq(anchor, cand) }));
+        dists.sort((a, b) => a.d - b.d);
+        const qIdx = dists.slice(0, pSize).map(x => x.idx);
+        const qGrp = qIdx.map(idx => rem[idx]);
+        const c = costFn(qGrp) - (qGrp.reduce((acc, x) => acc + x.perf, 0) / pSize) * 1e-4;
+        if (c < bestQuartetCost) {
+          bestQuartetCost = c;
+          bestQuartetIdx = qIdx;
+        }
+      }
+      const rmSet = new Set(bestQuartetIdx);
+      groups.push(bestQuartetIdx.map(idx => rem[idx]));
+      for (let k = rem.length - 1; k >= 0; k--) {
+        if (rmSet.has(k)) rem.splice(k, 1);
+      }
+    }
+
+    let spareScored = [];
+    if (rem.length === pSize) {
+      groups.push(rem.slice());
+    } else if (rem.length > pSize) {
+      const picked = pickBestSubsetFromSmallPool(
+        rem,
+        pSize,
+        (sub) => costFn(sub) - (sub.reduce((acc, x) => acc + x.perf, 0) / pSize) * 1e-4
+      );
+      groups.push(picked.chosen);
+      spareScored = picked.rem;
+    } else {
+      spareScored = rem.slice();
+    }
+
+    for (let outer = 0; outer < 5; outer++) {
+      if (groups.length > 1) {
+        for (let pass = 0; pass < 28; pass++) {
+          let improved = false;
+          for (let p1 = 0; p1 < groups.length; p1++) {
+            for (let p2 = p1 + 1; p2 < groups.length; p2++) {
+              const g1 = groups[p1], g2 = groups[p2];
+              const base = costFn(g1) + costFn(g2);
+              let bestDelta = -1e-6, bestPair = null;
+              for (let i = 0; i < pSize; i++) {
+                for (let j = 0; j < pSize; j++) {
+                  const tmp = g1[i]; g1[i] = g2[j]; g2[j] = tmp;
+                  const delta = (costFn(g1) + costFn(g2)) - base;
+                  if (delta < bestDelta) { bestDelta = delta; bestPair = [i, j]; }
+                  g2[j] = g1[i]; g1[i] = tmp;
+                }
+              }
+              if (bestPair) {
+                const [i, j] = bestPair;
+                const tmp = g1[i]; g1[i] = g2[j]; g2[j] = tmp;
+                improved = true;
+              }
             }
           }
-          if (bestPair) {
-            const [i, j] = bestPair;
-            const tmp = g1[i]; g1[i] = g2[j]; g2[j] = tmp;
-            improved = true;
+          if (!improved) break;
+        }
+      }
+
+      let spareSwapped = false;
+      if (spareScored.length > 0 && groups.length > 0) {
+        for (let s = 0; s < spareScored.length; s++) {
+          let bestDelta = -1e-6, bestTarget = null;
+          for (let p = 0; p < groups.length; p++) {
+            const g = groups[p];
+            const base = costFn(g);
+            for (let i = 0; i < pSize; i++) {
+              const old = g[i];
+              g[i] = spareScored[s];
+              const delta = costFn(g) - base;
+              if (delta < bestDelta) { bestDelta = delta; bestTarget = [p, i]; }
+              g[i] = old;
+            }
+          }
+          if (bestTarget) {
+            const [p, i] = bestTarget;
+            const old = groups[p][i];
+            groups[p][i] = spareScored[s];
+            spareScored[s] = old;
+            spareSwapped = true;
           }
         }
       }
-      if (!improved) break;
+      if (!spareSwapped) break;
+    }
+
+    return { groups, spares: spareScored.map(x => x.cell) };
+  }
+
+  function optimizeStage1Groups(groups, remScored) {
+    const nG = groups.length;
+    if (nG > 1) {
+      const eliteBandGap = strategy === 'TQ_QUAL_3M' ? 1 : (strategy === 'TURBOMATCH_BUCKET' || strategy === 'A_MAIN_8M' ? 2 : nG);
+      for (let pass = 0; pass < 28; pass++) {
+        let improved = false;
+        for (let p1 = 0; p1 < nG; p1++) {
+          const allowedGap = (isMatchAll && p1 >= 2) ? nG : eliteBandGap;
+          for (let p2 = p1 + 1; p2 < nG && (p2 - p1) <= allowedGap; p2++) {
+            const g1 = groups[p1], g2 = groups[p2];
+            const base = groupSpreadCost(g1, true) + groupSpreadCost(g2, true);
+            let bestDelta = -1e-6, bestPair = null;
+            for (let i = 0; i < packSize; i++) {
+              for (let j = 0; j < packSize; j++) {
+                const tmp = g1[i]; g1[i] = g2[j]; g2[j] = tmp;
+                const delta = (groupSpreadCost(g1, true) + groupSpreadCost(g2, true)) - base;
+                if (delta < bestDelta) { bestDelta = delta; bestPair = [i, j]; }
+                g2[j] = g1[i]; g1[i] = tmp;
+              }
+            }
+            if (bestPair) {
+              const [i, j] = bestPair;
+              const tmp = g1[i]; g1[i] = g2[j]; g2[j] = tmp;
+              improved = true;
+            }
+          }
+        }
+        if (!improved) break;
+      }
+    }
+
+    // In MATCH_ALL_CLOSEST, allow spares to swap into non-PACK-A groups (p >= 1) if doing so tightens spread
+    if (isMatchAll && remScored.length > 0 && nG >= 2) {
+      for (let pass = 0; pass < 4; pass++) {
+        let swapped = false;
+        for (let s = 0; s < remScored.length; s++) {
+          let bestDelta = -1e-6, bestTarget = null;
+          for (let p = 1; p < nG; p++) {
+            const g = groups[p];
+            const base = groupSpreadCost(g, false);
+            for (let i = 0; i < packSize; i++) {
+              const old = g[i];
+              g[i] = remScored[s];
+              const delta = groupSpreadCost(g, false) - base;
+              if (delta < bestDelta) { bestDelta = delta; bestTarget = [p, i]; }
+              g[i] = old;
+            }
+          }
+          if (bestTarget) {
+            const [p, i] = bestTarget;
+            const old = groups[p][i];
+            groups[p][i] = remScored[s];
+            remScored[s] = old;
+            swapped = true;
+          }
+        }
+        if (!swapped) break;
+      }
     }
   }
 
-  const packs = groups.map((grp) => {
+  const stage1Groups = [];
+  const stage2Groups = [];
+  const stage3ChargeGroups = [];
+  let primaryLeftovers = [];
+  let cExtraLeftovers = [];
+
+  // Stage 1 + Stage 2 on Primary Pool
+  if (isMatchAll && pools.overflowPool.length > 0) {
+    const nQualPacks = Math.floor(pools.qualifiedPool.length / packSize);
+    let qualRemainderCells = [];
+
+    if (nQualPacks >= 1) {
+      const qualScored = scoreSubPool(pools.qualifiedPool);
+      if (strategy === 'GLOBAL_TIGHT') {
+        const res1 = buildClosestMatchGroups(qualScored, packSize, true);
+        stage1Groups.push(...res1.groups);
+        qualRemainderCells = res1.spares;
+      } else {
+        const remCnt = qualScored.length % packSize;
+        if (remCnt > 0 && nQualPacks >= 2) {
+          for (let i = 0; i < nQualPacks - 1; i++) {
+            stage1Groups.push(qualScored.slice(i * packSize, (i + 1) * packSize));
+          }
+          const bottomWin = qualScored.slice((nQualPacks - 1) * packSize);
+          const picked = pickBestSubsetFromSmallPool(bottomWin, packSize, (sub) => groupSpreadCost(sub, false));
+          stage1Groups.push(picked.chosen);
+          const remScored = picked.rem;
+          optimizeStage1Groups(stage1Groups, remScored);
+          qualRemainderCells = remScored.map(x => x.cell);
+        } else {
+          for (let i = 0; i < nQualPacks; i++) {
+            stage1Groups.push(qualScored.slice(i * packSize, (i + 1) * packSize));
+          }
+          const remScored = qualScored.slice(nQualPacks * packSize);
+          optimizeStage1Groups(stage1Groups, remScored);
+          qualRemainderCells = remScored.map(x => x.cell);
+        }
+      }
+    } else {
+      qualRemainderCells = pools.qualifiedPool.slice();
+    }
+
+    const tailRaw = qualRemainderCells.concat(pools.overflowPool);
+    if (tailRaw.length >= packSize) {
+      const tailScored = scoreSubPool(tailRaw);
+      const res2 = buildClosestMatchGroups(tailScored, packSize, false);
+      stage2Groups.push(...res2.groups);
+      primaryLeftovers = res2.spares;
+    } else {
+      primaryLeftovers = tailRaw;
+    }
+  } else {
+    const qualScored = scoreSubPool(pools.qualifiedPool);
+    const nQualPacks = Math.floor(qualScored.length / packSize);
+    if (nQualPacks >= 1) {
+      if (strategy === 'GLOBAL_TIGHT') {
+        const res1 = buildClosestMatchGroups(qualScored, packSize, true);
+        stage1Groups.push(...res1.groups);
+        primaryLeftovers = res1.spares;
+      } else {
+        const remCnt = qualScored.length % packSize;
+        let remScored = [];
+        if (isMatchAll && remCnt > 0 && nQualPacks >= 2) {
+          for (let i = 0; i < nQualPacks - 1; i++) {
+            stage1Groups.push(qualScored.slice(i * packSize, (i + 1) * packSize));
+          }
+          const bottomWin = qualScored.slice((nQualPacks - 1) * packSize);
+          const picked = pickBestSubsetFromSmallPool(bottomWin, packSize, (sub) => groupSpreadCost(sub, false));
+          stage1Groups.push(picked.chosen);
+          remScored = picked.rem;
+        } else if (isMatchAll && remCnt > 0 && nQualPacks === 1) {
+          const picked = pickBestSubsetFromSmallPool(
+            qualScored,
+            packSize,
+            (sub) => groupSpreadCost(sub, false) - (sub.reduce((acc, x) => acc + x.perf, 0) / packSize) * 0.45
+          );
+          stage1Groups.push(picked.chosen);
+          remScored = picked.rem;
+        } else {
+          for (let i = 0; i < nQualPacks; i++) {
+            stage1Groups.push(qualScored.slice(i * packSize, (i + 1) * packSize));
+          }
+          remScored = qualScored.slice(nQualPacks * packSize);
+        }
+        optimizeStage1Groups(stage1Groups, remScored);
+        primaryLeftovers = remScored.map(x => x.cell);
+      }
+    } else {
+      primaryLeftovers = pools.qualifiedPool.slice();
+    }
+  }
+
+  // Stage 3: Separate Closest-Match Packs for `-C`-only cells when primary pool used `-D`
+  if (isMatchAll && pools.cOnlyExtraPool.length > 0) {
+    if (pools.cOnlyExtraPool.length >= packSize) {
+      const cExtraScored = scoreSubPool(pools.cOnlyExtraPool);
+      const res3 = buildClosestMatchGroups(cExtraScored, packSize, false);
+      stage3ChargeGroups.push(...res3.groups);
+      cExtraLeftovers = res3.spares;
+    } else {
+      cExtraLeftovers = pools.cOnlyExtraPool.slice();
+    }
+  }
+
+  const leftovers = primaryLeftovers.concat(cExtraLeftovers, isMatchAll ? pools.dOnlyExtraPool : []);
+
+  function buildPackObj(grp, packStage) {
     const cells = grp.map(g => g.cell);
     const irs  = cells.map(c => c.ir);
     const vs   = grp.map(g => g.vMetric);
@@ -9102,7 +9563,7 @@ function runMiniZMatcher() {
       + (dMv8 / 9.0) * 14 * wV8m
       + (dMvf / 9.0) * 14 * wVFull
       + (dCap / 18.0) * 14 * wCap;
-    const matchPct = Math.max(50, Math.min(99.9, +(100 - penalty).toFixed(1)));
+    const matchPct = Math.max(15, Math.min(99.9, +(100 - penalty).toFixed(1)));
     const avgPerf = grp.reduce((s, g) => s + g.perf, 0) / grp.length;
 
     let tier = 'B';
@@ -9112,16 +9573,31 @@ function runMiniZMatcher() {
     if (irTight && capTight && vTight) tier = 'S+';
     else if (matchPct >= 91) tier = 'S';
     else if (matchPct >= 84) tier = 'A';
+    else if (matchPct < 70) tier = 'C';
 
+    const hasBeyondCutoff = cells.some(c => c._beyondCutoff);
     return {
       cells, sumV, sumIr, avgIr, minCap, avgCap,
       dIr, dMv, dMv3, dMv8, dMvf, dCap,
       matchPct, avgPerf, tier,
+      packStage,
+      isClosestTailPack: packStage === 'CLOSEST_TAIL',
+      isChargeOnlyPack: packStage === 'CHARGE_EXTRA',
+      hasBeyondCutoff,
       vBasisLabel, showFullOnChip: wVFull > 0, sortByVoltOnly: wIr === 0 && wVTotal > 0
     };
-  });
+  }
 
-  packs.sort((a, b) => strategy === 'GLOBAL_TIGHT' ? (b.matchPct - a.matchPct) : (b.avgPerf - a.avgPerf));
+  const elitePacks = stage1Groups.map(g => buildPackObj(g, 'ELITE'));
+  elitePacks.sort((a, b) => strategy === 'GLOBAL_TIGHT' ? (b.matchPct - a.matchPct) : (b.avgPerf - a.avgPerf));
+
+  const tailPacks = stage2Groups.map(g => buildPackObj(g, 'CLOSEST_TAIL'));
+  tailPacks.sort((a, b) => (b.matchPct - a.matchPct) || (b.avgPerf - a.avgPerf));
+
+  const chargeExtraPacks = stage3ChargeGroups.map(g => buildPackObj(g, 'CHARGE_EXTRA'));
+  chargeExtraPacks.sort((a, b) => (b.matchPct - a.matchPct) || (b.avgPerf - a.avgPerf));
+
+  const packs = elitePacks.concat(tailPacks, chargeExtraPacks);
 
   state.lastMatchedPacks = packs;
   state.lastLeftovers = leftovers;
@@ -9136,20 +9612,27 @@ function runMiniZMatcher() {
   ].filter(Boolean).join(' + ');
 
   const mergedBothCnt = pool.filter(c => c._hasBothCD).length;
+  const tailNoteZh = (tailPacks.length > 0 || chargeExtraPacks.length > 0)
+    ? ` <span style="color:#c084fc">（主力達標 ${elitePacks.length} 組${tailPacks.length > 0 ? ` + 其餘最接近配對 ${tailPacks.length} 組` : ''}${chargeExtraPacks.length > 0 ? ` + -C初篩最接近 ${chargeExtraPacks.length} 組` : ''}）</span>`
+    : '';
+  const tailNoteEn = (tailPacks.length > 0 || chargeExtraPacks.length > 0)
+    ? ` <span style="color:#c084fc">(${elitePacks.length} Elite${tailPacks.length > 0 ? ` + ${tailPacks.length} Closest-Match` : ''}${chargeExtraPacks.length > 0 ? ` + ${chargeExtraPacks.length} -C Pre-Match` : ''})</span>`
+    : '';
+
   let sumHtml = '';
   if (state.lang === 'en') {
-    const fbEn = (pool[0] && pool[0]._usedChargeFallback && kindMode === 'MERGE_CD')
+    const fbEn = (pools.primaryAllPool[0] && pools.primaryAllPool[0]._usedChargeFallback && kindMode === 'MERGE_CD')
       ? ` <span style="color:var(--amber)">(Fewer than ${packSize} -D cells; auto pre-matched via -C records)</span>`
       : (mergedBothCnt > 0 ? ` <span style="color:var(--cyan)">(${mergedBothCnt} cells unified from paired -C & -D)</span>` : '');
-    sumHtml = `Matched <b style="color:var(--green)">${packs.length} Packs (${packSize} cells)</b> from <b>${pool.length}</b> cells · Factors: <span style="color:var(--cyan)">[${activeWeightDesc}]</span>` +
-      fbEn + (leftovers.length ? ` (${leftovers.length} spare)` : '');
+    sumHtml = `Matched <b style="color:var(--green)">${packs.length} Packs (${packSize} cells)</b> from <b>${pool.length}</b> ticked cells${tailNoteEn} · Factors: <span style="color:var(--cyan)">[${activeWeightDesc}]</span>` +
+      fbEn + (leftovers.length ? ` (${leftovers.length} odd spare)` : '');
   } else {
-    const fallbackNote = (pool[0] && pool[0]._usedChargeFallback && kindMode === 'MERGE_CD')
+    const fallbackNote = (pools.primaryAllPool[0] && pools.primaryAllPool[0]._usedChargeFallback && kindMode === 'MERGE_CD')
       ? ` <span style="color:var(--amber)">（目前未滿 ${packSize} 粒放電 -D，已自動以同電芯 -C 充電數據初篩）</span>`
       : (mergedBothCnt > 0 ? ` <span style="color:var(--cyan)">（${mergedBothCnt} 粒同號 -C/-D 合一）</span>` : '');
-    sumHtml = `已從 <b>${pool.length}</b> 粒實體 800HV 配出 <b style="color:var(--green)">${packs.length} 組（每組 ${packSize} 粒）</b> · 排列比重：<span style="color:var(--cyan)">[${activeWeightDesc}]</span>` +
+    sumHtml = `已從 <b>${pool.length}</b> 粒已選 800HV 配出 <b style="color:var(--green)">${packs.length} 組（每組 ${packSize} 粒）</b>${tailNoteZh} · 排列比重：<span style="color:var(--cyan)">[${activeWeightDesc}]</span>` +
       fallbackNote +
-      (leftovers.length ? `（餘下 ${leftovers.length} 粒後備）` : '');
+      (leftovers.length ? `（尾數餘 ${leftovers.length} 粒）` : '');
   }
   sumLine.innerHTML = sumHtml;
   if (tSumLine) tSumLine.innerHTML = sumHtml;
@@ -9167,19 +9650,32 @@ function renderMatchedPacksCards() {
   box.innerHTML = state.lastMatchedPacks.map((pk, idx) => {
     const code = `PACK-${String.fromCharCode(65 + idx)}`;
     const color = CHART_PALETTE[idx % CHART_PALETTE.length];
-    const roleTag = idx === 0 ? tr('A-MAIN / TQ 主力組', 'A-MAIN / TQ #1 SET') : (idx === 1 ? tr('決賽二號組', 'RACE SET #2') : `RACE SET #${idx + 1}`);
-    const pillCls = pk.tier.startsWith('S') ? 'pill-green' : (pk.tier === 'A' ? 'pill-cyan' : 'pill-amber');
+    const roleTag = pk.isChargeOnlyPack
+      ? tr('-C 初篩最接近組', '-C CLOSEST PRE-MATCH')
+      : pk.isClosestTailPack
+        ? (pk.hasBeyondCutoff ? tr('其餘 / 超門檻最接近組', 'CLOSEST-MATCH TAIL SET') : tr('其餘最接近配對組', 'CLOSEST-MATCH SET'))
+        : (idx === 0 ? tr('A-MAIN / TQ 主力組', 'A-MAIN / TQ #1 SET') : (idx === 1 ? tr('決賽二號組', 'RACE SET #2') : `RACE SET #${idx + 1}`));
+    const pillCls = (pk.isClosestTailPack || pk.isChargeOnlyPack)
+      ? 'pill-purple'
+      : (pk.tier.startsWith('S') ? 'pill-green' : (pk.tier === 'A' ? 'pill-cyan' : 'pill-amber'));
+    const pillTxt = pk.isChargeOnlyPack
+      ? tr(`-C初篩 · ${pk.matchPct}%`, `-C · ${pk.matchPct}%`)
+      : pk.isClosestTailPack
+        ? tr(`最接近配對 · ${pk.matchPct}%`, `CLOSEST · ${pk.matchPct}%`)
+        : `${pk.tier} · ${pk.matchPct}% MATCH`;
     const vLblTag = pk.vBasisLabel || '8m';
     const sortedCells = pk.cells.slice().sort((a, b) => pk.sortByVoltOnly ? (resolveCellV8m(b) - resolveCellV8m(a)) : (a.ir - b.ir));
+    const hasMissingIr = pk.cells.some(c => c._missingIr);
+    const sumIrTxt = hasMissingIr ? `~${pk.sumIr}mΩ` : `${pk.sumIr}mΩ`;
 
     return `
       <div class="pack-card" style="border-top:3px solid ${color};">
         <div class="flex-row" style="justify-content:space-between;">
           <div>
             <span class="mono" style="font-size:15px; font-weight:800; color:${color};">${code}</span>
-            <span class="mono" style="font-size:11px; color:var(--text-1); margin-left:6px;">${roleTag}</span>
+            <span class="mono" style="font-size:11px; color:${(pk.isClosestTailPack || pk.isChargeOnlyPack) ? '#c084fc' : 'var(--text-1)'}; margin-left:6px;">${roleTag}</span>
           </div>
-          <span class="pill ${pillCls}">${pk.tier} · ${pk.matchPct}% MATCH</span>
+          <span class="pill ${pillCls}">${pillTxt}</span>
         </div>
 
         <div class="metric-grid-3">
@@ -9189,7 +9685,7 @@ function renderMatchedPacksCards() {
           </div>
           <div class="m-box">
             <div class="m-lbl">${tr('串聯總內阻', 'PACK SUM IR')}</div>
-            <div class="m-val" style="color:var(--amber)">${pk.sumIr}mΩ</div>
+            <div class="m-val" style="color:var(--amber)">${sumIrTxt}</div>
           </div>
           <div class="m-box">
             <div class="m-lbl">${tr('木桶下限容量', 'MIN CELL CAP')}</div>
@@ -9210,6 +9706,9 @@ function renderMatchedPacksCards() {
             const v3Disp = resolveCellV3m(c).toFixed(3);
             const v8Disp = resolveCellV8m(c).toFixed(3);
             const vfDisp = Number(c.vAvg || 0).toFixed(3);
+            const irCellTxt = c._missingIr ? tr('IR待測', 'IR N/A') : `${c.ir}mΩ`;
+            const cutoffFlag = c._overIr ? ` · <span style="color:var(--amber)">${tr('高IR', 'Hi-IR')}</span>`
+              : (c._underCap ? ` · <span style="color:var(--amber)">${tr('低Cap', 'Lo-Cap')}</span>` : '');
             const srcBadge = c._hasBothCD
               ? '<span style="color:var(--cyan); font-size:9px; font-weight:700;">[D+C]</span>'
               : (c._sourceTag === 'C' ? '<span style="color:var(--green); font-size:9px;">[-C]</span>' : '<span style="color:var(--amber); font-size:9px;">[-D]</span>');
@@ -9220,9 +9719,9 @@ function renderMatchedPacksCards() {
             const fullLine = pk.showFullOnChip ? `<div style="color:var(--text-1); font-size:9.5px;">Full:${vfDisp}V</div>` : '';
             return `
             <div class="cell-chip" title="${esc(bId)} (${c._sourceTag || 'D'}) · 3m:${v3Disp}V · 8m:${v8Disp}V · Full:${vfDisp}V${c._pairedChargeIr ? ' · C-IR:' + c._pairedChargeIr + 'mΩ' : ''}">
-              <div style="font-size:9.5px; color:var(--text-2);">#${sIdx + 1} ${srcBadge}${isWeakest ? ` · <span style="color:var(--rose)">${tr('瓶頸', 'Weak')}</span>` : ''}</div>
+              <div style="font-size:9.5px; color:var(--text-2);">#${sIdx + 1} ${srcBadge}${isWeakest ? ` · <span style="color:var(--rose)">${tr('瓶頸', 'Weak')}</span>` : ''}${cutoffFlag}</div>
               <div style="color:var(--yellow); font-weight:800; font-size:12px;">${esc(bId)}</div>
-              <div style="color:var(--amber); font-size:10.5px;">${c.ir}mΩ</div>
+              <div style="color:var(--amber); font-size:10.5px;">${irCellTxt}</div>
               <div style="color:var(--green); font-size:10.5px;">${capPrefix}${c.capacity}mAh</div>
               <div style="color:var(--cyan); font-size:9.8px;">3m:${v3Disp}V</div>
               <div style="color:#c084fc; font-size:9.8px;">8m:${v8Disp}V</div>
@@ -9243,10 +9742,7 @@ function renderMatchedPacksCards() {
   const leftBox = document.getElementById('leftoverCellsBox');
   if (state.lastLeftovers.length > 0) {
     leftBox.style.display = 'block';
-    leftBox.innerHTML = `<div class="mono" style="font-size:11.5px; color:var(--amber); margin-bottom:6px;">${tr(`後備 / 未湊滿單數電池 (${state.lastLeftovers.length} 粒)：`, `Spare / Unmatched Cells (${state.lastLeftovers.length}):`)}</div>` +
-      `<div class="flex-row">` +
-      state.lastLeftovers.map(c => `<span class="pill">${esc(c.cellId)} (${c.ir}mΩ / ${c.capacity}mAh / 8m:${resolveCellV8m(c).toFixed(3)}V)</span>`).join('') +
-      `</div>`;
+    leftBox.innerHTML = buildLeftoverSummaryHtml(state.lastLeftovers, false);
   } else {
     leftBox.style.display = 'none';
   }
@@ -11136,6 +11632,7 @@ function syncClassicToTouchControls() {
   copyVal('wCapInput', 'tWCap');
   copyVal('filterMaxIr', 'tMaxIr');
   copyVal('filterMinCap', 'tMinCap');
+  copyVal('filterTailMode', 'tTailMode');
   copyVal('filterExcludeLocked', 'tExcludeLocked');
   if (typeof updateMatcherWeightSumBadge === 'function') updateMatcherWeightSumBadge();
 
@@ -11957,19 +12454,32 @@ function renderTouchMatcherPane() {
     box.innerHTML = state.lastMatchedPacks.map((pk, idx) => {
       const code = `PACK-${String.fromCharCode(65 + idx)}`;
       const color = CHART_PALETTE[idx % CHART_PALETTE.length];
-      const roleTag = idx === 0 ? tr('A-MAIN / TQ 主力組', 'A-MAIN / TQ #1') : (idx === 1 ? tr('決賽二號組', 'RACE SET #2') : `SET #${idx + 1}`);
-      const pillCls = pk.tier.startsWith('S') ? 'pill-green' : (pk.tier === 'A' ? 'pill-cyan' : 'pill-amber');
+      const roleTag = pk.isChargeOnlyPack
+        ? tr('-C 初篩最接近組', '-C CLOSEST SET')
+        : pk.isClosestTailPack
+          ? (pk.hasBeyondCutoff ? tr('其餘 / 超門檻最接近組', 'CLOSEST TAIL SET') : tr('其餘最接近配對組', 'CLOSEST SET'))
+          : (idx === 0 ? tr('A-MAIN / TQ 主力組', 'A-MAIN / TQ #1') : (idx === 1 ? tr('決賽二號組', 'RACE SET #2') : `SET #${idx + 1}`));
+      const pillCls = (pk.isClosestTailPack || pk.isChargeOnlyPack)
+        ? 'pill-purple'
+        : (pk.tier.startsWith('S') ? 'pill-green' : (pk.tier === 'A' ? 'pill-cyan' : 'pill-amber'));
+      const pillTxt = pk.isChargeOnlyPack
+        ? tr(`-C初篩 · ${pk.matchPct}%`, `-C · ${pk.matchPct}%`)
+        : pk.isClosestTailPack
+          ? tr(`最接近 · ${pk.matchPct}%`, `CLOSEST · ${pk.matchPct}%`)
+          : `${pk.tier} · ${pk.matchPct}%`;
       const vLblTag = pk.vBasisLabel || '8m';
       const sortedCells = pk.cells.slice().sort((a, b) => pk.sortByVoltOnly ? (resolveCellV8m(b) - resolveCellV8m(a)) : (a.ir - b.ir));
+      const hasMissingIr = pk.cells.some(c => c._missingIr);
+      const sumIrTxt = hasMissingIr ? `~${pk.sumIr}mΩ` : `${pk.sumIr}mΩ`;
 
       return `
         <div class="t-pack-card" style="border-top:4px solid ${color};">
           <div class="flex-row" style="justify-content:space-between;">
             <div>
               <span class="mono" style="font-size:18px; font-weight:900; color:${color};">${code}</span>
-              <span class="mono" style="font-size:12px; color:#94a3b8; margin-left:6px;">${roleTag}</span>
+              <span class="mono" style="font-size:12px; color:${(pk.isClosestTailPack || pk.isChargeOnlyPack) ? '#c084fc' : '#94a3b8'}; margin-left:6px;">${roleTag}</span>
             </div>
-            <span class="pill ${pillCls}" style="font-size:11.5px; padding:3px 9px;">${pk.tier} · ${pk.matchPct}%</span>
+            <span class="pill ${pillCls}" style="font-size:11.5px; padding:3px 9px;">${pillTxt}</span>
           </div>
 
           <div class="t-vault-metrics">
@@ -11979,7 +12489,7 @@ function renderTouchMatcherPane() {
             </div>
             <div class="t-mbox">
               <div class="t-mlbl">${tr('串聯總內阻', 'SUM IR')}</div>
-              <div class="t-mval" style="color:#fbbf24; font-size:16.5px;">${pk.sumIr}mΩ</div>
+              <div class="t-mval" style="color:#fbbf24; font-size:16.5px;">${sumIrTxt}</div>
             </div>
             <div class="t-mbox">
               <div class="t-mlbl">${tr('下限容量', 'MIN CAP')}</div>
@@ -11999,12 +12509,15 @@ function renderTouchMatcherPane() {
               const bId = c.baseCellId || extractBaseCellId(c.cellId);
               const srcTag = c._hasBothCD ? 'D+C' : (c._sourceTag === 'C' ? '-C' : '-D');
               const capPfx = c._usedChargeFallback ? 'C:' : 'D:';
+              const irCellTxt = c._missingIr ? tr('IR待測', 'IR N/A') : `${c.ir}mΩ`;
+              const cutoffFlag = c._overIr ? ` · <span style="color:#fbbf24">${tr('高IR', 'Hi-IR')}</span>`
+                : (c._underCap ? ` · <span style="color:#fbbf24">${tr('低Cap', 'Lo-Cap')}</span>` : '');
               const fullLine = pk.showFullOnChip ? `<div style="color:#94a3b8; font-size:10.5px;">F:${Number(c.vAvg || 0).toFixed(3)}V</div>` : '';
               return `
                 <div class="t-cell-tile">
-                  <div style="font-size:10.5px; color:#7c90b0;">#${sIdx + 1} [${srcTag}]${isWeakest ? ` · <span style="color:#fb7185">${tr('瓶頸', 'Weak')}</span>` : ''}</div>
+                  <div style="font-size:10.5px; color:#7c90b0;">#${sIdx + 1} [${srcTag}]${isWeakest ? ` · <span style="color:#fb7185">${tr('瓶頸', 'Weak')}</span>` : ''}${cutoffFlag}</div>
                   <div style="color:#fde047; font-weight:900; font-size:15px; margin:2px 0;">${esc(bId)}</div>
-                  <div style="color:#fbbf24; font-size:12.5px; font-weight:700;">${c.ir}mΩ</div>
+                  <div style="color:#fbbf24; font-size:12.5px; font-weight:700;">${irCellTxt}</div>
                   <div style="color:#34d399; font-size:12.5px; font-weight:700;">${capPfx}${c.capacity}mAh</div>
                   <div style="color:#38bdf8; font-size:11px;">3m:${resolveCellV3m(c).toFixed(3)}V</div>
                   <div style="color:#c084fc; font-size:11px;">8m:${resolveCellV8m(c).toFixed(3)}V</div>
@@ -12027,11 +12540,7 @@ function renderTouchMatcherPane() {
   if (leftCard) {
     if (state.lastLeftovers && state.lastLeftovers.length > 0) {
       leftCard.style.display = 'block';
-      leftCard.innerHTML =
-        `<div class="mono" style="font-size:13px; font-weight:800; color:#fbbf24; margin-bottom:8px;">${tr(`後備 / 未湊滿單數電池 (${state.lastLeftovers.length} 粒)：`, `Spare / Unmatched Cells (${state.lastLeftovers.length}):`)}</div>` +
-        `<div class="flex-row" style="gap:7px;">` +
-        state.lastLeftovers.map(c => `<span class="pill" style="font-size:12px; padding:4px 10px;">${esc(c.cellId)} (${c.ir}mΩ · ${c.capacity}mAh)</span>`).join('') +
-        `</div>`;
+      leftCard.innerHTML = buildLeftoverSummaryHtml(state.lastLeftovers, true);
     } else {
       leftCard.style.display = 'none';
     }
