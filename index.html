@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>HRC MINI-Z BATTERIES STUDIO (v6.6.2)</title>
+  <title>HRC MINI-Z BATTERIES STUDIO (v6.7.0)</title>
   <style>
     :root {
       --bg-0: #06080d;
@@ -1202,7 +1202,7 @@
       <div>
         <div class="brand-title">
           <span>HRC MINI-Z BATTERIES STUDIO</span>
-          <span class="pill pill-cyan">v6.6.2</span>
+          <span class="pill pill-cyan">v6.7.0</span>
           <span class="pill pill-green" id="hdrFleetSummary">0 ONLINE / 3 UNITS</span>
         </div>
       </div>
@@ -1350,6 +1350,31 @@
           <span class="mono" id="cellIdModePreviewNote" style="font-size:10.5px; color:var(--amber); display:none;"></span>
         </div>
 
+        <div class="flex-row" style="margin-bottom:10px; justify-content:space-between; background:rgba(181,124,255,0.07); border:1px solid rgba(181,124,255,0.32); border-radius:8px; padding:8px 10px; gap:8px; flex-wrap:wrap;">
+          <div class="flex-row" style="gap:8px; flex-wrap:wrap; align-items:center;">
+            <span class="mono" style="font-size:11px; color:var(--purple); font-weight:800;">🏎️ Pit 房免刷機軟改：</span>
+            <label class="chk" title="啪入電池後自動打 ~2 秒測試脈衝測出 IR 即刻自動停機（唔會直接叉電），畫面持續即時顯示 V + IR 方便揀電！">
+              <input type="checkbox" id="chkPitAutoIr" checked onchange="togglePitSoftModOpt('autoIrOnInsert', this.checked)" />
+              <span class="pill pill-amber">⚡ 插電即測 IR（測完即停）</span>
+            </label>
+            <label class="chk" title="Pit 房直接拔走電池時，自動毫秒級發送 0xFE 清除 Connection Break! 報錯與紅綠閃燈回待機">
+              <input type="checkbox" id="chkPitClearBreak" checked onchange="togglePitSoftModOpt('autoClearConnBreak', this.checked)" />
+              <span class="pill pill-green">🔇 拔電秒消 Connection Break</span>
+            </label>
+            <label class="chk" title="充放電期間即時按 V_chem = V ± I×IR 扣除內阻虛高壓降，顯示真實電芯化學電壓">
+              <input type="checkbox" id="chkPitChemVolt" checked onchange="togglePitSoftModOpt('showChemVolt', this.checked)" />
+              <span class="pill pill-cyan">真實電壓 V_chem</span>
+            </label>
+          </div>
+          <div class="flex-row" style="gap:6px; flex-wrap:wrap; align-items:center;">
+            <button class="btn btn-xs btn-amber" onclick="probeCheckedSlotsIr()" title="立即對所有已勾選在槽電池打 ~2 秒脈衝快測 V + IR，出 IR 即自動停機">⚡ 快測已選 V+IR</button>
+            <button class="btn btn-xs btn-purple" onclick="startTaperedDischargeOnChecked()" title="三段階梯防回彈放電：1.0A → 0.5A → 0.2A 放至截止電壓並合併總 mAh 入庫">📉 階梯防回彈放電 (1.0→0.5→0.2A)</button>
+            <span class="mono" style="font-size:10.5px; color:var(--text-1); margin-left:2px;">保溫(V):</span>
+            <input type="number" class="input" id="inpPitKeeperV" value="1.45" min="1.20" max="1.52" step="0.01" onchange="setPitKeeperTargetV(this.value)" style="width:58px; padding:3px 6px; font-weight:800; color:var(--green);" title="閉環恆壓保溫目標單節電壓 (1.20V–1.52V)" />
+            <button class="btn btn-xs btn-green" onclick="startRaceKeeperOnChecked()" title="閉環恆壓微溫保溫：自動微脈衝補電/微放鎖定目標電壓，永不跳 DONE 攤凍">🔥 閉環恆壓保溫</button>
+          </div>
+        </div>
+
         <div class="form-grid">
           <div>
             <label class="f-lbl">發送目標</label>
@@ -1481,14 +1506,19 @@
 
       <!-- 1C. UNIT VIEW FILTER & LIVE SLOT MATRIX -->
       <div class="panel">
-        <div class="panel-head">
-          <div class="panel-title">
+        <div class="panel-head" style="flex-wrap:wrap; gap:8px;">
+          <div class="panel-title" style="flex-wrap:wrap; gap:6px;">
             <span>即時通道狀態</span>
             <div class="flex-row" id="unitFilterBar"></div>
           </div>
-          <div class="flex-row">
-            <button class="btn btn-xs" onclick="toggleSelectVisibleSlots(true)">全選顯示槽位</button>
-            <button class="btn btn-xs" onclick="toggleSelectVisibleSlots(false)">取消全選</button>
+          <div class="flex-row" style="gap:5px; flex-wrap:wrap;">
+            <span class="mono" style="font-size:10.5px; color:var(--text-2);">分組快選:</span>
+            <button class="btn btn-xs btn-cyan" onclick="selectSlotGroup('ALL')">ALL 全選</button>
+            <button class="btn btn-xs" onclick="selectSlotGroup('PAIR_1_2')">1-2</button>
+            <button class="btn btn-xs" onclick="selectSlotGroup('PAIR_3_4')">3-4</button>
+            <button class="btn btn-xs" onclick="selectSlotGroup('PACK_1_4')" title="Mini-Z 4粒一組 (CH1–CH4)">1-4 組</button>
+            <button class="btn btn-xs" onclick="selectSlotGroup('PACK_5_8')" title="Octa 第2組 Mini-Z 4粒 (CH5–CH8)">5-8 組</button>
+            <button class="btn btn-xs" onclick="selectSlotGroup('NONE')">取消全選</button>
           </div>
         </div>
 
@@ -1866,7 +1896,7 @@
 
   </main>
 
-  <!-- ==================== PHONE & IPAD TOUCH EDITION SHELL (v6.6.2) ==================== -->
+  <!-- ==================== PHONE & IPAD TOUCH EDITION SHELL (v6.7.0) ==================== -->
   <div id="touchAppShell" class="touch-shell" aria-label="Phone and iPad Touch Interface">
     <header class="t-header">
       <div class="t-brand">
@@ -1874,7 +1904,7 @@
         <div>
           <div class="t-brand-title">
             <span id="tHdrAppTitle">HRC MINI-Z BATTERIES STUDIO</span>
-            <span class="pill pill-cyan">v6.6.2</span>
+            <span class="pill pill-cyan">v6.7.0</span>
             <button class="pill pill-green" id="tHdrOnlineBtn" onclick="switchTouchTab('chargers')" style="cursor:pointer; font-size:11px; padding:3px 9px;">0 / 0 ONLINE</button>
           </div>
         </div>
@@ -1937,6 +1967,34 @@
             <button class="t-btn t-btn-lg t-btn-emerald t-dock-primary" id="tBtnStartChecked" onclick="dispatchFleetCommand()">▶ 啟動已選槽位</button>
             <button class="t-btn t-btn-lg t-btn-coral" id="tBtnStopChecked" onclick="stopScopedTargets()">■ 停止已選</button>
             <button class="t-btn t-btn-lg" id="tBtnSaveChecked" onclick="captureCheckedSlotsManual()">💾 入庫</button>
+          </div>
+
+          <div style="margin-top:10px; background:rgba(168, 85, 247, 0.1); border:1px solid rgba(168, 85, 247, 0.35); border-radius:12px; padding:10px 11px;">
+            <div class="flex-row" style="justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <span class="mono" style="font-size:12px; font-weight:800; color:#d8b4fe;">🏎️ Pit 房免刷機軟改</span>
+              <div class="flex-row" style="gap:10px; flex-wrap:wrap;">
+                <label class="chk" style="font-size:12.5px; color:#fde68a;">
+                  <input type="checkbox" id="tChkPitAutoIr" checked onchange="togglePitSoftModOpt('autoIrOnInsert', this.checked)" />
+                  <span>⚡ 插電即測 IR (測完即停)</span>
+                </label>
+                <label class="chk" style="font-size:12.5px; color:#a7f3d0;">
+                  <input type="checkbox" id="tChkPitClearBreak" checked onchange="togglePitSoftModOpt('autoClearConnBreak', this.checked)" />
+                  <span>🔇 拔電消 Break</span>
+                </label>
+                <label class="chk" style="font-size:12.5px; color:#a5f3fc;">
+                  <input type="checkbox" id="tChkPitChemVolt" checked onchange="togglePitSoftModOpt('showChemVolt', this.checked)" />
+                  <span>V_chem</span>
+                </label>
+              </div>
+            </div>
+            <div class="flex-row" style="gap:7px; flex-wrap:wrap;">
+              <button class="t-btn t-btn-sm t-btn-amber" onclick="probeCheckedSlotsIr()">⚡ 快測已選 V+IR</button>
+              <button class="t-btn t-btn-sm t-btn-sky" onclick="startTaperedDischargeOnChecked()">📉 階梯放電 1.0→0.5→0.2A</button>
+              <div class="flex-row" style="gap:5px; align-items:center;">
+                <input type="number" id="tInpPitKeeperV" class="t-input" value="1.45" min="1.20" max="1.52" step="0.01" onchange="setPitKeeperTargetV(this.value)" style="width:68px; min-height:34px; padding:4px 7px; font-weight:800; color:#34d399;" />
+                <button class="t-btn t-btn-sm t-btn-emerald" onclick="startRaceKeeperOnChecked()">🔥 閉環保溫</button>
+              </div>
+            </div>
           </div>
 
           <div id="tCmdDrawer" class="t-drawer">
@@ -2398,7 +2456,8 @@ const LS_KEYS = {
   VAULT_VIEW_MODE: 'skyrc_miniz_800hv_vault_view_v51',
   UI_ZOOM: 'skyrc_miniz_800hv_ui_zoom_v61',
   UI_EDITION: 'skyrc_miniz_800hv_ui_edition_v64',
-  TOUCH_SUGGEST_HIDE: 'skyrc_miniz_800hv_touch_hint_hide_v64'
+  TOUCH_SUGGEST_HIDE: 'skyrc_miniz_800hv_touch_hint_hide_v64',
+  PIT_SOFT_MOD: 'skyrc_miniz_800hv_pit_softmod_v66'
 };
 
 const MAX_UNITS_PER_MODEL = 5;
@@ -2742,7 +2801,30 @@ const state = {
   lastLeftovers: [],
   selectedPackOverlayIdx: 0,
   hexLogs: [],
-  modalConfirmFn: null
+  modalConfirmFn: null,
+  softMod: (function() {
+    const def = {
+      autoIrOnInsert: true,
+      autoClearConnBreak: true,
+      showChemVolt: true,
+      keeperTargetV: 1.45
+    };
+    try {
+      const raw = localStorage.getItem(LS_KEYS.PIT_SOFT_MOD);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && typeof p === 'object') {
+          if (typeof p.autoIrOnInsert === 'boolean') def.autoIrOnInsert = p.autoIrOnInsert;
+          if (typeof p.autoClearConnBreak === 'boolean') def.autoClearConnBreak = p.autoClearConnBreak;
+          if (typeof p.showChemVolt === 'boolean') def.showChemVolt = p.showChemVolt;
+          if (Number.isFinite(Number(p.keeperTargetV))) {
+            def.keeperTargetV = Math.max(1.20, Math.min(1.52, +Number(p.keeperTargetV).toFixed(2)));
+          }
+        }
+      }
+    } catch (_) {}
+    return def;
+  })()
 };
 
 const sleepMs = (ms) => new Promise(res => setTimeout(res, ms));
@@ -3116,7 +3198,24 @@ const I18N_EXACT = {
   '⚡ 實時通道': '⚡ Live Pit',
   '🔌 叉電器': '🔌 Chargers',
   '🔋 電池庫': '🔋 Vault',
-  '🏆 配對組': '🏆 Matcher'
+  '🏆 配對組': '🏆 Matcher',
+  '🏎️ Pit 房免刷機軟改：': '🏎️ Pit Soft-Mod:',
+  '🏎️ Pit 房免刷機軟改': '🏎️ Pit Soft-Mod',
+  '⚡ 插電即測 IR（測完即停）': '⚡ Auto-IR on Insert (Stop after IR)',
+  '⚡ 插電即測 IR (測完即停)': '⚡ Auto-IR (Stop after IR)',
+  '🔇 拔電秒消 Connection Break': '🔇 Auto-Clear Connection Break',
+  '🔇 拔電消 Break': '🔇 Clear Break',
+  '真實電壓 V_chem': 'True V_chem',
+  '⚡ 快測已選 V+IR': '⚡ Probe V+IR',
+  '📉 階梯防回彈放電 (1.0→0.5→0.2A)': '📉 Tapered Dis (1.0→0.5→0.2A)',
+  '📉 階梯放電 1.0→0.5→0.2A': '📉 Taper 1.0→0.5→0.2A',
+  '保溫(V):': 'Hold(V):',
+  '🔥 閉環恆壓保溫': '🔥 Race Keeper',
+  '🔥 閉環保溫': '🔥 Keeper',
+  '分組快選:': 'Groups:',
+  'ALL 全選': 'ALL',
+  '1-4 組': '1-4 Pack',
+  '5-8 組': '5-8 Pack'
 };
 
 function tr(zhStr, enStr) {
@@ -3390,6 +3489,9 @@ function createSlotState(unitId, modelKey, idx, savedCellId) {
     vSum8m: 0,
     vCount8m: 0,
     vAvg8m: null,
+    vChem: null,
+    probedIr: null,
+    probedOcv: null,
     v0: null,
     v10s: null,
     runActive: false,
@@ -5451,6 +5553,14 @@ function logFrameDiff(unit, diffKey, bytes, label) {
   unit.lastRawFrames[diffKey] = [...bytes];
 }
 
+function computeSlotChemVoltage(slot) {
+  if (!slot || !ACTIVE_RUN_STATES.has(slot.status)) return null;
+  if (slot.voltage === null || !(slot.currentMa >= 30) || !(slot.ir !== null && slot.ir > 0)) return null;
+  const dropV = (slot.currentMa * slot.ir) / 1000000;
+  const raw = slot.status === 'DISCHARGE' ? (slot.voltage + dropV) : (slot.voltage - dropV);
+  return +Math.max(0, raw).toFixed(3);
+}
+
 function updateSlotMetricsFromSample(unit, slot, { vMv, cMa, capMah, hwElapsedSec = null, irMohm = 0, tempC = null }, prevStatus = slot.status, wasRunActive = !!slot.runActive) {
   slot.hasLive = true;
   const isNowActive = ACTIVE_RUN_STATES.has(slot.status);
@@ -5458,7 +5568,18 @@ function updateSlotMetricsFromSample(unit, slot, { vMv, cMa, capMah, hwElapsedSe
   if (vMv >= 0 && vMv < 5500) {
     slot.voltage = vMv >= 150 ? vMv / 1000 : null;
     slot.isEmpty = vMv < 150;
-    if (slot.isEmpty && !isNowActive) slot._wasEmptySinceStart = true;
+    if (slot.isEmpty && !isNowActive) {
+      slot._wasEmptySinceStart = true;
+      if (unit.connected) slot._seenEmptyWhileConnected = true;
+      slot.probedIr = null;
+      slot.probedOcv = null;
+      slot._irProbeDoneForCell = false;
+      slot._insertDetectedAt = 0;
+      if (slot._softModTask) {
+        slot._softModTask = null;
+        slot._suppressAutoSave = false;
+      }
+    }
     if (slot.v0 === null && slot.voltage !== null) slot.v0 = slot.voltage;
   }
 
@@ -5471,11 +5592,38 @@ function updateSlotMetricsFromSample(unit, slot, { vMv, cMa, capMah, hwElapsedSe
 
   if (capMah >= 0 && capMah <= 200000) slot.capacity = capMah;
 
-  // Direct integer mΩ from b[16..17] (no /10 distortion!)
+  // Direct integer mΩ from b[16..17] (no /10 distortion!); preserve probedIr in Standby while cell stays inserted!
   if (irMohm !== null && irMohm > 0 && irMohm < 1000) {
     slot.ir = +Number(irMohm).toFixed(1);
+    slot.probedIr = slot.ir;
   } else if (slot.status === 'IDLE' && (!irMohm || irMohm === 0)) {
-    slot.ir = null;
+    slot.ir = (!slot.isEmpty && slot.probedIr !== null && slot.probedIr > 0) ? slot.probedIr : null;
+  }
+
+  slot.vChem = computeSlotChemVoltage(slot);
+
+  // Immediate wake for Pit Soft-Mod loop when Auto-IR captures IR or Connection Break (0x07) occurs
+  if (slot._softModTask) {
+    if (isNowActive) slot._softModTask.sawActive = true;
+    if (slot._softModTask.type === 'IR_PROBE' && slot.ir !== null && slot.ir > 0) {
+      slot._softModTask.irCaptured = slot.ir;
+      if (typeof schedulePitSoftModImmediate === 'function') schedulePitSoftModImmediate();
+    } else if (slot._softModTask.type === 'TAPERED_DIS') {
+      if (isNowActive && (slot.capacity || 0) > (slot._softModTask.stagePeakMah || 0)) {
+        slot._softModTask.stagePeakMah = slot.capacity;
+      }
+      if (slot.ir !== null && slot.ir > 0) slot._softModTask.ir = slot.ir;
+      if (slot._softModTask.stageIdx === 0 && isNowActive) {
+        if (slot.vAvg !== null) slot._softModTask.vAvg = slot.vAvg;
+        if (slot.vAvg3m !== null) slot._softModTask.vAvg3m = slot.vAvg3m;
+      }
+      if (slot.status === 'DONE' && typeof schedulePitSoftModImmediate === 'function') {
+        schedulePitSoftModImmediate();
+      }
+    }
+  }
+  if (slot.status === 'ERROR' && slot.errorCode === 0x07 && state.softMod && state.softMod.autoClearConnBreak) {
+    if (typeof schedulePitSoftModImmediate === 'function') schedulePitSoftModImmediate();
   }
 
   if (tempC !== null && tempC > 5 && tempC < 95) {
@@ -6813,6 +6961,15 @@ async function sendStartToSlot(unit, slotIdx, p, resumeCtx = null) {
       return false;
     }
 
+    const isSoftModInternal = !!(resumeCtx && resumeCtx.isSoftModInternal);
+    if (!isSoftModInternal && !(resumeCtx && resumeCtx.preserveSoftModTask)) {
+      const targetClearSlots = dialect === '94_ALL_SLOTS' ? unit.slots : [s];
+      targetClearSlots.forEach(sl => {
+        sl._softModTask = null;
+        sl._suppressAutoSave = false;
+      });
+    }
+
     // Auto Pre-Stop (`0xFE` + 200ms MCU settle) if target slot(s) are running, in DONE screen, or in ERROR state
     const checkSlots = dialect === '94_ALL_SLOTS' ? unit.slots : [s];
     const slotsNeedingStop = checkSlots.filter(sl =>
@@ -6823,7 +6980,9 @@ async function sendStartToSlot(unit, slotIdx, p, resumeCtx = null) {
 
     if (slotsNeedingStop.length > 0) {
       for (const sl of slotsNeedingStop) {
-        autoSaveSlotIfActive(unit, sl, '切換模式前自動儲存');
+        if (!isSoftModInternal) {
+          autoSaveSlotIfActive(unit, sl, '切換模式前自動儲存');
+        }
         await sendStopSlotVerified(unit, sl.slotIdx, isOcta, 'Pre-Stop');
         sl.status = unit.connected ? 'IDLE' : 'STANDBY';
         sl.hwStateCode = 0;
@@ -6837,22 +6996,24 @@ async function sendStartToSlot(unit, slotIdx, p, resumeCtx = null) {
     }
 
     // If any target slot still had an unsaved run that didn't require hardware Pre-Stop, flush it under its previous ID before incrementing!
-    checkSlots.forEach(sl => {
-      if (sl.runActive && !sl.runSaved) {
-        autoSaveSlotIfActive(unit, sl, '換批啟動前自動儲存');
-      }
-    });
+    if (!isSoftModInternal) {
+      checkSlots.forEach(sl => {
+        if (sl.runActive && !sl.runSaved) {
+          autoSaveSlotIfActive(unit, sl, '換批啟動前自動儲存');
+        }
+      });
 
-    // Auto-increment Cell IDs for new batch, or preserve same Cell ID on C<->D flip of the same physical battery!
-    const newlyAssignedIds = assignAutoIncrementCellIdsForSlots(unit, checkSlots, p.modeCode, p.cycleMode);
-    if (newlyAssignedIds.length > 0) {
-      const rangeDesc = newlyAssignedIds.length === 1
-        ? `${newlyAssignedIds[0].ch}=${newlyAssignedIds[0].cellId}`
-        : `${newlyAssignedIds[0].cellId} 至 ${newlyAssignedIds[newlyAssignedIds.length - 1].cellId}`;
-      const anyKept = newlyAssignedIds.some(x => x.keptSameCD);
-      appendHexLog(unit.unitId, unit.nickname, 'SYS', [], anyKept
-        ? `同電芯 C↔D 自動保號：${rangeDesc}（同電完成充放配對，下一新批維持 #${state.cellIdNextNum}）`
-        : `Cell ID 自動排號：${rangeDesc}（下一號 #${state.cellIdNextNum}）`);
+      // Auto-increment Cell IDs for new batch, or preserve same Cell ID on C<->D flip of the same physical battery!
+      const newlyAssignedIds = assignAutoIncrementCellIdsForSlots(unit, checkSlots, p.modeCode, p.cycleMode);
+      if (newlyAssignedIds.length > 0) {
+        const rangeDesc = newlyAssignedIds.length === 1
+          ? `${newlyAssignedIds[0].ch}=${newlyAssignedIds[0].cellId}`
+          : `${newlyAssignedIds[0].cellId} 至 ${newlyAssignedIds[newlyAssignedIds.length - 1].cellId}`;
+        const anyKept = newlyAssignedIds.some(x => x.keptSameCD);
+        appendHexLog(unit.unitId, unit.nickname, 'SYS', [], anyKept
+          ? `同電芯 C↔D 自動保號：${rangeDesc}（同電完成充放配對，下一新批維持 #${state.cellIdNextNum}）`
+          : `Cell ID 自動排號：${rangeDesc}（下一號 #${state.cellIdNextNum}）`);
+      }
     }
 
     // Reset software curve/metrics for target slot(s)
@@ -6868,6 +7029,7 @@ async function sendStartToSlot(unit, slotIdx, p, resumeCtx = null) {
       sl.errorCode = 0; sl.errorText = '';
       sl.runActive = false;
       sl.runSaved = false;
+      sl._suppressAutoSave = !!(resumeCtx && resumeCtx.suppressAutoSave);
       sl._disconnectedMidRun = false;
       sl._lastDoneSyncedSig = null;
       sl.lastRunSnapshot = null;
@@ -6875,7 +7037,7 @@ async function sendStartToSlot(unit, slotIdx, p, resumeCtx = null) {
       sl.activeRunKind = firstStageKind;
       const rateA = ((firstStageKind === 'D' ? disCapped : chgCapped) / 1000).toFixed(2) + 'A';
       const preModeName = (isMc5000 && p.modeCode === 4) ? 'REFRESH' : (NATIVE_MODE_NAMES[p.modeCode] || 'RUN');
-      sl.modeLabel = `${preModeName} ${rateA}`;
+      sl.modeLabel = (resumeCtx && resumeCtx.customModeLabel) ? resumeCtx.customModeLabel : `${preModeName} ${rateA}`;
     });
 
     if (dialect === 'CLASSIC_05') {
@@ -7028,8 +7190,23 @@ async function stopSingleSlot(unitId, slotIdx) {
   if (!unit) return;
   const s = unit.slots[slotIdx];
 
-  // Auto-save final battery data before stopping (covers manual stop in Web UI)
-  autoSaveSlotIfActive(unit, s, '人為按停止');
+  // If stopping a Tapered Discharge mid-way with >=10mAh accumulated, flush combined capacity cleanly
+  if (s._softModTask && s._softModTask.type === 'TAPERED_DIS') {
+    const acc = (s._softModTask.totalMah || 0) + Math.max(s._softModTask.stagePeakMah || 0, s.capacity || 0);
+    s._softModTask = null;
+    s._suppressAutoSave = false;
+    if (acc >= 10) {
+      s.capacity = Math.round(acc);
+      autoSaveSlotIfActive(unit, s, '人為按停止 (階梯放電)');
+    }
+  } else if (s._softModTask || s._suppressAutoSave) {
+    s._softModTask = null;
+    s._suppressAutoSave = false;
+    s.runActive = false;
+  } else {
+    // Auto-save final battery data before stopping (covers manual stop in Web UI)
+    autoSaveSlotIfActive(unit, s, '人為按停止');
+  }
 
   s.status = unit.connected ? 'IDLE' : 'STANDBY';
   s.hwStateCode = 0;
@@ -7139,6 +7316,643 @@ async function stopEntireFleet() {
     }
   }
   showToast('已向全艦隊所有 Channel 按 160ms 防撞間隔逐槽發送 0xFE 停止指令', 'warn');
+}
+
+/* ==================== PIT RACE SOFT-MOD ENGINE (ZERO-FLASH BLE CLOSED-LOOP) ==================== */
+
+let _pitSoftModTimer = null;
+let _pitSoftModImmediateTimer = null;
+let _pitSoftModTickBusy = false;
+
+function persistPitSoftMod() {
+  try {
+    localStorage.setItem(LS_KEYS.PIT_SOFT_MOD, JSON.stringify(state.softMod));
+  } catch (_) {}
+}
+
+function syncPitSoftModControlsUI() {
+  const mapChk = [
+    ['chkPitAutoIr', 'autoIrOnInsert'],
+    ['tChkPitAutoIr', 'autoIrOnInsert'],
+    ['chkPitClearBreak', 'autoClearConnBreak'],
+    ['tChkPitClearBreak', 'autoClearConnBreak'],
+    ['chkPitChemVolt', 'showChemVolt'],
+    ['tChkPitChemVolt', 'showChemVolt']
+  ];
+  mapChk.forEach(([id, key]) => {
+    const el = document.getElementById(id);
+    if (el) el.checked = !!state.softMod[key];
+  });
+  ['inpPitKeeperV', 'tInpPitKeeperV'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && document.activeElement !== el) el.value = state.softMod.keeperTargetV.toFixed(2);
+  });
+}
+
+function togglePitSoftModOpt(key, checked) {
+  if (!state.softMod || !(key in state.softMod)) return;
+  state.softMod[key] = !!checked;
+  persistPitSoftMod();
+  syncPitSoftModControlsUI();
+  renderLiveSlotsGrid();
+  const labels = {
+    autoIrOnInsert: [
+      tr('已開啟【插電即測 IR（測完即停 · 齋睇 V + IR 揀電）】', 'Enabled [Auto-IR Probe on Insert (Stop after IR)]'),
+      tr('已關閉【插電即測 IR】', 'Disabled [Auto-IR Probe on Insert]')
+    ],
+    autoClearConnBreak: [
+      tr('已開啟【拔電靜音秒消 Connection Break!】', 'Enabled [Auto-Clear Connection Break!]'),
+      tr('已關閉【自動消 Connection Break!】', 'Disabled [Auto-Clear Connection Break!]')
+    ],
+    showChemVolt: [
+      tr('已開啟【即時去極化真實化學電壓 V_chem 顯示】', 'Enabled [Live IR-Compensated V_chem]'),
+      tr('已關閉【真實化學電壓 V_chem 顯示】', 'Disabled [Live IR-Compensated V_chem]')
+    ]
+  };
+  if (labels[key]) showToast(checked ? labels[key][0] : labels[key][1], 'info');
+}
+
+function setPitKeeperTargetV(rawVal) {
+  const num = parseFloat(rawVal);
+  if (!Number.isFinite(num)) return;
+  state.softMod.keeperTargetV = Math.max(1.20, Math.min(1.52, +num.toFixed(2)));
+  persistPitSoftMod();
+  syncPitSoftModControlsUI();
+}
+
+function selectSlotGroup(groupKey) {
+  let matched = 0;
+  state.units.forEach(u => {
+    if (state.unitFilter !== 'ALL' && state.unitFilter !== u.unitId) return;
+    u.slots.forEach(s => {
+      let sel = false;
+      if (groupKey === 'ALL') sel = true;
+      else if (groupKey === 'NONE') sel = false;
+      else if (groupKey === 'PAIR_1_2') sel = (s.slotIdx === 0 || s.slotIdx === 1);
+      else if (groupKey === 'PAIR_3_4') sel = (s.slotIdx === 2 || s.slotIdx === 3);
+      else if (groupKey === 'PAIR_5_6') sel = (s.slotIdx === 4 || s.slotIdx === 5);
+      else if (groupKey === 'PAIR_7_8') sel = (s.slotIdx === 6 || s.slotIdx === 7);
+      else if (groupKey === 'PACK_1_4') sel = (s.slotIdx >= 0 && s.slotIdx <= 3);
+      else if (groupKey === 'PACK_5_8') sel = (s.slotIdx >= 4 && s.slotIdx <= 7);
+      s.selected = sel;
+      if (sel) matched++;
+    });
+  });
+  renderLiveSlotsGrid();
+  if (typeof updateTouchCheckedCount === 'function') updateTouchCheckedCount();
+  return matched;
+}
+
+function buildIrProbeCmdParams(slot) {
+  const v = slot.voltage || 1.25;
+  // Gentle 0.80A pulse: if cell is already peaked >=1.44V, use Discharge pulse so we never over-peak a hot race cell; otherwise use Charge pulse
+  const useDischargePulse = v >= 1.44;
+  return {
+    dialect: 'AUTO',
+    modeCode: useDischargePulse ? 1 : 0,
+    chargeMa: 800,
+    dischargeMa: 800,
+    capacityMah: 100,
+    inStopMv: 1650,
+    outStopMv: 900,
+    inStopMa: 100,
+    outStopMa: 800,
+    cycleCount: 1,
+    cycleMode: 0,
+    deltaVMv: 8,
+    trickleMa: 0,
+    currentMode: 'FIXED',
+    tempCutC: 71,
+    timerMin: 10,
+    maxBoostMah: 0,
+    turboFlag: 0
+  };
+}
+
+async function startSlotIrProbeInternal(unit, slot, manualTrigger = false) {
+  if (!unit || !unit.connected || !slot) return false;
+  if (unit.octaEasyMode) {
+    if (manualTrigger) {
+      showToast(tr(`${unit.nickname} 處於 Easy Mode 無法測 IR，請切回 Expert Mode`, `${unit.nickname} is in Easy Mode (no IR); switch to Expert Mode`), 'warn');
+    }
+    return false;
+  }
+  if (slot.hasLive && slot.isEmpty) return false;
+
+  const ocvBefore = slot.voltage;
+  slot.probedOcv = ocvBefore;
+  slot.probedIr = null;
+  slot.ir = null;
+  slot._softModTask = {
+    type: 'IR_PROBE',
+    startedAt: Date.now(),
+    ocvBefore,
+    sawActive: false,
+    irCaptured: null
+  };
+
+  const p = buildIrProbeCmdParams(slot);
+  const ok = await sendStartToSlot(unit, slot.slotIdx, p, {
+    isSoftModInternal: true,
+    suppressAutoSave: true,
+    customModeLabel: tr('⚡ 快測 IR 中…', '⚡ Probing IR…')
+  });
+  if (!ok) {
+    slot._softModTask = null;
+    slot._suppressAutoSave = false;
+  }
+  renderLiveSlotsGrid();
+  return !!ok;
+}
+
+async function probeSingleSlotIr(unitId, slotIdx) {
+  const unit = state.units.find(u => u.unitId === unitId);
+  if (!unit || !unit.connected) {
+    showToast(tr('請先連接叉電器藍牙！', 'Connect charger via BLE first!'), 'warn');
+    return;
+  }
+  const slot = unit.slots[slotIdx];
+  if (!slot || (slot.hasLive && slot.isEmpty)) {
+    showToast(tr('此槽位未偵測到電池', 'Slot is empty'), 'warn');
+    return;
+  }
+  unit.ble.batchBusy = true;
+  try {
+    const ok = await startSlotIrProbeInternal(unit, slot, true);
+    if (ok) {
+      showToast(tr(`${unit.nickname} ${slot.channel} 開始快測 V+IR（出 IR 即自動停機）`, `Probing V+IR on ${unit.nickname} ${slot.channel} (auto-stops once IR reads)`), 'info');
+    }
+  } finally {
+    unit.ble.batchBusy = false;
+  }
+}
+
+async function probeCheckedSlotsIr() {
+  const targets = getScopedUnitsAndSlots();
+  if (!targets.length) {
+    showToast(tr('請先勾選要快測 V+IR 的槽位！', 'Select at least one slot to probe V+IR!'), 'warn');
+    return;
+  }
+  let launched = 0;
+  for (const { unit, slotIdxs } of targets) {
+    if (!unit.connected) continue;
+    const isMc5kUnit = unit.modelKey === 'MC5000' || unit.hwSerial === 'SK-100213' || unit.hwSerial === 'SK-100214';
+    unit.ble.batchBusy = true;
+    try {
+      for (let i = 0; i < slotIdxs.length; i++) {
+        const sl = unit.slots[slotIdxs[i]];
+        if (!sl || (sl.hasLive && sl.isEmpty)) continue;
+        const ok = await startSlotIrProbeInternal(unit, sl, true);
+        if (ok) {
+          launched++;
+          if (i < slotIdxs.length - 1) await sleepMs(isMc5kUnit ? 220 : 140);
+        }
+      }
+    } finally {
+      unit.ble.batchBusy = false;
+    }
+  }
+  if (launched > 0) {
+    showToast(tr(`已對 ${launched} 個槽位啟動 V+IR 快測（測出 IR 後自動停機，唔會直接叉滿）`, `Probing V+IR on ${launched} slot(s); will auto-stop immediately after IR reading`), 'success');
+  } else {
+    showToast(tr('已勾選槽位未連線或為空槽，無法快測 V+IR', 'Selected slots are offline or empty'), 'warn');
+  }
+}
+
+async function startTaperedDischargeOnChecked() {
+  const targets = getScopedUnitsAndSlots();
+  if (!targets.length) {
+    showToast(tr('請先勾選要執行【階梯防回彈放電】的槽位！', 'Select slots for Tapered Auto-Discharge!'), 'warn');
+    return;
+  }
+  const baseP = gatherCurrentCmdParams();
+  const cutMv = Math.max(850, Math.min(1200, baseP.outStopMv || 900));
+  const step1Ma = Math.max(800, Math.min(2000, baseP.dischargeMa >= 800 ? baseP.dischargeMa : 1000));
+  const ratesMa = [step1Ma, 500, 200];
+
+  let launched = 0;
+  for (const { unit, slotIdxs } of targets) {
+    if (!unit.connected) continue;
+    const isMc5kUnit = unit.modelKey === 'MC5000' || unit.hwSerial === 'SK-100213' || unit.hwSerial === 'SK-100214';
+    unit.ble.batchBusy = true;
+    try {
+      for (let i = 0; i < slotIdxs.length; i++) {
+        const sl = unit.slots[slotIdxs[i]];
+        if (!sl || (sl.hasLive && sl.isEmpty)) continue;
+        const p1 = {
+          ...baseP,
+          dialect: 'AUTO',
+          modeCode: 1,
+          dischargeMa: ratesMa[0],
+          outStopMv: cutMv,
+          outStopMa: ratesMa[0],
+          capacityMah: 0,
+          timerMin: 0
+        };
+        // Stage 1 assigns sequential Cell ID normally, while suppressing mid-stage auto-save until Stage 3 finishes!
+        const ok = await sendStartToSlot(unit, sl.slotIdx, p1, {
+          preserveSoftModTask: true,
+          suppressAutoSave: true,
+          customModeLabel: `TAPER 1/3 · ${(ratesMa[0] / 1000).toFixed(1)}A`
+        });
+        if (ok) {
+          sl._softModTask = {
+            type: 'TAPERED_DIS',
+            ratesMa,
+            cutMv,
+            tempCutC: baseP.tempCutC || 71,
+            stageIdx: 0,
+            stageStarted: true,
+            stageStartTs: Date.now(),
+            sawActive: false,
+            stagePeakMah: 0,
+            totalMah: 0,
+            ir: null,
+            vAvg: null,
+            vAvg3m: null,
+            restUntil: 0
+          };
+          sl._suppressAutoSave = true;
+          launched++;
+          if (i < slotIdxs.length - 1) await sleepMs(isMc5kUnit ? 220 : 140);
+        }
+      }
+    } finally {
+      unit.ble.batchBusy = false;
+    }
+  }
+  renderLiveSlotsGrid();
+  if (launched > 0) {
+    showToast(
+      tr(`已啟動 ${launched} 槽【階梯防回彈放電】：${(ratesMa[0] / 1000).toFixed(1)}A → 0.5A → 0.2A 至 ${(cutMv / 1000).toFixed(2)}V`,
+         `Started Tapered Discharge (${(ratesMa[0] / 1000).toFixed(1)}A → 0.5A → 0.2A to ${(cutMv / 1000).toFixed(2)}V) on ${launched} slot(s)`),
+      'success'
+    );
+  } else {
+    showToast(tr('未找到已連線且有電池的勾選槽位', 'No connected non-empty slots selected'), 'warn');
+  }
+}
+
+async function startRaceKeeperOnChecked() {
+  const targets = getScopedUnitsAndSlots();
+  if (!targets.length) {
+    showToast(tr('請先勾選要執行【閉環恆壓保溫】的槽位！', 'Select slots for Closed-Loop Race Keeper!'), 'warn');
+    return;
+  }
+  const targetV = state.softMod.keeperTargetV || 1.45;
+  let armed = 0;
+  for (const { unit, slotIdxs } of targets) {
+    if (!unit.connected) continue;
+    const isOcta = unit.modelKey === 'NC3000_OCTA' || unit.hwSerial === 'SK-100228';
+    unit.ble.batchBusy = true;
+    try {
+      for (const idx of slotIdxs) {
+        const sl = unit.slots[idx];
+        if (!sl || (sl.hasLive && sl.isEmpty)) continue;
+        if (ACTIVE_RUN_STATES.has(sl.status) || sl.status === 'DONE' || sl.errorCode !== 0) {
+          await sendStopSlotVerified(unit, idx, isOcta, 'Keeper Init');
+          sl.status = 'IDLE';
+          sl.currentMa = 0;
+          sl.runActive = false;
+        }
+        sl._softModTask = {
+          type: 'RACE_KEEPER',
+          phase: 'SETTLE',
+          settleUntil: Date.now() + 1200,
+          pulseStartTs: 0,
+          sawActive: false
+        };
+        sl._suppressAutoSave = true;
+        armed++;
+      }
+    } finally {
+      unit.ble.batchBusy = false;
+    }
+  }
+  renderLiveSlotsGrid();
+  schedulePitSoftModImmediate();
+  if (armed > 0) {
+    showToast(
+      tr(`已啟動 ${armed} 槽【閉環恆壓保溫】：鎖定 ${targetV.toFixed(2)}V（不跳 DONE 攤凍，Pit 房隨時拔電落場）`,
+         `Started Closed-Loop Race Keeper at ${targetV.toFixed(2)}V on ${armed} slot(s)`),
+      'success'
+    );
+  } else {
+    showToast(tr('未找到已連線且有電池的勾選槽位', 'No connected non-empty slots selected'), 'warn');
+  }
+}
+
+function schedulePitSoftModImmediate() {
+  if (_pitSoftModImmediateTimer) return;
+  _pitSoftModImmediateTimer = setTimeout(() => {
+    _pitSoftModImmediateTimer = null;
+    runPitSoftModTick();
+  }, 90);
+}
+
+async function runPitSoftModTick() {
+  if (_pitSoftModTickBusy) return;
+  _pitSoftModTickBusy = true;
+  try {
+    const now = Date.now();
+    for (const unit of state.units) {
+      if (!unit.connected || !unit.ble || unit.ble.writeBusy || unit.ble.batchBusy || unit._softModBusy) continue;
+      const isOcta = unit.modelKey === 'NC3000_OCTA' || unit.hwSerial === 'SK-100228';
+      const isPro = unit.modelKey === 'NC3000_PRO';
+
+      for (const slot of unit.slots) {
+        if (!unit.connected || unit.ble.writeBusy || unit.ble.batchBusy) break;
+
+        // 1. Auto-Clear "Connection Break!" (0x07) silently back to Standby
+        if (state.softMod.autoClearConnBreak && slot.status === 'ERROR' && slot.errorCode === 0x07) {
+          if (now - (slot._lastBreakClearTs || 0) >= 1500) {
+            slot._lastBreakClearTs = now;
+            slot._softModTask = null;
+            slot._suppressAutoSave = false;
+            slot.probedIr = null;
+            slot.probedOcv = null;
+            slot.ir = null;
+            slot._seenEmptyWhileConnected = true;
+            slot._irProbeDoneForCell = false;
+            slot._insertDetectedAt = 0;
+            unit._softModBusy = true;
+            unit.ble.writeBusy = true;
+            try {
+              await sendStopSlotVerified(unit, slot.slotIdx, isOcta, 'Auto-Clear Break');
+              slot.status = 'IDLE';
+              slot.hwStateCode = 0;
+              slot.errorCode = 0;
+              slot.errorText = '';
+              slot.currentMa = 0;
+              slot.runActive = false;
+              appendHexLog(unit.unitId, unit.nickname, 'SYS', [], `Pit 軟改：已靜音清除 ${slot.channel} Connection Break (0x07) 回待機`);
+            } finally {
+              await sleepMs(80);
+              unit.ble.writeBusy = false;
+              unit._softModBusy = false;
+            }
+            renderLiveSlotsGrid();
+            continue;
+          }
+        }
+
+        const task = slot._softModTask;
+
+        // 2. Active Auto-IR Probe: stop IMMEDIATELY as soon as IR > 0 is captured (測完即停 · 齋睇 V + IR)
+        if (task && task.type === 'IR_PROBE') {
+          const gotIr = (slot.ir !== null && slot.ir > 0) ? slot.ir : (task.irCaptured > 0 ? task.irCaptured : null);
+          const elapsedMs = now - task.startedAt;
+          const timedOut = elapsedMs >= 8500;
+          const finishedEarly = task.sawActive && (slot.status === 'DONE' || slot.status === 'ERROR') && elapsedMs >= 900;
+
+          if ((gotIr !== null && elapsedMs >= 450) || timedOut || finishedEarly) {
+            unit._softModBusy = true;
+            unit.ble.writeBusy = true;
+            try {
+              await sendStopSlotVerified(unit, slot.slotIdx, isOcta, 'Auto-IR Stop');
+            } finally {
+              await sleepMs(80);
+              unit.ble.writeBusy = false;
+              unit._softModBusy = false;
+            }
+            slot.probedIr = gotIr;
+            slot.ir = gotIr;
+            slot.probedOcv = task.ocvBefore ?? slot.probedOcv ?? slot.voltage;
+            slot._irProbeDoneForCell = true;
+            slot._softModTask = null;
+            slot._suppressAutoSave = false;
+            slot.runActive = false;
+            slot.status = 'IDLE';
+            slot.hwStateCode = 0;
+            slot.currentMa = 0;
+            slot.capacity = 0;
+            const ocvDisp = slot.probedOcv !== null ? slot.probedOcv.toFixed(3) + 'V' : '--';
+            const irDisp = gotIr !== null ? `${gotIr} mΩ` : tr('未測出', 'N/A');
+            appendHexLog(unit.unitId, unit.nickname, 'SYS', [], `⚡ V+IR 快測完成即停 (${slot.channel})：OCV=${ocvDisp} · IR=${irDisp}`);
+            showToast(tr(`⚡ ${unit.nickname} ${slot.channel} 測完即停：${ocvDisp} · IR ${irDisp}`, `⚡ ${unit.nickname} ${slot.channel} V+IR Ready: ${ocvDisp} · ${irDisp}`), gotIr !== null ? 'success' : 'warn');
+            renderLiveSlotsGrid();
+            continue;
+          }
+          continue;
+        }
+
+        // 3. Auto-IR Probe on Battery Insert (only after slot was seen EMPTY while connected, 1.3s contact settle)
+        if (!task && state.softMod.autoIrOnInsert && !unit.octaEasyMode) {
+          if (slot.hasLive && !slot.isEmpty && slot._seenEmptyWhileConnected && !slot._irProbeDoneForCell && slot.status === 'IDLE' && !slot.runActive && slot.voltage !== null && slot.voltage >= 0.65) {
+            if (!slot._insertDetectedAt) {
+              slot._insertDetectedAt = now;
+            } else if (now - slot._insertDetectedAt >= 1300) {
+              slot._insertDetectedAt = 0;
+              unit._softModBusy = true;
+              try {
+                await startSlotIrProbeInternal(unit, slot, false);
+              } finally {
+                unit._softModBusy = false;
+              }
+              continue;
+            }
+          }
+        }
+
+        // 4. Tapered Anti-Rebound Auto-Discharge (1.0A -> 0.5A -> 0.2A)
+        if (task && task.type === 'TAPERED_DIS') {
+          if (slot.status === 'ERROR') {
+            slot._softModTask = null;
+            slot._suppressAutoSave = false;
+            continue;
+          }
+          const stageFinished = task.stageStarted && (
+            slot.status === 'DONE' ||
+            (task.sawActive && slot.status === 'IDLE' && (now - task.stageStartTs) > 2500)
+          );
+          if (stageFinished) {
+            const stageCap = Math.max(task.stagePeakMah || 0, slot.capacity || 0);
+            task.totalMah += stageCap;
+            task.stagePeakMah = 0;
+            task.stageStarted = false;
+            task.sawActive = false;
+
+            if (task.stageIdx < task.ratesMa.length - 1) {
+              task.stageIdx += 1;
+              task.restUntil = now + 5500; // 5.5s anti-rebound rest between steps
+              appendHexLog(unit.unitId, unit.nickname, 'SYS', [], `階梯放電 ${slot.channel}：第 ${task.stageIdx} 段完成 (+${Math.round(stageCap)}mAh)，靜置 5.5 秒防回彈後進入 ${(task.ratesMa[task.stageIdx] / 1000).toFixed(1)}A`);
+              renderLiveSlotsGrid();
+              continue;
+            } else {
+              // All 3 stages finished! Stop DONE screen & save unified record
+              const finalMah = Math.round(task.totalMah);
+              const keepIr = task.ir || slot.ir || slot.probedIr || null;
+              const keepVAvg = task.vAvg || slot.vAvg || slot.voltage;
+              const keepV3m = task.vAvg3m || slot.vAvg3m || keepVAvg;
+              slot._softModTask = null;
+              slot._suppressAutoSave = false;
+              slot.capacity = finalMah;
+              if (keepIr) { slot.ir = keepIr; slot.probedIr = keepIr; }
+              if (keepVAvg) slot.vAvg = keepVAvg;
+              if (keepV3m) slot.vAvg3m = keepV3m;
+              slot.activeRunKind = 'D';
+              slot.modeLabel = `TAPER DIS (${(task.ratesMa[0] / 1000).toFixed(1)}→0.5→0.2A)`;
+              if (state.autoSaveVault && unit.recordToVault !== false && finalMah >= 10) {
+                saveSlotRecordToVault(unit, slot, true, '階梯防回彈放電完成');
+              }
+              showToast(tr(`📉 ${unit.nickname} ${slot.channel} 階梯防回彈放電完成：總容量 ${finalMah} mAh`, `📉 ${unit.nickname} ${slot.channel} Tapered Discharge Done: ${finalMah} mAh`), 'success');
+              renderLiveSlotsGrid();
+              continue;
+            }
+          }
+          if (!task.stageStarted && task.restUntil > 0 && now >= task.restUntil) {
+            task.restUntil = 0;
+            const nextMa = task.ratesMa[task.stageIdx];
+            const nextP = {
+              dialect: 'AUTO',
+              modeCode: 1,
+              chargeMa: 1000,
+              dischargeMa: nextMa,
+              capacityMah: 0,
+              inStopMv: 1650,
+              outStopMv: task.cutMv,
+              inStopMa: 100,
+              outStopMa: nextMa,
+              cycleCount: 1,
+              cycleMode: 0,
+              deltaVMv: 5,
+              trickleMa: 0,
+              currentMode: 'FIXED',
+              tempCutC: task.tempCutC || 71,
+              timerMin: 0,
+              maxBoostMah: 0,
+              turboFlag: 0
+            };
+            unit._softModBusy = true;
+            try {
+              const ok = await sendStartToSlot(unit, slot.slotIdx, nextP, {
+                isSoftModInternal: true,
+                preserveSoftModTask: true,
+                suppressAutoSave: true,
+                customModeLabel: `TAPER ${task.stageIdx + 1}/3 · ${(nextMa / 1000).toFixed(1)}A`
+              });
+              if (ok) {
+                task.stageStarted = true;
+                task.stageStartTs = Date.now();
+                task.sawActive = false;
+              } else {
+                slot._softModTask = null;
+                slot._suppressAutoSave = false;
+              }
+            } finally {
+              unit._softModBusy = false;
+            }
+            renderLiveSlotsGrid();
+            continue;
+          }
+        }
+
+        // 5. Closed-Loop Race Keeper (1.20V–1.52V Maintainer without DONE cutoff)
+        if (task && task.type === 'RACE_KEEPER') {
+          const targetV = state.softMod.keeperTargetV || 1.45;
+          if (slot.isEmpty) {
+            slot._softModTask = null;
+            slot._suppressAutoSave = false;
+            continue;
+          }
+          if (task.phase === 'PULSE_CHG' || task.phase === 'PULSE_DIS') {
+            const pulseDur = now - (task.pulseStartTs || now);
+            const effV = slot.vChem !== null ? slot.vChem : slot.voltage;
+            const reachedChg = task.phase === 'PULSE_CHG' && ((effV !== null && effV >= targetV + 0.016) || pulseDur >= 20000 || slot.status === 'DONE');
+            const reachedDis = task.phase === 'PULSE_DIS' && ((effV !== null && effV <= targetV - 0.003) || pulseDur >= 18000 || slot.status === 'DONE');
+            if (reachedChg || reachedDis || slot.status === 'ERROR') {
+              unit._softModBusy = true;
+              unit.ble.writeBusy = true;
+              try {
+                await sendStopSlotVerified(unit, slot.slotIdx, isOcta, 'Keeper Settle');
+              } finally {
+                await sleepMs(80);
+                unit.ble.writeBusy = false;
+                unit._softModBusy = false;
+              }
+              slot.status = 'IDLE';
+              slot.hwStateCode = 0;
+              slot.currentMa = 0;
+              slot.runActive = false;
+              task.phase = 'SETTLE';
+              task.settleUntil = Date.now() + 9500;
+              renderLiveSlotsGrid();
+              continue;
+            }
+          } else if ((task.phase === 'SETTLE' || task.phase === 'HOLD') && now >= (task.settleUntil || 0)) {
+            if (slot.status !== 'IDLE' || slot.voltage === null) {
+              task.settleUntil = now + 2000;
+              continue;
+            }
+            const ocv = slot.voltage;
+            slot.probedOcv = ocv;
+            if (ocv < targetV - 0.008) {
+              // Pulse 0.30A charge
+              const ceilMv = Math.min(isPro ? 1650 : 1700, Math.max(1470, Math.round((targetV + 0.12) * 100) * 10));
+              unit._softModBusy = true;
+              try {
+                const ok = await sendStartToSlot(unit, slot.slotIdx, {
+                  dialect: 'AUTO', modeCode: 0, chargeMa: 300, dischargeMa: 300, capacityMah: 200,
+                  inStopMv: ceilMv, outStopMv: 900, inStopMa: 100, outStopMa: 300,
+                  cycleCount: 1, cycleMode: 0, deltaVMv: 6, trickleMa: 0, currentMode: 'FIXED',
+                  tempCutC: 50, timerMin: 10, maxBoostMah: 0, turboFlag: 0
+                }, {
+                  isSoftModInternal: true, preserveSoftModTask: true, suppressAutoSave: true,
+                  customModeLabel: `🔥 保溫補電 → ${targetV.toFixed(2)}V`
+                });
+                if (ok) {
+                  task.phase = 'PULSE_CHG';
+                  task.pulseStartTs = Date.now();
+                } else {
+                  task.settleUntil = now + 5000;
+                }
+              } finally {
+                unit._softModBusy = false;
+              }
+              renderLiveSlotsGrid();
+              continue;
+            } else if (ocv > targetV + 0.012) {
+              // Pulse 0.30A discharge
+              const floorMv = Math.max(900, Math.min(1380, Math.round((targetV - 0.08) * 100) * 10));
+              unit._softModBusy = true;
+              try {
+                const ok = await sendStartToSlot(unit, slot.slotIdx, {
+                  dialect: 'AUTO', modeCode: 1, chargeMa: 300, dischargeMa: 300, capacityMah: 200,
+                  inStopMv: 1650, outStopMv: floorMv, inStopMa: 100, outStopMa: 300,
+                  cycleCount: 1, cycleMode: 0, deltaVMv: 6, trickleMa: 0, currentMode: 'FIXED',
+                  tempCutC: 50, timerMin: 10, maxBoostMah: 0, turboFlag: 0
+                }, {
+                  isSoftModInternal: true, preserveSoftModTask: true, suppressAutoSave: true,
+                  customModeLabel: `🔥 保溫微放 → ${targetV.toFixed(2)}V`
+                });
+                if (ok) {
+                  task.phase = 'PULSE_DIS';
+                  task.pulseStartTs = Date.now();
+                } else {
+                  task.settleUntil = now + 5000;
+                }
+              } finally {
+                unit._softModBusy = false;
+              }
+              renderLiveSlotsGrid();
+              continue;
+            } else {
+              task.phase = 'HOLD';
+              task.settleUntil = now + 8000;
+              renderLiveSlotsGrid();
+            }
+          }
+        }
+      }
+    }
+  } finally {
+    _pitSoftModTickBusy = false;
+  }
+}
+
+function startPitSoftModLoop() {
+  if (_pitSoftModTimer) clearInterval(_pitSoftModTimer);
+  _pitSoftModTimer = setInterval(runPitSoftModTick, 550);
 }
 
 /* ==================== BATTERY VAULT OPERATIONS (AUTO-SAVE + SAME-ID UPSERT) ==================== */
@@ -7301,6 +8115,12 @@ function saveSnapshotStageToVault(unit, slot, stageSnap, reasonLabel = '循環�
 }
 
 function autoSaveSlotIfActive(unit, slot, reasonLabel = '自動儲存', silent = false) {
+  if (slot && slot._suppressAutoSave) {
+    slot.runActive = false;
+    slot.runSaved = true;
+    slot._stageSavedForSnap = false;
+    return false;
+  }
   if (!state.autoSaveVault) {
     slot.runActive = false;
     slot._stageSavedForSnap = false;
@@ -9319,16 +10139,20 @@ function renderLiveSlotsGrid() {
       const box6Lbl = s.temp !== null ? 'TEMP / TIME' : 'MODE / TIME';
       const box6Val = s.temp !== null ? `${s.temp}°C · ${timeStr}` : (activeModeTag ? `${activeModeTag} · ${timeStr}` : timeStr);
 
-      const pillCls = s.status === 'DONE' ? 'pill-green'
+      const smTask = s._softModTask;
+      const isProbedIdle = !smTask && s.status === 'IDLE' && !s.isEmpty && s.probedIr !== null && s.probedIr > 0;
+      let pillCls = s.status === 'DONE' ? 'pill-green'
         : s.status === 'ERROR' ? 'pill-rose'
         : s.status === 'DISCHARGE' ? 'pill-amber'
         : (s.status === 'CHARGE' || s.status === 'TURBO' || s.status === '3STAGE') ? 'pill-cyan'
         : s.status === 'CYCLE' ? 'pill-purple'
+        : isProbedIdle ? 'pill-green'
         : (s.status === 'IDLE' && !s.isEmpty) ? 'pill-idle' : '';
-      const statusBadgeText = (s.status === 'ERROR' && s.errorText)
+
+      let statusBadgeText = (s.status === 'ERROR' && s.errorText)
         ? s.errorText
         : (s.status === 'IDLE')
-          ? (s.isEmpty ? tr('EMPTY 空槽', 'EMPTY') : tr('STANDBY 待命', 'STANDBY'))
+          ? (s.isEmpty ? tr('EMPTY 空槽', 'EMPTY') : (isProbedIdle ? tr('待命 · 已測 V+IR', 'STANDBY · V+IR') : tr('STANDBY 待命', 'STANDBY')))
           : (s.status === 'STANDBY')
             ? tr('OFFLINE 離線', 'OFFLINE')
             : (s.status === 'CHARGE')
@@ -9338,6 +10162,35 @@ function renderLiveSlotsGrid() {
                 : (s.status === 'DONE')
                   ? tr('DONE 完成', 'DONE')
                   : (s.status === 'CYCLE' && s.modeLabel ? s.modeLabel : s.status);
+
+      if (smTask) {
+        if (smTask.type === 'IR_PROBE') {
+          pillCls = 'pill-amber';
+          statusBadgeText = tr('⚡ 快測 IR 中…', '⚡ Probing IR…');
+        } else if (smTask.type === 'TAPERED_DIS') {
+          pillCls = 'pill-purple';
+          const stA = ((smTask.ratesMa[smTask.stageIdx] || 200) / 1000).toFixed(1);
+          statusBadgeText = smTask.restUntil > Date.now()
+            ? tr(`📉 防回彈靜置 → ${stA}A`, `📉 Rest → ${stA}A`)
+            : tr(`📉 階梯 ${smTask.stageIdx + 1}/3 (${stA}A)`, `📉 Taper ${smTask.stageIdx + 1}/3 (${stA}A)`);
+        } else if (smTask.type === 'RACE_KEEPER') {
+          const kv = (state.softMod.keeperTargetV || 1.45).toFixed(2);
+          pillCls = smTask.phase === 'HOLD' ? 'pill-green' : 'pill-cyan';
+          statusBadgeText = smTask.phase === 'HOLD'
+            ? tr(`🔥 保溫達標 ${kv}V`, `🔥 Hold ${kv}V`)
+            : tr(`🔥 閉環保溫 → ${kv}V`, `🔥 Keeper → ${kv}V`);
+        }
+      }
+
+      const vSubHtml = (state.softMod.showChemVolt && Number.isFinite(s.vChem))
+        ? `<div class="mono" style="font-size:9.5px; color:var(--green); margin-top:1px;" title="${tr('扣除內阻壓降後真實化學電壓 V_chem = V ± I×IR', 'IR-compensated true chemical voltage')}">${tr('實', 'Chem')} ${s.vChem.toFixed(3)}V</div>`
+        : (isProbedIdle && Number.isFinite(s.probedOcv)
+            ? `<div class="mono" style="font-size:9.5px; color:var(--amber); margin-top:1px;">OCV ${s.probedOcv.toFixed(3)}V</div>`
+            : '');
+
+      const dispCapVal = (smTask && smTask.type === 'TAPERED_DIS')
+        ? `${Math.round((smTask.totalMah || 0) + (ACTIVE_RUN_STATES.has(s.status) ? (s.capacity || 0) : 0))}mAh`
+        : capStr;
 
       cards.push(`
         <div class="slot-card st-${s.status} ${isFocused ? 'focused' : ''}" onpointerdown="onSlotCardPointerDown(event, '${u.unitId}', ${s.slotIdx})">
@@ -9351,9 +10204,10 @@ function renderLiveSlotsGrid() {
             <span class="pill ${pillCls}" title="${esc(s.modeLabel || '')}">${esc(statusBadgeText)}</span>
           </div>
 
-          <div class="flex-row" style="gap:5px;" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
+          <div class="flex-row" style="gap:4px;" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
             <input class="input" data-cellkey="${key}" value="${esc(s.cellId)}" oninput="updateCellId('${u.unitId}', ${s.slotIdx}, this.value)"
               style="flex:1; padding:4px 7px; color:var(--yellow); font-weight:800;" title="電池貼紙編號" />
+            <button class="btn btn-xs btn-amber" onclick="probeSingleSlotIr('${u.unitId}', ${s.slotIdx})" title="${tr('快測此槽 V + IR（出 IR 即自動停機，唔會直接充）', 'Quick probe V+IR and auto-stop')}">⚡</button>
             <button class="btn btn-xs btn-green" onclick="startSingleSlot('${u.unitId}', ${s.slotIdx})" title="單獨啟動此 Channel">▶</button>
             <button class="btn btn-xs btn-rose" onclick="stopSingleSlot('${u.unitId}', ${s.slotIdx})" title="單獨停止此 Channel">■</button>
             <button class="btn btn-xs" onclick="captureSingleSlot('${u.unitId}', ${s.slotIdx})" title="儲存此槽數據至電池庫">${tr('存', 'Save')}</button>
@@ -9363,6 +10217,7 @@ function renderLiveSlotsGrid() {
             <div class="m-box">
               <div class="m-lbl">VOLTAGE</div>
               <div class="m-val" style="color:var(--cyan)">${vStr}</div>
+              ${vSubHtml}
             </div>
             <div class="m-box" title="${s.currentMa} mA">
               <div class="m-lbl">CURRENT (A)</div>
@@ -9374,7 +10229,7 @@ function renderLiveSlotsGrid() {
             </div>
             <div class="m-box">
               <div class="m-lbl">CAPACITY</div>
-              <div class="m-val" style="color:var(--green)">${capStr}</div>
+              <div class="m-val" style="color:var(--green)">${dispCapVal}</div>
             </div>
             <div class="m-box" title="${v38Tip}">
               <div class="m-lbl">${tr('3m / 8m 均壓', '3M / 8M AVG')}</div>
@@ -10552,13 +11407,18 @@ function renderTouchLivePane() {
     if (state.units.length === 0) {
       rail.innerHTML = '';
     } else {
+      const hasOctaVisible = state.units.some(u => (state.unitFilter === 'ALL' || state.unitFilter === u.unitId) && u.slots.length > 4);
       rail.innerHTML =
         `<button class="t-pill-btn ${state.unitFilter === 'ALL' ? 'active' : ''}" onclick="setUnitViewFilter('ALL')">${tr(`全部機台 (${totalSlots}槽)`, `All (${totalSlots}CH)`)}</button>` +
         state.units.map((u, uIdx) =>
           `<button class="t-pill-btn ${state.unitFilter === u.unitId ? 'active' : ''}" onclick="setUnitViewFilter('${u.unitId}')">#${uIdx + 1} ${esc(u.nickname)} (${u.slots.length})${u.recordToVault === false ? tr('·不錄', '·NoRec') : ''}</button>`
         ).join('') +
-        `<button class="t-pill-btn" onclick="toggleSelectVisibleSlots(true)">${tr('全選', 'All')}</button>` +
-        `<button class="t-pill-btn" onclick="toggleSelectVisibleSlots(false)">${tr('全不選', 'None')}</button>` +
+        `<button class="t-pill-btn" onclick="selectSlotGroup('ALL')">${tr('全選', 'All')}</button>` +
+        `<button class="t-pill-btn" onclick="selectSlotGroup('PAIR_1_2')">1-2</button>` +
+        `<button class="t-pill-btn" onclick="selectSlotGroup('PAIR_3_4')">3-4</button>` +
+        `<button class="t-pill-btn" onclick="selectSlotGroup('PACK_1_4')">${tr('1-4組', '1-4')}</button>` +
+        (hasOctaVisible ? `<button class="t-pill-btn" onclick="selectSlotGroup('PACK_5_8')">${tr('5-8組', '5-8')}</button>` : '') +
+        `<button class="t-pill-btn" onclick="selectSlotGroup('NONE')">${tr('全不選', 'None')}</button>` +
         `<button class="t-pill-btn" onclick="applyCellNameToCheckedSlots()">${tr('順序排號', 'Auto ID')}</button>`;
     }
   }
@@ -10623,16 +11483,19 @@ function renderTouchLivePane() {
       const box6Lbl = s.temp !== null ? tr('溫度 / 時間', 'TEMP / TIME') : tr('模式 / 時間', 'MODE / TIME');
       const box6Val = s.temp !== null ? `${s.temp}°C · ${timeStr}` : (activeModeTag ? `${activeModeTag} · ${timeStr}` : timeStr);
 
-      const pillCls = s.status === 'DONE' ? 'pill-green'
+      const smTask = s._softModTask;
+      const isProbedIdle = !smTask && s.status === 'IDLE' && !s.isEmpty && s.probedIr !== null && s.probedIr > 0;
+      let pillCls = s.status === 'DONE' ? 'pill-green'
         : s.status === 'ERROR' ? 'pill-rose'
         : s.status === 'DISCHARGE' ? 'pill-amber'
         : (s.status === 'CHARGE' || s.status === 'TURBO' || s.status === '3STAGE') ? 'pill-cyan'
         : s.status === 'CYCLE' ? 'pill-purple'
+        : isProbedIdle ? 'pill-green'
         : (s.status === 'IDLE' && !s.isEmpty) ? 'pill-idle' : '';
-      const statusBadgeText = (s.status === 'ERROR' && s.errorText)
+      let statusBadgeText = (s.status === 'ERROR' && s.errorText)
         ? s.errorText
         : (s.status === 'IDLE')
-          ? (s.isEmpty ? tr('EMPTY 空槽', 'EMPTY') : tr('STANDBY 待命', 'STANDBY'))
+          ? (s.isEmpty ? tr('EMPTY 空槽', 'EMPTY') : (isProbedIdle ? tr('待命 · 已測 V+IR', 'STANDBY · V+IR') : tr('STANDBY 待命', 'STANDBY')))
           : (s.status === 'STANDBY')
             ? tr('OFFLINE 離線', 'OFFLINE')
             : (s.status === 'CHARGE')
@@ -10642,6 +11505,35 @@ function renderTouchLivePane() {
                 : (s.status === 'DONE')
                   ? tr('DONE 完成', 'DONE')
                   : (s.status === 'CYCLE' && s.modeLabel ? s.modeLabel : s.status);
+
+      if (smTask) {
+        if (smTask.type === 'IR_PROBE') {
+          pillCls = 'pill-amber';
+          statusBadgeText = tr('⚡ 快測 IR 中…', '⚡ Probing IR…');
+        } else if (smTask.type === 'TAPERED_DIS') {
+          pillCls = 'pill-purple';
+          const stA = ((smTask.ratesMa[smTask.stageIdx] || 200) / 1000).toFixed(1);
+          statusBadgeText = smTask.restUntil > Date.now()
+            ? tr(`📉 防回彈靜置 → ${stA}A`, `📉 Rest → ${stA}A`)
+            : tr(`📉 階梯 ${smTask.stageIdx + 1}/3 (${stA}A)`, `📉 Taper ${smTask.stageIdx + 1}/3 (${stA}A)`);
+        } else if (smTask.type === 'RACE_KEEPER') {
+          const kv = (state.softMod.keeperTargetV || 1.45).toFixed(2);
+          pillCls = smTask.phase === 'HOLD' ? 'pill-green' : 'pill-cyan';
+          statusBadgeText = smTask.phase === 'HOLD'
+            ? tr(`🔥 保溫達標 ${kv}V`, `🔥 Hold ${kv}V`)
+            : tr(`🔥 閉環保溫 → ${kv}V`, `🔥 Keeper → ${kv}V`);
+        }
+      }
+
+      const vSubHtml = (state.softMod.showChemVolt && Number.isFinite(s.vChem))
+        ? `<div class="mono" style="font-size:11px; color:#34d399; margin-top:2px;">${tr('實', 'Chem')} ${s.vChem.toFixed(3)}V</div>`
+        : (isProbedIdle && Number.isFinite(s.probedOcv)
+            ? `<div class="mono" style="font-size:11px; color:#fbbf24; margin-top:2px;">OCV ${s.probedOcv.toFixed(3)}V</div>`
+            : '');
+
+      const dispCapVal = (smTask && smTask.type === 'TAPERED_DIS')
+        ? `${Math.round((smTask.totalMah || 0) + (ACTIVE_RUN_STATES.has(s.status) ? (s.capacity || 0) : 0))}mAh`
+        : capStr;
 
       cards.push(`
         <div class="t-slot-card st-${s.status} ${isFocused ? 'focused' : ''}" onpointerdown="onSlotCardPointerDown(event, '${u.unitId}', ${s.slotIdx})">
@@ -10657,6 +11549,7 @@ function renderTouchLivePane() {
 
           <div class="t-slot-id-row" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
             <input class="t-slot-id-input" data-tcellkey="${key}" value="${esc(s.cellId)}" oninput="updateCellId('${u.unitId}', ${s.slotIdx}, this.value)" title="Cell ID" />
+            <button class="t-btn t-btn-amber t-slot-mini-btn" onclick="probeSingleSlotIr('${u.unitId}', ${s.slotIdx})" title="${tr('快測 V+IR（測完即停）', 'Probe V+IR')}">⚡</button>
             <button class="t-btn t-btn-emerald t-slot-mini-btn" onclick="startSingleSlot('${u.unitId}', ${s.slotIdx})" title="Start">▶</button>
             <button class="t-btn t-btn-coral t-slot-mini-btn" onclick="stopSingleSlot('${u.unitId}', ${s.slotIdx})" title="Stop">■</button>
             <button class="t-btn t-slot-mini-btn" onclick="captureSingleSlot('${u.unitId}', ${s.slotIdx})" title="Save">${tr('存', 'Save')}</button>
@@ -10666,6 +11559,7 @@ function renderTouchLivePane() {
             <div class="t-mbox">
               <div class="t-mlbl">${tr('電壓 VOLT', 'VOLTAGE')}</div>
               <div class="t-mval" style="color:#38bdf8">${vStr}</div>
+              ${vSubHtml}
             </div>
             <div class="t-mbox">
               <div class="t-mlbl">${tr('電流 AMPS', 'CURRENT')}</div>
@@ -10677,7 +11571,7 @@ function renderTouchLivePane() {
             </div>
             <div class="t-mbox">
               <div class="t-mlbl">${tr('容量 CAP', 'CAPACITY')}</div>
-              <div class="t-mval" style="color:#34d399">${capStr}</div>
+              <div class="t-mval" style="color:#34d399">${dispCapVal}</div>
             </div>
             <div class="t-mbox">
               <div class="t-mlbl">${tr('3m / 8m 均壓', '3M / 8M V')}</div>
@@ -11324,6 +12218,8 @@ window.addEventListener('DOMContentLoaded', () => {
   onAutoReconnectToggleChange(state.autoReconnectBle);
   refreshCellIdModePreview();
   onNativeModeChange();
+  syncPitSoftModControlsUI();
+  startPitSoftModLoop();
   if (state.debugMode) {
     const navDbg = document.getElementById('navTabDebug');
     if (navDbg) navDbg.style.display = '';
