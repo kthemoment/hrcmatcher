@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>HRC MINI-Z BATTERIES STUDIO (v6.7.1)</title>
+  <title>HRC MINI-Z BATTERIES STUDIO (v6.7.2)</title>
   <style>
     :root {
       --bg-0: #06080d;
@@ -1202,7 +1202,7 @@
       <div>
         <div class="brand-title">
           <span>HRC MINI-Z BATTERIES STUDIO</span>
-          <span class="pill pill-cyan">v6.7.1</span>
+          <span class="pill pill-cyan">v6.7.2</span>
           <span class="pill pill-green" id="hdrFleetSummary">0 ONLINE / 3 UNITS</span>
         </div>
       </div>
@@ -1210,6 +1210,7 @@
 
     <div class="flex-row">
       <button class="btn btn-cyan" id="btnSwitchToTouchUi" onclick="switchUiEdition('touch')" title="切換至專為手機及 iPad 觸控大字優化的全新版面（保留原有功能與藍牙連線）">📱 手機 / iPad 版</button>
+      <button class="btn btn-xs" id="btnTopFleetMute" onclick="toggleFleetChargerNotifyMute()" title="一鍵靜音 / 恢復所有已連線叉電器的機身 Notify 完成及警告提示音 (0x95/0x96)">🔊 Notify</button>
       <div class="zoom-group" title="放大或縮小字體與介面 (Alt + / Alt - / Alt 0)">
         <button class="btn btn-xs" id="btnZoomOut" onclick="stepUiZoom(-10)" title="縮小字體 (Alt -)" aria-label="Zoom out">A−</button>
         <button class="btn btn-xs zoom-readout" id="btnZoomReset" onclick="resetUiZoom()" title="重設為 100% (Alt 0)" aria-label="Reset zoom to 100%">100%</button>
@@ -1275,6 +1276,8 @@
             <span>叉電器連線管理</span>
           </div>
           <div class="flex-row">
+            <button class="btn btn-xs" id="btnFleetNotifyMute" onclick="toggleFleetChargerNotifyMute()" title="一鍵靜音 / 恢復全部在線叉電器的機身 Notify 完成及警告提示音">🔇 全機 Notify 靜音</button>
+            <button class="btn btn-xs btn-purple" onclick="openChargerNotifyModal(null)" title="設定叉電器機身 Notify 提示音量 (Mute/Low/Mid/High)、按鍵音及完成提醒模式">🔔 Notify 音量設定</button>
             <button class="btn btn-xs" onclick="autoNumberFleetCells()">順序編號</button>
             <button class="btn btn-xs btn-green" onclick="captureAllFleetActiveSlots()">全部入庫</button>
             <button class="btn btn-xs btn-rose" onclick="stopEntireFleet()">■ 全部停止</button>
@@ -1842,6 +1845,7 @@
               <button class="btn btn-xs btn-amber" onclick="loadRawHexTemplate('HANDSHAKE_OCTA')">0x95+0x96 Octa 喚醒遙測查詢</button>
               <button class="btn btn-xs btn-cyan" onclick="loadRawHexTemplate('POLL_91_ALL')">0x91 Pro/MC5000 讀全槽</button>
               <button class="btn btn-xs" onclick="loadRawHexTemplate('DEV_57')">0x57 讀機型/FW</button>
+              <button class="btn btn-xs" onclick="loadRawHexTemplate('SYS_96')">0x96 讀Notify提示音</button>
               <button class="btn btn-xs" onclick="loadRawHexTemplate('TEMP_61')">0x61 機內溫度</button>
               <button class="btn btn-xs" onclick="loadRawHexTemplate('CMD_94_CH1')">0x94 啟動 CH1 (44B)</button>
               <button class="btn btn-xs btn-rose" onclick="loadRawHexTemplate('STOP_CH1')">0xFE 停止 CH1</button>
@@ -1904,7 +1908,7 @@
 
   </main>
 
-  <!-- ==================== PHONE & IPAD TOUCH EDITION SHELL (v6.7.1) ==================== -->
+  <!-- ==================== PHONE & IPAD TOUCH EDITION SHELL (v6.7.2) ==================== -->
   <div id="touchAppShell" class="touch-shell" aria-label="Phone and iPad Touch Interface">
     <header class="t-header">
       <div class="t-brand">
@@ -1912,7 +1916,7 @@
         <div>
           <div class="t-brand-title">
             <span id="tHdrAppTitle">HRC MINI-Z BATTERIES STUDIO</span>
-            <span class="pill pill-cyan">v6.7.1</span>
+            <span class="pill pill-cyan">v6.7.2</span>
             <button class="pill pill-green" id="tHdrOnlineBtn" onclick="switchTouchTab('chargers')" style="cursor:pointer; font-size:11px; padding:3px 9px;">0 / 0 ONLINE</button>
           </div>
         </div>
@@ -1920,6 +1924,7 @@
 
       <div class="t-hdr-actions">
         <button class="t-btn t-btn-sm t-btn-amber" id="tBtnOpenDebug" style="display:none;" onclick="switchUiEdition('classic', false); switchTab('debug');">🐞 Debug</button>
+        <button class="t-btn t-btn-sm" id="tBtnHdrMute" onclick="toggleFleetChargerNotifyMute()" title="一鍵靜音 / 恢復叉電器 Notify 提示音">🔊</button>
         <button class="t-btn t-btn-sm t-btn-emerald" id="tBtnReconnectBle" onclick="reconnectPermittedBleDevices(true)">BLE 快連</button>
         <div class="zoom-group" style="padding:2px;">
           <button class="btn btn-xs" id="tBtnZoomOut" onclick="stepUiZoom(-10)" style="min-height:32px; padding:4px 9px; font-size:12px;">A−</button>
@@ -2190,6 +2195,8 @@
               <span id="tLblFleetTitle">🔌 叉電器藍牙連線與排位</span>
             </div>
             <div class="flex-row" style="gap:6px;">
+              <button class="t-btn t-btn-sm" id="tBtnFleetNotifyMute" onclick="toggleFleetChargerNotifyMute()">🔇 全機靜音</button>
+              <button class="t-btn t-btn-sm t-btn-sky" id="tBtnFleetNotifyCfg" onclick="openChargerNotifyModal(null)">🔔 提示音</button>
               <button class="t-btn t-btn-sm" id="tBtnAutoNumFleet" onclick="autoNumberFleetCells()">順序編號</button>
               <button class="t-btn t-btn-sm t-btn-emerald" id="tBtnSaveAllFleet" onclick="captureAllFleetActiveSlots()">全部入庫</button>
               <button class="t-btn t-btn-sm t-btn-coral" id="tBtnStopAllFleet" onclick="stopEntireFleet()">■ 全部停止</button>
@@ -2472,7 +2479,8 @@ const LS_KEYS = {
   UI_ZOOM: 'skyrc_miniz_800hv_ui_zoom_v61',
   UI_EDITION: 'skyrc_miniz_800hv_ui_edition_v64',
   TOUCH_SUGGEST_HIDE: 'skyrc_miniz_800hv_touch_hint_hide_v64',
-  PIT_SOFT_MOD: 'skyrc_miniz_800hv_pit_softmod_v66'
+  PIT_SOFT_MOD: 'skyrc_miniz_800hv_pit_softmod_v66',
+  CHARGER_AUDIO: 'skyrc_miniz_800hv_charger_notify_v672'
 };
 
 const MAX_UNITS_PER_MODEL = 5;
@@ -2835,6 +2843,31 @@ const state = {
           if (Number.isFinite(Number(p.keeperTargetV))) {
             def.keeperTargetV = Math.max(1.20, Math.min(1.52, +Number(p.keeperTargetV).toFixed(2)));
           }
+        }
+      }
+    } catch (_) {}
+    return def;
+  })(),
+  chargerAudio: (function() {
+    const def = {
+      muted: false,
+      notifyVolume: 2,      // 1=Low, 2=Mid, 3=High
+      muteKeyBeepToo: true, // When muting Notify, also mute Keypress Beep
+      keyBeepOnUnmute: 1,   // 0=Off, 1=On when unmuting
+      endNotifyBeep: 0,     // 0=Single, 1=Repeat
+      autoApplyOnConnect: false
+    };
+    try {
+      const raw = localStorage.getItem(LS_KEYS.CHARGER_AUDIO);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && typeof p === 'object') {
+          if (typeof p.muted === 'boolean') def.muted = p.muted;
+          if ([1, 2, 3].includes(Number(p.notifyVolume))) def.notifyVolume = Number(p.notifyVolume);
+          if (typeof p.muteKeyBeepToo === 'boolean') def.muteKeyBeepToo = p.muteKeyBeepToo;
+          if ([0, 1].includes(Number(p.keyBeepOnUnmute))) def.keyBeepOnUnmute = Number(p.keyBeepOnUnmute);
+          if ([0, 1].includes(Number(p.endNotifyBeep))) def.endNotifyBeep = Number(p.endNotifyBeep);
+          if (typeof p.autoApplyOnConnect === 'boolean') def.autoApplyOnConnect = p.autoApplyOnConnect;
         }
       }
     } catch (_) {}
@@ -3239,7 +3272,14 @@ const I18N_EXACT = {
   '分組快選:': 'Groups:',
   'ALL 全選': 'ALL',
   '1-4 組': '1-4 Pack',
-  '5-8 組': '5-8 Pack'
+  '5-8 組': '5-8 Pack',
+  '🔔 Notify 音量設定': '🔔 Notify Sound',
+  '🔔 提示音': '🔔 Notify',
+  '0x96 讀Notify提示音': '0x96 Read Notify',
+  '一鍵靜音 / 恢復所有已連線叉電器的機身 Notify 完成及警告提示音 (0x95/0x96)': 'One-tap Mute / Unmute physical charger Notify completion & alert beeps (0x95/0x96)',
+  '一鍵靜音 / 恢復全部在線叉電器的機身 Notify 完成及警告提示音': 'One-tap Mute / Unmute physical Notify beeps across all connected chargers',
+  '設定叉電器機身 Notify 提示音量 (Mute/Low/Mid/High)、按鍵音及完成提醒模式': 'Configure charger Notify beep volume (Mute/Low/Mid/High), keypress beep & completion tone',
+  '一鍵靜音 / 恢復叉電器 Notify 提示音': 'One-tap Mute / Unmute Charger Notify Beep'
 };
 
 function tr(zhStr, enStr) {
@@ -3257,6 +3297,7 @@ function initStaticI18nCatalog() {
     'byteInspectorGrid', 'decodedSummaryBox', 'liveGattTreeLabel', 'discoveredOpcodesBox',
     'inspectorGrid', 'offsetEditorGrid', 'touchSuggestMsg',
     'weightSumBadge', 'tWeightSumBadge',
+    'btnTopFleetMute', 'btnFleetNotifyMute', 'tBtnHdrMute', 'tBtnFleetNotifyMute',
     'tAlertZone', 'tUnitFilterRail', 'tLiveSlotsGrid', 'tModelAddGrid', 'tFleetUnitsGrid',
     'tVaultCardsGrid', 'tMatchedPacksGrid', 'tLeftoverCellsCard', 'tMatcherSummaryLine',
     'tBtnStartChecked', 'tHdrOnlineBtn', 'tNextIdBadge', 'tActiveCmdSummary',
@@ -3577,6 +3618,22 @@ function createChargerUnit(modelKey, customOpts = {}) {
       batchBusy: false
     },
     lastRawFrames: {},
+    hwSettings: {
+      synced: false,
+      layoutValid: true,
+      systemBeep: 1,
+      notifyBeep: state.chargerAudio?.muted ? 0 : (state.chargerAudio?.notifyVolume || 2),
+      endNotifyBeep: state.chargerAudio?.endNotifyBeep || 0,
+      lcd: 2,
+      warning: 1,
+      sleepTime: 3,
+      mode: 0,
+      lastNonZeroNotify: state.chargerAudio?.notifyVolume || 2,
+      lastNonZeroKeyBeep: 1,
+      lastAckTs: 0,
+      _lastSyncRxTs: 0
+    },
+    hwSysRawPayload: null,
     slots
   };
 
@@ -3854,6 +3911,53 @@ const SkyRCProto = {
     const clean = String(pin4 || '5793').replace(/\D/g, '').padEnd(4, '0').slice(0, 4);
     const digits = clean.split('').map(ch => (ch.charCodeAt(0) - 48) & 0x0F);
     return this.buildShortFrame(0x56, [0x00, ...digits], false);
+  },
+
+  /**
+   * Queries charger hardware System Settings (`0x96`):
+   * - `argByte = 0x04` (`0F 03 96 04 9A`, standard 4-slot NC3000 Pro / MC5000 query)
+   * - `argByte = 0x01` (`0F 03 96 01 97`, NC3000 Octa / fallback query)
+   */
+  buildQuerySystemSetting0x96Frame(argByte = 0x04) {
+    return this.buildShortFrame(0x96, [argByte & 0xFF], false);
+  },
+
+  /**
+   * Builds exact 21-byte `0x95` (`setSystemSetting`) frame (`0F 13 95 [17 payload bytes: p[0..16]] [CS]`):
+   * Read-Modify-Write safe: copies `rawBasePayload` (from live `0x96` reply) first so LCD backlight,
+   * sleep timeout, temperature unit / Expert Mode, and any model-specific bytes `p[7..16]` stay untouched!
+   * - p[0] = 0x00 (port/target mask)
+   * - p[1] = systemBeep / Keypress Beep (0=Off/Mute, 1..3=On)
+   * - p[2] = notifyBeep / Completion & Error Notify Volume (0=Off/Mute, 1=Low, 2=Mid, 3=High)
+   * - p[3] = endNotifyBeep / Completion Tone Mode (0=Single, 1=Repeat)
+   * - p[4] = lcd (0=Off, 1=Low, 2=High)
+   * - p[5] = warning (0=Off, 1=On)
+   * - p[6] = sleepTime (0..8)
+   * - p[7] = mode (0=°C / Expert, preserved from 0x96)
+   */
+  buildSetSystemSetting0x95Frame(settings = {}, rawBasePayload = null) {
+    const payload = new Uint8Array(17);
+    if (rawBasePayload && rawBasePayload.length > 0) {
+      const n = Math.min(17, rawBasePayload.length);
+      for (let i = 0; i < n; i++) payload[i] = rawBasePayload[i] & 0xFF;
+    } else {
+      payload[1] = 1; // systemBeep ON
+      payload[2] = 2; // notifyBeep Medium
+      payload[3] = 0; // endNotifyBeep Single
+      payload[4] = 2; // LCD High
+      payload[5] = 1; // Warning ON
+      payload[6] = 3; // Sleep 5 min
+      payload[7] = 0; // Mode 0 (°C / Expert)
+    }
+    payload[0] = 0x00;
+    if (settings.systemBeep !== undefined) payload[1] = Math.max(0, Math.min(3, Number(settings.systemBeep) || 0)) & 0xFF;
+    if (settings.notifyBeep !== undefined) payload[2] = Math.max(0, Math.min(3, Number(settings.notifyBeep) || 0)) & 0xFF;
+    if (settings.endNotifyBeep !== undefined) payload[3] = Math.max(0, Math.min(1, Number(settings.endNotifyBeep) || 0)) & 0xFF;
+    if (settings.lcd !== undefined) payload[4] = Math.max(0, Math.min(3, Number(settings.lcd) || 0)) & 0xFF;
+    if (settings.warning !== undefined) payload[5] = Math.max(0, Math.min(1, Number(settings.warning) || 0)) & 0xFF;
+    if (settings.sleepTime !== undefined) payload[6] = Math.max(0, Math.min(8, Number(settings.sleepTime) || 0)) & 0xFF;
+    if (settings.mode !== undefined) payload[7] = (Number(settings.mode) || 0) & 0xFF;
+    return this.buildShortFrame(0x95, Array.from(payload), false);
   },
 
   extractStreamFrames(rxBuf) {
@@ -4570,10 +4674,490 @@ function reconcileUnitModelFromSku(unit, sku) {
 async function sendOctaPassiveStatusQuery(unitId, silent = false) {
   const unit = state.units.find(u => u.unitId === unitId);
   if (!unit || !unit.connected) return;
-  const frame = SkyRCProto.buildShortFrame(0x96, [0x01], false);
+  const frame = SkyRCProto.buildQuerySystemSetting0x96Frame(0x01);
   unit._lastProbedTx = Array.from(frame);
-  await writeUnitBle(unitId, frame, 'Octa Passive Read 0x96(01) Power/System State', silent);
+  await writeUnitBle(unitId, frame, 'Octa Passive Read 0x96(01) System/Notify State', silent);
   await sleepMs(160);
+}
+
+/* ==================== CHARGER HARDWARE NOTIFY & BUZZER MUTE CONTROLLER (0x96 / 0x95) ==================== */
+
+function persistChargerAudioPrefs() {
+  try {
+    localStorage.setItem(LS_KEYS.CHARGER_AUDIO, JSON.stringify(state.chargerAudio));
+  } catch (_) {}
+}
+
+function getNotifyVolLabel(vol) {
+  const v = Number(vol);
+  if (v === 0) return tr('靜音 OFF', 'MUTE');
+  if (v === 1) return tr('低 Low', 'Low');
+  if (v === 2) return tr('中 Mid', 'Mid');
+  if (v === 3) return tr('高 High', 'High');
+  return String(vol);
+}
+
+function isFleetCurrentlyMuted() {
+  const online = state.units.filter(u => u.connected);
+  if (online.length === 0) return !!state.chargerAudio.muted;
+  return online.every(u => (u.hwSettings?.notifyBeep ?? 2) === 0);
+}
+
+function updateGlobalMuteButtonsUI() {
+  const online = state.units.filter(u => u.connected);
+  const allMuted = isFleetCurrentlyMuted();
+  const someMuted = online.length > 1 && online.some(u => (u.hwSettings?.notifyBeep ?? 2) === 0) && !allMuted;
+
+  const topBtn = document.getElementById('btnTopFleetMute');
+  if (topBtn) {
+    topBtn.className = `btn btn-xs ${allMuted ? 'btn-amber' : (someMuted ? 'btn-purple' : '')}`;
+    topBtn.textContent = allMuted
+      ? tr('🔇 Notify 已靜音', '🔇 Notify Muted')
+      : (someMuted ? tr('🔉 部分靜音', '🔉 Partial Mute') : tr('🔊 Notify 開聲', '🔊 Notify ON'));
+  }
+
+  const fleetBtn = document.getElementById('btnFleetNotifyMute');
+  if (fleetBtn) {
+    fleetBtn.className = `btn btn-xs ${allMuted ? 'btn-amber' : 'btn-cyan'}`;
+    fleetBtn.textContent = allMuted
+      ? tr('🔊 恢復全機 Notify', '🔊 Unmute All Notify')
+      : tr('🔇 全機 Notify 靜音', '🔇 Mute All Notify');
+  }
+
+  const tHdrBtn = document.getElementById('tBtnHdrMute');
+  if (tHdrBtn) {
+    tHdrBtn.className = `t-btn t-btn-sm ${allMuted ? 't-btn-amber' : ''}`;
+    tHdrBtn.textContent = allMuted ? '🔇' : (someMuted ? '🔉' : '🔊');
+  }
+
+  const tFleetBtn = document.getElementById('tBtnFleetNotifyMute');
+  if (tFleetBtn) {
+    tFleetBtn.className = `t-btn t-btn-sm ${allMuted ? 't-btn-amber' : ''}`;
+    tFleetBtn.textContent = allMuted
+      ? tr('🔊 恢復提示音', '🔊 Unmute All')
+      : tr('🔇 全機靜音', '🔇 Mute All');
+  }
+}
+
+function parseUnit0x96SystemSettings(unit, bytes) {
+  if (!unit || !bytes || bytes.length < 9 || bytes[0] !== 0x0F || bytes[2] !== 0x96) return null;
+  if (!unit.hwSettings) {
+    unit.hwSettings = {
+      synced: false, layoutValid: true, systemBeep: 1, notifyBeep: 2, endNotifyBeep: 0,
+      lcd: 2, warning: 1, sleepTime: 3, mode: 0, lastNonZeroNotify: 2, lastNonZeroKeyBeep: 1,
+      lastAckTs: 0, _lastSyncRxTs: 0
+    };
+  }
+  const b4 = bytes[4] & 0xFF;
+  const b5 = bytes[5] & 0xFF;
+  const b6 = bytes[6] & 0xFF;
+  const b7 = bytes[7] & 0xFF;
+  const b8 = bytes[8] & 0xFF;
+
+  // Validate standard SkyRC System Settings enum bounds (KeyBeep 0..3, NotifyBeep 0..3, EndNotify 0..2, LCD 0..4)
+  if (b4 > 3 || b5 > 3 || b6 > 2 || b7 > 4) {
+    unit.hwSettings.layoutValid = false;
+    unit.hwSettings._lastSyncRxTs = Date.now();
+    return null;
+  }
+
+  const rawPayload = bytes.slice(3, bytes.length - 1);
+  const copy17 = new Uint8Array(17);
+  for (let i = 0; i < Math.min(17, rawPayload.length); i++) copy17[i] = rawPayload[i] & 0xFF;
+  copy17[0] = 0x00;
+  unit.hwSysRawPayload = copy17;
+
+  unit.hwSettings.synced = true;
+  unit.hwSettings.layoutValid = true;
+  unit.hwSettings._lastSyncRxTs = Date.now();
+  unit.hwSettings.systemBeep = b4;
+  unit.hwSettings.notifyBeep = b5;
+  unit.hwSettings.endNotifyBeep = b6;
+  unit.hwSettings.lcd = b7;
+  unit.hwSettings.warning = b8 <= 1 ? b8 : 1;
+  if (bytes.length >= 11) unit.hwSettings.sleepTime = bytes[9] & 0xFF;
+  if (bytes.length >= 12) unit.hwSettings.mode = bytes[10] & 0xFF;
+  if (b5 > 0) unit.hwSettings.lastNonZeroNotify = b5;
+  if (b4 > 0) unit.hwSettings.lastNonZeroKeyBeep = b4;
+
+  updateGlobalMuteButtonsUI();
+  return unit.hwSettings;
+}
+
+async function queryUnitHwSystemSettings(unitId, { silent = true } = {}) {
+  const unit = state.units.find(u => u.unitId === unitId);
+  if (!unit || !unit.connected) return false;
+  const isOcta = unit.modelKey === 'NC3000_OCTA' || unit.hwSerial === 'SK-100228';
+  const argsToTry = isOcta ? [0x01, 0x04, 0x00] : [0x04, 0x01, 0x00];
+  const beforeTs = unit.hwSettings?._lastSyncRxTs || 0;
+
+  for (let i = 0; i < argsToTry.length; i++) {
+    if (!unit.connected) break;
+    const arg = argsToTry[i];
+    const f96 = SkyRCProto.buildQuerySystemSetting0x96Frame(arg);
+    unit._lastProbedTx = Array.from(f96);
+    await writeUnitBle(unit.unitId, f96, `Query 0x96(0x${toHex2(arg)}) Charger System/Notify Settings`, silent);
+    await sleepMs(190);
+    if ((unit.hwSettings?._lastSyncRxTs || 0) > beforeTs) {
+      return !!unit.hwSettings?.synced;
+    }
+  }
+  return !!unit.hwSettings?.synced;
+}
+
+async function applyUnitHwNotifySettings(unitId, patch = {}, { silentToast = false, manageBusy = true } = {}) {
+  const unit = state.units.find(u => u.unitId === unitId);
+  if (!unit || !unit.connected) {
+    if (!silentToast) showToast(tr('請先連接叉電器藍牙 (BLE) 再設定機身 Notify 提示音！', 'Connect charger via BLE first to update Notify sound!'), 'warn');
+    return false;
+  }
+
+  let acquiredBusy = false;
+  if (manageBusy && unit.ble) {
+    for (let w = 0; w < 12 && (unit.ble.writeBusy || unit._awaiting9AReply); w++) {
+      await sleepMs(50);
+    }
+    unit.ble.writeBusy = true;
+    acquiredBusy = true;
+  }
+
+  try {
+    // Read-Modify-Write safety: ensure we have read live 0x96 settings from the charger before writing 0x95
+    if (!unit.hwSettings?.synced) {
+      await queryUnitHwSystemSettings(unit.unitId, { silent: true });
+    }
+    if (unit.hwSettings && unit.hwSettings.layoutValid === false) {
+      if (!silentToast) {
+        showToast(tr(`${unit.nickname} 回傳非標準 0x96 格式，為保護機身設定已略過寫入 0x95`, `${unit.nickname} returned non-standard 0x96 layout; skipped 0x95 write for safety`), 'warn');
+      }
+      return false;
+    }
+
+    const hw = unit.hwSettings;
+    if (hw.notifyBeep > 0) hw.lastNonZeroNotify = hw.notifyBeep;
+    if (hw.systemBeep > 0) hw.lastNonZeroKeyBeep = hw.systemBeep;
+
+    const nextSettings = {
+      systemBeep: patch.systemBeep !== undefined ? Number(patch.systemBeep) : hw.systemBeep,
+      notifyBeep: patch.notifyBeep !== undefined ? Number(patch.notifyBeep) : hw.notifyBeep,
+      endNotifyBeep: patch.endNotifyBeep !== undefined ? Number(patch.endNotifyBeep) : hw.endNotifyBeep,
+      lcd: patch.lcd !== undefined ? Number(patch.lcd) : hw.lcd,
+      warning: patch.warning !== undefined ? Number(patch.warning) : hw.warning,
+      sleepTime: patch.sleepTime !== undefined ? Number(patch.sleepTime) : hw.sleepTime,
+      mode: patch.mode !== undefined ? Number(patch.mode) : hw.mode
+    };
+
+    const f95 = SkyRCProto.buildSetSystemSetting0x95Frame(nextSettings, unit.hwSysRawPayload);
+    unit._lastProbedTx = Array.from(f95);
+    const ok = await writeUnitBle(
+      unit.unitId,
+      f95,
+      `Set 0x95 Charger Notify=${nextSettings.notifyBeep} KeyBeep=${nextSettings.systemBeep} End=${nextSettings.endNotifyBeep} (21B)`,
+      false
+    );
+    if (!ok) return false;
+
+    // Optimistically update local mirror & raw payload buffer, then verify via 0x96 readback
+    Object.assign(hw, nextSettings);
+    if (nextSettings.notifyBeep > 0) hw.lastNonZeroNotify = nextSettings.notifyBeep;
+    if (nextSettings.systemBeep > 0) hw.lastNonZeroKeyBeep = nextSettings.systemBeep;
+    if (!unit.hwSysRawPayload) unit.hwSysRawPayload = new Uint8Array(17);
+    unit.hwSysRawPayload[0] = 0x00;
+    unit.hwSysRawPayload[1] = hw.systemBeep & 0xFF;
+    unit.hwSysRawPayload[2] = hw.notifyBeep & 0xFF;
+    unit.hwSysRawPayload[3] = hw.endNotifyBeep & 0xFF;
+    hw.synced = true;
+
+    await sleepMs(150);
+    if (unit.connected) {
+      const isOcta = unit.modelKey === 'NC3000_OCTA' || unit.hwSerial === 'SK-100228';
+      const f96 = SkyRCProto.buildQuerySystemSetting0x96Frame(isOcta ? 0x01 : 0x04);
+      unit._lastProbedTx = Array.from(f96);
+      await writeUnitBle(unit.unitId, f96, 'Verify 0x96 After 0x95 Notify Update', true);
+      await sleepMs(130);
+    }
+
+    updateGlobalMuteButtonsUI();
+    renderFleetRegistry();
+
+    if (!silentToast) {
+      const stateTxt = hw.notifyBeep === 0
+        ? tr('🔇 已靜音 (Notify OFF)', '🔇 Muted (Notify OFF)')
+        : `🔊 Notify: ${getNotifyVolLabel(hw.notifyBeep)}`;
+      showToast(`${unit.nickname} · ${stateTxt}`, 'success');
+    }
+    return true;
+  } finally {
+    if (acquiredBusy && unit.ble) unit.ble.writeBusy = false;
+  }
+}
+
+async function toggleUnitChargerNotifyMute(unitId) {
+  const unit = state.units.find(u => u.unitId === unitId);
+  if (!unit) return;
+  if (!unit.connected) {
+    openChargerNotifyModal(unitId);
+    return;
+  }
+  const curNotify = unit.hwSettings?.notifyBeep ?? 2;
+  if (curNotify > 0) {
+    const patch = { notifyBeep: 0 };
+    if (state.chargerAudio.muteKeyBeepToo) patch.systemBeep = 0;
+    await applyUnitHwNotifySettings(unitId, patch);
+  } else {
+    const restoreVol = unit.hwSettings?.lastNonZeroNotify || state.chargerAudio.notifyVolume || 2;
+    const patch = { notifyBeep: restoreVol };
+    if (state.chargerAudio.muteKeyBeepToo) {
+      patch.systemBeep = state.chargerAudio.keyBeepOnUnmute
+        ? (unit.hwSettings?.lastNonZeroKeyBeep || 1)
+        : 0;
+    }
+    await applyUnitHwNotifySettings(unitId, patch);
+  }
+}
+
+async function toggleFleetChargerNotifyMute() {
+  const online = state.units.filter(u => u.connected);
+  const muteTarget = !isFleetCurrentlyMuted();
+  state.chargerAudio.muted = muteTarget;
+
+  if (online.length === 0) {
+    state.chargerAudio.autoApplyOnConnect = true;
+    persistChargerAudioPrefs();
+    updateGlobalMuteButtonsUI();
+    renderFleetRegistry();
+    showToast(
+      muteTarget
+        ? tr('🔇 已預設「全機 Notify 靜音」— 連接叉電器藍牙時將自動靜音！', '🔇 Pre-set Fleet Notify MUTE — will auto-mute chargers upon BLE connect!')
+        : tr('🔊 已取消預設靜音 — 連接叉電器時將恢復 Notify 提示音', '🔊 Fleet Notify UNMUTED'),
+      'info'
+    );
+    return;
+  }
+
+  persistChargerAudioPrefs();
+  updateGlobalMuteButtonsUI();
+
+  let okCnt = 0;
+  for (const u of online) {
+    const patch = muteTarget
+      ? {
+          notifyBeep: 0,
+          ...(state.chargerAudio.muteKeyBeepToo ? { systemBeep: 0 } : {})
+        }
+      : {
+          notifyBeep: u.hwSettings?.lastNonZeroNotify || state.chargerAudio.notifyVolume || 2,
+          ...(state.chargerAudio.muteKeyBeepToo
+            ? { systemBeep: state.chargerAudio.keyBeepOnUnmute ? (u.hwSettings?.lastNonZeroKeyBeep || 1) : 0 }
+            : {})
+        };
+    const ok = await applyUnitHwNotifySettings(u.unitId, patch, { silentToast: true });
+    if (ok) okCnt++;
+  }
+
+  updateGlobalMuteButtonsUI();
+  renderFleetRegistry();
+  showToast(
+    muteTarget
+      ? tr(`🔇 已將 ${okCnt} 部在線叉電器機身 Notify 提示音設為靜音`, `🔇 Muted Notify beep on ${okCnt} connected charger(s)`)
+      : tr(`🔊 已恢復 ${okCnt} 部在線叉電器機身 Notify 提示音`, `🔊 Restored Notify beep on ${okCnt} connected charger(s)`),
+    okCnt > 0 ? 'success' : 'warn'
+  );
+}
+
+function openChargerNotifyModal(targetUnitId = null) {
+  const unit = targetUnitId ? state.units.find(u => u.unitId === targetUnitId) : null;
+  const onlineCount = state.units.filter(u => u.connected).length;
+  const srcHw = unit && unit.connected && unit.hwSettings
+    ? unit.hwSettings
+    : {
+        notifyBeep: state.chargerAudio.muted ? 0 : (state.chargerAudio.notifyVolume || 2),
+        systemBeep: (state.chargerAudio.muted && state.chargerAudio.muteKeyBeepToo) ? 0 : (state.chargerAudio.keyBeepOnUnmute ?? 1),
+        endNotifyBeep: state.chargerAudio.endNotifyBeep || 0,
+        synced: false
+      };
+
+  const scopeOptions =
+    `<option value="ALL_ONLINE" ${!unit ? 'selected' : ''}>${tr(`全部已連線叉電器 (${onlineCount} 部在線)`, `All Connected Chargers (${onlineCount} online)`)}</option>` +
+    state.units.map((u, idx) =>
+      `<option value="${u.unitId}" ${unit && unit.unitId === u.unitId ? 'selected' : ''}>#${idx + 1} ${esc(u.nickname)} (${u.connected ? tr('在線', 'ONLINE') : tr('離線', 'OFFLINE')})</option>`
+    ).join('');
+
+  const syncBadge = (unit && unit.connected)
+    ? (unit.hwSettings?.synced
+        ? `<span class="pill pill-green">${tr('已讀取實機 0x96 設定', 'Synced from Charger 0x96')}</span>`
+        : `<span class="pill pill-amber">${tr('待讀取 0x96', 'Pending 0x96 Read')}</span>`)
+    : `<span class="pill pill-cyan">${tr('支援 NC3000 Pro / Octa / MC5000 (0x95/0x96)', 'Supports NC3000 Pro / Octa / MC5000')}</span>`;
+
+  openModal(
+    tr('🔔 叉電器機身 Notify 提示音與靜音控制', '🔔 Charger Hardware Notify & Mute Control'),
+    `
+      <div style="display:flex; flex-direction:column; gap:11px;">
+        <div class="flex-row" style="justify-content:space-between;">
+          <span style="font-size:12px; color:var(--text-1);">${tr('透過 BLE 直接控制叉電器完成/警告蜂鳴器 (Notify Beep) 及按鍵音，不會改動背光或專業模式。', 'Directly controls the physical charger completion/alert Notify buzzer & key beep over BLE without altering LCD or Expert Mode.')}</span>
+          ${syncBadge}
+        </div>
+
+        <div>
+          <label class="f-lbl">${tr('套用目標叉電器', 'Target Charger(s)')}</label>
+          <select id="mdlNotifyTargetSel" style="width:100%" onchange="onNotifyModalTargetChange(this.value)">
+            ${scopeOptions}
+          </select>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
+          <div>
+            <label class="f-lbl">${tr('Notify Beep 完成 / 警告提示音量', 'Notify Beep (Completion & Alert Volume)')}</label>
+            <select id="mdlNotifyVolSel" style="width:100%">
+              <option value="0" ${srcHw.notifyBeep === 0 ? 'selected' : ''}>🔇 ${tr('靜音 Mute / Off (完全關閉提示音)', 'Mute / Off (Silent)')}</option>
+              <option value="1" ${srcHw.notifyBeep === 1 ? 'selected' : ''}>🔈 ${tr('低音 Low', 'Low')}</option>
+              <option value="2" ${srcHw.notifyBeep === 2 ? 'selected' : ''}>🔉 ${tr('中音 Medium (原廠預設)', 'Medium (Default)')}</option>
+              <option value="3" ${srcHw.notifyBeep === 3 ? 'selected' : ''}>🔊 ${tr('高音 High', 'High')}</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="f-lbl">${tr('Keypress Beep 機身滾輪按鍵音', 'Keypress / Scroll Wheel Beep')}</label>
+            <select id="mdlKeyBeepSel" style="width:100%">
+              <option value="0" ${srcHw.systemBeep === 0 ? 'selected' : ''}>🔇 ${tr('靜音 Disabled (Mute)', 'Disabled (Mute)')}</option>
+              <option value="1" ${srcHw.systemBeep > 0 ? 'selected' : ''}>🔊 ${tr('開啟 Enabled (On)', 'Enabled (On)')}</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="f-lbl">${tr('Completion Beep 完成提醒模式', 'Completion Beep Mode')}</label>
+            <select id="mdlEndNotifySel" style="width:100%">
+              <option value="0" ${srcHw.endNotifyBeep === 0 ? 'selected' : ''}>${tr('Single 完成時只響一次', 'Single (Beep Once)')}</option>
+              <option value="1" ${srcHw.endNotifyBeep === 1 ? 'selected' : ''}>${tr('Repeat 每 30 分鐘重複提醒', 'Repeat (Every 30 min)')}</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:7px; background:var(--bg-0); border:1px solid var(--border); border-radius:8px; padding:9px 11px;">
+          <label class="chk">
+            <input type="checkbox" id="mdlMuteKeyTooChk" ${state.chargerAudio.muteKeyBeepToo ? 'checked' : ''} />
+            <span>${tr('按「一鍵 Notify 靜音」時，連同機身滾輪按鍵音一併設為靜音', 'Also mute physical scroll-wheel keypress beep on 1-tap Mute')}</span>
+          </label>
+          <label class="chk">
+            <input type="checkbox" id="mdlAutoApplyConnChk" ${state.chargerAudio.autoApplyOnConnect ? 'checked' : ''} />
+            <span>${tr('藍牙連線叉電器時，自動套用此 Notify 靜音 / 音量設定', 'Automatically apply this Notify setting whenever a charger connects via BLE')}</span>
+          </label>
+        </div>
+      </div>
+    `,
+    `
+      <button class="btn" onclick="refreshChargerNotifyModalFromHw()">${tr('🔄 讀取實機設定 (0x96)', '🔄 Read Charger (0x96)')}</button>
+      <button class="btn btn-amber" onclick="quickMuteInChargerNotifyModal()">${tr('🔇 一鍵全靜音', '🔇 Mute Now')}</button>
+      <button class="btn" onclick="closeModal()">${tr('關閉', 'Close')}</button>
+      <button class="btn btn-cyan" onclick="applyChargerNotifyModal()">${tr('⚡ 套用至叉電器 (0x95)', '⚡ Apply to Charger (0x95)')}</button>
+    `
+  );
+}
+
+function onNotifyModalTargetChange(val) {
+  if (!val || val === 'ALL_ONLINE') return;
+  const u = state.units.find(x => x.unitId === val);
+  if (!u || !u.hwSettings) return;
+  const volEl = document.getElementById('mdlNotifyVolSel');
+  const keyEl = document.getElementById('mdlKeyBeepSel');
+  const endEl = document.getElementById('mdlEndNotifySel');
+  if (volEl) volEl.value = String(u.hwSettings.notifyBeep ?? 2);
+  if (keyEl) keyEl.value = u.hwSettings.systemBeep > 0 ? '1' : '0';
+  if (endEl) endEl.value = String(u.hwSettings.endNotifyBeep ?? 0);
+}
+
+async function refreshChargerNotifyModalFromHw() {
+  const target = document.getElementById('mdlNotifyTargetSel')?.value || 'ALL_ONLINE';
+  const targets = target === 'ALL_ONLINE'
+    ? state.units.filter(u => u.connected)
+    : state.units.filter(u => u.unitId === target && u.connected);
+
+  if (!targets.length) {
+    showToast(tr('目標叉電器尚未連接藍牙 (BLE)！', 'Target charger is not connected via BLE!'), 'warn');
+    return;
+  }
+  let syncedCnt = 0;
+  for (const u of targets) {
+    const ok = await queryUnitHwSystemSettings(u.unitId, { silent: false });
+    if (ok) syncedCnt++;
+  }
+  const showU = targets[0];
+  if (showU && showU.hwSettings) {
+    onNotifyModalTargetChange(showU.unitId);
+  }
+  renderFleetRegistry();
+  showToast(
+    syncedCnt > 0
+      ? tr(`已從 ${syncedCnt} 部叉電器讀取最新 Notify 設定`, `Read current Notify settings from ${syncedCnt} charger(s)`)
+      : tr('已發送 0x96 讀取請求，請查看紀錄或稍後再試', 'Sent 0x96 query; waiting for charger response'),
+    syncedCnt > 0 ? 'success' : 'info'
+  );
+}
+
+async function quickMuteInChargerNotifyModal() {
+  const volEl = document.getElementById('mdlNotifyVolSel');
+  const keyEl = document.getElementById('mdlKeyBeepSel');
+  const muteKeyToo = document.getElementById('mdlMuteKeyTooChk')?.checked !== false;
+  if (volEl) volEl.value = '0';
+  if (keyEl && muteKeyToo) keyEl.value = '0';
+  await applyChargerNotifyModal();
+}
+
+async function applyChargerNotifyModal() {
+  const target = document.getElementById('mdlNotifyTargetSel')?.value || 'ALL_ONLINE';
+  const notifyVol = parseInt(document.getElementById('mdlNotifyVolSel')?.value ?? '2', 10) || 0;
+  const keyBeep = parseInt(document.getElementById('mdlKeyBeepSel')?.value ?? '1', 10) || 0;
+  const endNotify = parseInt(document.getElementById('mdlEndNotifySel')?.value ?? '0', 10) || 0;
+  const muteKeyToo = !!document.getElementById('mdlMuteKeyTooChk')?.checked;
+  const autoConn = !!document.getElementById('mdlAutoApplyConnChk')?.checked;
+
+  state.chargerAudio.muted = notifyVol === 0;
+  if (notifyVol > 0) state.chargerAudio.notifyVolume = notifyVol;
+  state.chargerAudio.muteKeyBeepToo = muteKeyToo;
+  if (notifyVol > 0) state.chargerAudio.keyBeepOnUnmute = keyBeep > 0 ? 1 : 0;
+  state.chargerAudio.endNotifyBeep = endNotify;
+  state.chargerAudio.autoApplyOnConnect = autoConn;
+  persistChargerAudioPrefs();
+
+  const targets = target === 'ALL_ONLINE'
+    ? state.units.filter(u => u.connected)
+    : state.units.filter(u => u.unitId === target);
+
+  const onlineTargets = targets.filter(u => u.connected);
+  closeModal();
+
+  if (onlineTargets.length === 0) {
+    state.chargerAudio.autoApplyOnConnect = true;
+    persistChargerAudioPrefs();
+    updateGlobalMuteButtonsUI();
+    renderFleetRegistry();
+    showToast(
+      tr('已儲存 Notify 設定（目前叉電器離線，連接 BLE 時將自動套用）', 'Saved Notify preferences (will auto-apply when charger connects via BLE)'),
+      'info'
+    );
+    return;
+  }
+
+  let okCnt = 0;
+  for (const u of onlineTargets) {
+    const ok = await applyUnitHwNotifySettings(
+      u.unitId,
+      { notifyBeep: notifyVol, systemBeep: keyBeep, endNotifyBeep: endNotify },
+      { silentToast: onlineTargets.length > 1 }
+    );
+    if (ok) okCnt++;
+  }
+
+  updateGlobalMuteButtonsUI();
+  renderFleetRegistry();
+  if (onlineTargets.length > 1) {
+    showToast(
+      notifyVol === 0
+        ? tr(`🔇 已將 ${okCnt} 部叉電器設為 Notify 靜音`, `🔇 Muted Notify on ${okCnt} charger(s)`)
+        : tr(`🔊 已更新 ${okCnt} 部叉電器 Notify 音量 (${getNotifyVolLabel(notifyVol)})`, `🔊 Updated Notify volume (${getNotifyVolLabel(notifyVol)}) on ${okCnt} charger(s)`),
+      okCnt > 0 ? 'success' : 'warn'
+    );
+  }
 }
 
 function refreshOctaEasyModeBanner() {
@@ -4590,6 +5174,25 @@ function refreshOctaEasyModeBanner() {
   banner.style.display = 'flex';
   msg.innerHTML = `<b>偵測到 ${names} 機身處於「Easy Mode 簡易模式」(0x9A Header=0x0001)！</b> 原廠簡易模式放入電池或按停止 3 秒後會強制自動以 1.00A 充電，且<b>不會測量 IR 內阻</b>。請先<b>拔出全部 8 粒電池</b>（運作中無法切換模式），長按機身滾輪進入 <code>System Settings - Mode - Expert</code> 改為專業模式！`;
   if (typeof renderTouchAlerts === 'function') renderTouchAlerts();
+}
+
+async function syncChargerNotifyAfterConnect(activeUnit) {
+  if (!activeUnit || !activeUnit.connected) return;
+  await sleepMs(120);
+  await queryUnitHwSystemSettings(activeUnit.unitId, { silent: true });
+  if (activeUnit.connected && state.chargerAudio?.autoApplyOnConnect) {
+    const targetNotify = state.chargerAudio.muted ? 0 : (state.chargerAudio.notifyVolume || 2);
+    const targetKey = (state.chargerAudio.muted && state.chargerAudio.muteKeyBeepToo)
+      ? 0
+      : (state.chargerAudio.keyBeepOnUnmute ?? 1);
+    await applyUnitHwNotifySettings(
+      activeUnit.unitId,
+      { notifyBeep: targetNotify, systemBeep: targetKey, endNotifyBeep: state.chargerAudio.endNotifyBeep || 0 },
+      { silentToast: false, manageBusy: false }
+    );
+  }
+  updateGlobalMuteButtonsUI();
+  renderFleetRegistry();
 }
 
 async function probeUnitTelemetryProtocol(unitId) {
@@ -4674,6 +5277,7 @@ async function probeUnitTelemetryProtocol(unitId) {
           await sleepMs(280);
         }
       }
+      await syncChargerNotifyAfterConnect(activeUnit);
       return activeUnit.unitId;
     }
 
@@ -4699,6 +5303,7 @@ async function probeUnitTelemetryProtocol(unitId) {
         await sleepMs(85);
       }
     }
+    await syncChargerNotifyAfterConnect(activeUnit);
     return activeUnit.unitId;
   } finally {
     if (activeUnit && activeUnit.ble) activeUnit.ble.writeBusy = false;
@@ -5327,7 +5932,7 @@ function decodeUnitFrame(unit, bytes) {
     return;
   }
 
-  // 2. System Hardware Settings / Internal Temp / Octa Handshake Replies (0x5F, 0x61, 0x65, 0x66, 0x95, 0x96, 0x98)
+  // 2. System Hardware Settings / Internal Temp / Notify Beep Replies (0x5F, 0x61, 0x65, 0x66, 0x95, 0x96, 0x98)
   if (cmd === 0x5F || cmd === 0x60 || cmd === 0x61 || cmd === 0x62 || cmd === 0x65 || cmd === 0x66 || cmd === 0x95 || cmd === 0x96 || cmd === 0x98) {
     let extra = '';
     if (cmd === 0x61 && bytes.length >= 6) {
@@ -5337,11 +5942,18 @@ function decodeUnitFrame(unit, bytes) {
         extra = ` · 機內溫度 ${unit.internalTempC.toFixed(1)}°C`;
       }
     } else if (cmd === 0x95) {
-      extra = ' · Octa 遙測會話已啟用 (Session Active)';
+      unit._last95Ack = { b3: bytes[3] ?? 0, ack: bytes[4] ?? 1, ts: Date.now() };
+      if (unit.hwSettings) unit.hwSettings.lastAckTs = Date.now();
+      const nb = unit.hwSettings ? getNotifyVolLabel(unit.hwSettings.notifyBeep) : '--';
+      extra = ` · 系統提示音設定 ACK (Notify=${nb})`;
     } else if (cmd === 0x96 && bytes.length >= 6) {
-      const easyMa = bytes.length >= 7 ? readU16(bytes, 5, 'BE') : null;
-      const sysMode = bytes.length >= 11 ? bytes[10] : null;
-      extra = ` · Octa 系統組態 (預設電流=${easyMa !== null ? (easyMa / 1000).toFixed(2) + 'A' : '--'}${sysMode === 1 ? ' · Easy預設' : ''})`;
+      const parsedHw = parseUnit0x96SystemSettings(unit, bytes);
+      if (parsedHw) {
+        extra = ` · 系統設定: Notify=${getNotifyVolLabel(parsedHw.notifyBeep)} (${parsedHw.notifyBeep}) · KeyBeep=${parsedHw.systemBeep ? 'ON' : 'OFF'} · End=${parsedHw.endNotifyBeep ? 'Repeat' : 'Single'} · LCD=${parsedHw.lcd}`;
+        renderFleetRegistry();
+      } else {
+        extra = ` · 原始系統設定封包 (${bytes.length}B)`;
+      }
     } else if (cmd === 0x98) {
       extra = ` · Octa 曲線緩衝區封包 (${bytes.length}B · 充電中勿連續讀取以免塞死 UART)`;
     } else if (cmd === 0x60) {
@@ -9972,6 +10584,39 @@ function renderByteInspector() {
     return;
   }
 
+  // 1B. `0x95` Set System Settings (21B) & `0x96` Query System Settings Reply (9B..21B) Decoder
+  if (bytes[0] === 0x0F && (bytes[2] === 0x95 || bytes[2] === 0x96) && bytes.length >= 9) {
+    const isSet95 = bytes[2] === 0x95;
+    const keyBeep = bytes[4] ?? 0;
+    const notifyVol = bytes[5] ?? 0;
+    const endNotify = bytes[6] ?? 0;
+    const lcdLvl = bytes[7] ?? 0;
+    const warnBeep = bytes[8] ?? 0;
+    const sleepIdx = bytes.length >= 11 ? bytes[9] : '--';
+    const modeByte = bytes.length >= 12 ? bytes[10] : '--';
+    const expectedCs = SkyRCProto.calcAdditiveChecksum(bytes.slice(0, -1), 2);
+    const volNames = ['0:MUTE(靜音)', '1:LOW(低)', '2:MID(中)', '3:HIGH(高)'];
+    sumBox.innerHTML =
+      `<b>[${MODEL_DEFS[modelKey].name} · 0x${toHex2(bytes[2])} ${isSet95 ? '寫入系統提示音 (21B)' : '讀取系統提示音回應'}]</b> 長度: ${bytes.length}B | ` +
+      `Notify(b[5]): <b style="color:${notifyVol === 0 ? 'var(--amber)' : 'var(--green)'}">${volNames[notifyVol] || notifyVol}</b> | ` +
+      `KeyBeep(b[4]): <b>${keyBeep === 0 ? 'OFF(靜音)' : 'ON(' + keyBeep + ')'}</b> | ` +
+      `Completion(b[6]): <b>${endNotify ? 'Repeat(重複)' : 'Single(單次)'}</b> | ` +
+      `LCD(b[7]): ${lcdLvl} | Warn(b[8]): ${warnBeep} | Sleep(b[9]): ${sleepIdx} | Mode(b[10]): ${modeByte} | CS: 0x${toHex2(expectedCs)}`;
+    const sysRoles = ['HDR', 'LEN', isSet95 ? 'SET_95' : 'QRY_96', 'PORT', 'KEY_BP', 'NOTIFY', 'END_BP', 'LCD', 'WARN', 'SLEEP', 'MODE'];
+    grid.innerHTML = bytes.map((b, i) => {
+      const role = i === bytes.length - 1 ? 'CSUM' : (sysRoles[i] || `PAD_${i}`);
+      const hl = i === 5 ? (b === 0 ? 'hl-err' : 'hl-cap') : (i === 4 || i === 6 ? 'hl-slot' : '');
+      return `
+        <div class="byte-cell ${hl}" title="b[${i}] = 0x${toHex2(b)} (Dec ${b})">
+          <div style="color:var(--text-2)">b[${i}] ${role}</div>
+          <div style="font-weight:800; font-size:12px; color:var(--text-0)">0x${toHex2(b)}</div>
+          <div style="color:var(--text-1)">Dec ${b}</div>
+        </div>
+      `;
+    }).join('');
+    return;
+  }
+
   // 2. 44-Byte `0x94` Start Command Frame Decoder
   if (bytes[0] === 0x0F && bytes[2] === 0x94 && bytes.length >= 43) {
     const isMc5kCmd = modelKey === 'MC5000';
@@ -10224,6 +10869,13 @@ function loadRawHexTemplate(kind) {
     }
   } else if (kind === 'DEV_57') {
     inp.value = '0F 03 57 01';
+  } else if (kind === 'SYS_96') {
+    const isOctaSel = unit && (unit.modelKey === 'NC3000_OCTA' || unit.hwSerial === 'SK-100228');
+    const arg = isOctaSel ? '01' : '04';
+    if (unit && unit.connected) {
+      queryUnitHwSystemSettings(unit.unitId, { silent: false });
+    }
+    inp.value = `0F 03 96 ${arg}`;
   } else if (kind === 'SYS_5F') {
     inp.value = '0F 03 5F 01';
   } else if (kind === 'TEMP_61') {
@@ -10342,6 +10994,7 @@ function renderFleetRegistry() {
   const totalSlots = state.units.reduce((s, u) => s + u.slots.length, 0);
   document.getElementById('hdrFleetSummary').textContent = `${onlineCount} ONLINE / ${state.units.length} UNITS`;
   document.getElementById('badgeTotalSlots').textContent = `${totalSlots} CH`;
+  updateGlobalMuteButtonsUI();
 
   const hubRow = document.getElementById('modelHubRow');
   hubRow.innerHTML = Object.values(MODEL_DEFS).map(def => {
@@ -10385,6 +11038,12 @@ function renderFleetRegistry() {
     const recBtnHtml = isRecOn
       ? `<button class="btn btn-xs btn-green" onclick="toggleUnitRecordToVault('${u.unitId}')" title="${tr('此叉電器開啟【記錄】：充放完成/停止及一鍵入庫將寫入電池庫（按此切換為不錄）', 'Recording ON: results auto-save to Vault (click to disable)')}">${tr('● 記錄', '● Rec')}</button>`
       : `<button class="btn btn-xs btn-rose" onclick="toggleUnitRecordToVault('${u.unitId}')" title="${tr('此叉電器設為【不錄】：自動入庫、一鍵入庫及順序排號均會略過此機（按此重新開啟記錄）', 'Recording OFF: skipped by auto-save, batch save & numbering (click to enable)')}">${tr('○ 不錄', '○ No Rec')}</button>`;
+    const nVol = u.connected ? (u.hwSettings?.notifyBeep ?? 2) : (state.chargerAudio.muted ? 0 : (state.chargerAudio.notifyVolume || 2));
+    const isUnitMuted = nVol === 0;
+    const volIcon = nVol === 0 ? '🔇' : (nVol === 1 ? '🔈' : (nVol === 2 ? '🔉' : '🔊'));
+    const volShort = nVol === 0 ? tr('靜音', 'Mute') : (nVol === 1 ? tr('低', 'Low') : (nVol === 2 ? tr('中', 'Mid') : tr('高', 'Hi')));
+    const muteBtnHtml = `<button class="btn btn-xs ${isUnitMuted ? 'btn-amber' : ''}" onclick="toggleUnitChargerNotifyMute('${u.unitId}')" title="${tr('點擊一鍵靜音 / 恢復此叉電器機身 Notify 提示音', 'Click to Mute / Unmute this charger Notify beep')}">${volIcon} ${volShort}</button>` +
+      `<button class="btn btn-xs" style="padding:2px 5px;" onclick="openChargerNotifyModal('${u.unitId}')" title="${tr('開啟此叉電器 Notify 音量 / 按鍵音 / 完成提醒細項設定', 'Configure Notify volume, keypress beep & completion mode')}">🔔</button>`;
     const reorderHtml = state.units.length > 1
       ? `<button class="btn btn-xs" style="padding:2px 5px;" ${uIdx === 0 ? 'disabled' : ''} onclick="moveUnitOrder('${u.unitId}', -1)" title="${tr('往前調高排位（影響純數字順序編號次序）', 'Move earlier in numbering order')}">↑</button><button class="btn btn-xs" style="padding:2px 5px;" ${uIdx === state.units.length - 1 ? 'disabled' : ''} onclick="moveUnitOrder('${u.unitId}', 1)" title="${tr('往後調低排位（影響純數字順序編號次序）', 'Move later in numbering order')}">↓</button>`
       : '';
@@ -10408,10 +11067,11 @@ function renderFleetRegistry() {
           ${def.requiresPin ? `<span>PIN: <b style="color:var(--amber); cursor:pointer;" onclick="promptUnitPin('${u.unitId}')">${esc(u.pin)}</b></span>` : ''}
         </div>
 
-        <div class="flex-row" style="justify-content:space-between; margin-top:2px; gap:5px;">
+        <div class="flex-row" style="justify-content:space-between; margin-top:2px; gap:4px;">
           <button class="btn btn-xs ${u.connected ? 'btn-rose' : 'btn-cyan'}" style="flex:1" onclick="connectUnitBle('${u.unitId}')">
             ${u.connected ? tr('中斷連線', 'Disconnect') : tr('連接 BLE', 'Connect BLE')}
           </button>
+          ${muteBtnHtml}
           ${recBtnHtml}
           ${(!u.connected && u.ble && u.ble.lastDevice && !isReconnecting) ? `<button class="btn btn-xs btn-green" onclick="quickReconnectLastBleDevice('${u.unitId}')" title="${tr('免彈選單直接重連上次配對的 #Charger', 'Reconnect last paired #Charger directly')}">${tr('快連', 'Reconnect')}</button>` : ''}
           ${isReconnecting ? `<button class="btn btn-xs btn-amber" onclick="cancelUnitAutoReconnect('${u.unitId}')">${tr('停止重連', 'Stop Retry')}</button>` : ''}
@@ -11810,6 +12470,7 @@ function renderTouchAlerts() {
 
 function renderTouchChargersPane() {
   updateTouchNavBadges();
+  updateGlobalMuteButtonsUI();
   if (state.uiEdition !== 'touch') return;
 
   const addGrid = document.getElementById('tModelAddGrid');
@@ -11850,6 +12511,10 @@ function renderTouchChargersPane() {
       : (isReconnecting
           ? `<span style="color:var(--amber)">${tr(`自動重連中 (#${u._autoReconnAttempt || 1})`, `Reconnecting (#${u._autoReconnAttempt || 1})`)}</span>`
           : tr('離線 OFFLINE', 'OFFLINE'));
+    const nVol = u.connected ? (u.hwSettings?.notifyBeep ?? 2) : (state.chargerAudio.muted ? 0 : (state.chargerAudio.notifyVolume || 2));
+    const isUnitMuted = nVol === 0;
+    const volIcon = nVol === 0 ? '🔇' : (nVol === 1 ? '🔈' : (nVol === 2 ? '🔉' : '🔊'));
+    const volText = nVol === 0 ? tr('靜音', 'Mute') : (nVol === 1 ? tr('Notify 低', 'Low') : (nVol === 2 ? tr('Notify 中', 'Mid') : tr('Notify 高', 'High')));
 
     return `
       <div class="t-unit-card ${cardCls}">
@@ -11877,6 +12542,8 @@ function renderTouchChargersPane() {
           <button class="t-btn ${u.connected ? 't-btn-coral' : 't-btn-sky'}" style="flex:1; min-height:46px;" onclick="connectUnitBle('${u.unitId}')">
             ${u.connected ? tr('中斷藍牙連線', 'Disconnect BLE') : tr('🔗 連接 BLE', '🔗 Connect BLE')}
           </button>
+          <button class="t-btn ${isUnitMuted ? 't-btn-amber' : ''}" style="min-height:46px; padding:8px 11px;" onclick="toggleUnitChargerNotifyMute('${u.unitId}')">${volIcon} ${volText}</button>
+          <button class="t-btn" style="min-height:46px; padding:8px 11px;" onclick="openChargerNotifyModal('${u.unitId}')" aria-label="Notify Settings">🔔</button>
           ${(!u.connected && u.ble && u.ble.lastDevice && !isReconnecting) ? `<button class="t-btn t-btn-emerald" style="min-height:46px;" onclick="quickReconnectLastBleDevice('${u.unitId}')">${tr('快連', 'Reconnect')}</button>` : ''}
           ${isReconnecting ? `<button class="t-btn t-btn-amber" style="min-height:46px;" onclick="cancelUnitAutoReconnect('${u.unitId}')">${tr('停重連', 'Stop')}</button>` : ''}
         </div>
