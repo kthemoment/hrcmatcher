@@ -15,6 +15,8 @@ on:
 jobs:
   build-cobalt-apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -52,3 +54,17 @@ jobs:
           name: HRC-MINI-Z-COBALT-debug-apk
           path: android-cobalt/app/build/outputs/apk/debug/HRC-MINI-Z-COBALT-v6.7.2-debug.apk
           if-no-files-found: error
+
+      - name: Publish Cobalt APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK_PATH="android-cobalt/app/build/outputs/apk/debug/HRC-MINI-Z-COBALT-v6.7.2-debug.apk"
+          TAG="cobalt-v6.7.2"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_PATH" --clobber
+          else
+            gh release create "$TAG" "$APK_PATH" \
+              --title "HRC MINI-Z COBALT (v6.7.2) — Standalone Android App" \
+              --notes "Standalone Cobalt 4-Color & macOS Monochrome Icons Edition Android App (\`com.kthemoment.hrcmatcher.cobalt\`). Can be installed side-by-side alongside the original HRC MINI-Z BATTERIES STUDIO app without overwriting it."
+          fi
