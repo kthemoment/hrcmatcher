@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">HRC MINI-Z COBALT</string>
+    <string name="title_activity_main">HRC MINI-Z BATTERIES STUDIO · Cobalt</string>
+    <string name="package_name">com.kthemoment.hrcmatcher.cobalt</string>
+    <string name="custom_url_scheme">com.kthemoment.hrcmatcher.cobalt</string>
+</resources>

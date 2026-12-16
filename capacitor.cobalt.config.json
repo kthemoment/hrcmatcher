@@ -1,0 +1,20 @@
+{
+  "appId": "com.kthemoment.hrcmatcher.cobalt",
+  "appName": "HRC MINI-Z COBALT",
+  "webDir": "android-cobalt/.staging-www",
+  "android": {
+    "path": "android-cobalt",
+    "backgroundColor": "#26282B",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "BluetoothLe": {
+      "displayStrings": {
+        "scanning": "Scanning for SkyRC chargers...",
+        "cancel": "Cancel",
+        "availableDevices": "Available BLE Chargers",
+        "noDeviceFound": "No BLE charger found"
+      }
+    }
+  }
+}
