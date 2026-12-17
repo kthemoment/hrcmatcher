@@ -1,6 +1,6 @@
 {
   "name": "hrcmatcher",
-  "version": "6.7.3",
+  "version": "6.7.4",
   "private": true,
   "description": "HRC MINI-Z BATTERIES STUDIO — WebBLE & Capacitor Android App",
   "scripts": {

@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>HRC MINI-Z BATTERIES STUDIO — Cobalt Edition (v6.7.3)</title>
-  <meta name="theme-color" content="#26282B" />
+  <title>HRC MINI-Z BATTERIES STUDIO (v6.7.4)</title>
   <style>
     :root {
       --bg-0: #06080d;
@@ -298,6 +297,15 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 5px;
       font-family: var(--mono);
+    }
+    .metric-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+      font-family: var(--mono);
+    }
+    @media (max-width: 560px) {
+      .metric-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     .m-box {
       background: var(--bg-input);
@@ -1766,7 +1774,7 @@
       <div>
         <div class="brand-title">
           <span>HRC MINI-Z BATTERIES STUDIO</span>
-          <span class="pill pill-cyan">v6.7.3 · COBALT</span>
+          <span class="pill pill-cyan">v6.7.4 · COBALT</span>
           <span class="cobalt-swatch-dots" title="4-Color Cobalt Theme: #26282B · #353941 · #5F85DB · #90B8F8"><i style="background:#26282B"></i><i style="background:#353941"></i><i style="background:#5F85DB"></i><i style="background:#90B8F8"></i></span>
           <span class="pill pill-green" id="hdrFleetSummary">0 ONLINE / 3 UNITS</span>
         </div>
@@ -2250,6 +2258,7 @@
               <option value="TURBOMATCH_BUCKET" selected>TurboMatcher 容量分桶法</option>
               <option value="TQ_QUAL_3M">3分鐘 TQ 排位爆發</option>
               <option value="A_MAIN_8M">8分鐘 A-Main 耐力</option>
+              <option value="ENERGY_MWH">mWh 總能量耐力優先</option>
               <option value="RCP_SMOOTH">RCP 線性平順</option>
               <option value="GLOBAL_TIGHT">極差最小化</option>
             </select>
@@ -2282,6 +2291,11 @@
           <div>
             <label class="f-lbl">容量 mAh 權重 (%) <span style="color:var(--text-2); font-weight:400;">0=不選</span></label>
             <input type="number" class="input" id="wCapInput" value="30" min="0" max="100" oninput="onMatcherWeightInput()" style="width:100%" title="0% 代表不選取容量參與排列" />
+          </div>
+
+          <div>
+            <label class="f-lbl">能量 mWh 權重 (%) <span style="color:var(--text-2); font-weight:400;">0=不選</span></label>
+            <input type="number" class="input" id="wMwhInput" value="0" min="0" max="100" oninput="onMatcherWeightInput()" style="width:100%" title="電池總能量 Energy (mWh = mAh × V_avg) 權重；設 0% 即不選取" />
           </div>
 
           <div>
@@ -2332,7 +2346,7 @@
         <div class="panel" style="margin-bottom:0;">
           <div class="panel-head">
             <div class="panel-title">
-              <span>IR (mΩ) vs 容量 (mAh) 分群散點圖</span>
+              <span id="classicScatterTitle">IR (mΩ) vs 容量 (mAh) 分群散點圖</span>
             </div>
 
           </div>
@@ -2470,7 +2484,7 @@
 
   </main>
 
-  <!-- ==================== PHONE & IPAD TOUCH EDITION SHELL (v6.7.3) ==================== -->
+  <!-- ==================== PHONE & IPAD TOUCH EDITION SHELL (v6.7.4) ==================== -->
   <div id="touchAppShell" class="touch-shell" aria-label="Phone and iPad Touch Interface">
     <header class="t-header">
       <div class="t-brand">
@@ -2478,7 +2492,7 @@
         <div>
           <div class="t-brand-title">
             <span id="tHdrAppTitle">HRC MINI-Z BATTERIES STUDIO</span>
-            <span class="pill pill-cyan">v6.7.3 · COBALT</span>
+            <span class="pill pill-cyan">v6.7.4 · COBALT</span>
             <button class="pill pill-green" id="tHdrOnlineBtn" onclick="switchTouchTab('chargers')" style="cursor:pointer; font-size:11px; padding:3px 9px;">0 / 0 ONLINE</button>
           </div>
         </div>
@@ -2805,6 +2819,7 @@
                 <option value="cellId:asc">排序：電池編號 001→999 ↑</option>
                 <option value="ir:asc">排序：內阻 IR 低→高 ↑</option>
                 <option value="capacity:desc">排序：容量 mAh 高→低 ↓</option>
+                <option value="energyMwh:desc">排序：能量 mWh 高→低 ↓</option>
                 <option value="vAvg3m:desc">排序：3m 均壓 高→低 ↓</option>
                 <option value="vAvg8m:desc">排序：8m 均壓 高→低 ↓</option>
                 <option value="vAvg:desc">排序：Full 均壓 高→低 ↓</option>
@@ -2869,6 +2884,7 @@
                 <option value="TURBOMATCH_BUCKET" selected>TurboMatcher 容量分桶法</option>
                 <option value="TQ_QUAL_3M">3分鐘 TQ 排位爆發</option>
                 <option value="A_MAIN_8M">8分鐘 A-Main 耐力</option>
+                <option value="ENERGY_MWH">mWh 總能量耐力優先</option>
                 <option value="RCP_SMOOTH">RCP 線性平順</option>
                 <option value="GLOBAL_TIGHT">極差最小化</option>
               </select>
@@ -2918,6 +2934,10 @@
               <div>
                 <label class="t-lbl">容量 mAh 權重 (%)</label>
                 <input type="number" id="tWCap" class="t-input" value="30" min="0" max="100" style="width:100%" oninput="syncTouchMatcherField('wCapInput', this.value)" />
+              </div>
+              <div>
+                <label class="t-lbl">能量 mWh 權重 (%) 0=不選</label>
+                <input type="number" id="tWMwh" class="t-input" value="0" min="0" max="100" style="width:100%" oninput="syncTouchMatcherField('wMwhInput', this.value)" />
               </div>
               <div>
                 <label class="t-lbl">主力門檻 Max IR (mΩ)</label>
@@ -3504,6 +3524,7 @@ const I18N_EXACT = {
   'TurboMatcher 容量分桶法': 'TurboMatcher Bucket',
   '3分鐘 TQ 排位爆發': '3-Min TQ Qualifying',
   '8分鐘 A-Main 耐力': '8-Min A-Main Endurance',
+  'mWh 總能量耐力優先': 'mWh Total Energy Priority',
   'RCP 線性平順': 'RCP Smooth Linear',
   '極差最小化': 'Tightest Spread',
   '放電曲線重疊圖': 'Discharge Curve Overlay',
@@ -3766,6 +3787,7 @@ const I18N_EXACT = {
   '排序：電池編號 001→999 ↑': 'Sort: Cell ID 001→999 ↑',
   '排序：內阻 IR 低→高 ↑': 'Sort: IR Low→High ↑',
   '排序：容量 mAh 高→低 ↓': 'Sort: Capacity High→Low ↓',
+  '排序：能量 mWh 高→低 ↓': 'Sort: Energy mWh High→Low ↓',
   '排序：3m 均壓 高→低 ↓': 'Sort: 3m Avg Volt High→Low ↓',
   '排序：8m 均壓 高→低 ↓': 'Sort: 8m Avg Volt High→Low ↓',
   '排序：Full 均壓 高→低 ↓': 'Sort: Full Avg Volt High→Low ↓',
@@ -3796,6 +3818,8 @@ const I18N_EXACT = {
   '3m 均壓權重 (%) 0=不選': '3m V_avg (%) 0=Off',
   '8m 均壓權重 (%) 0=不選': '8m V_avg (%) 0=Off',
   'Full 全程均壓 (%) 0=不選': 'Full V_avg (%) 0=Off',
+  '能量 mWh 權重 (%)': 'Energy mWh Weight (%)',
+  '能量 mWh 權重 (%) 0=不選': 'Energy mWh (%) 0=Off',
   '0=不選': '0=Off',
   '設 0% = 不選取該因素': 'Set 0% = Exclude factor',
   '0% 代表不選取此因素參與排列': '0% excludes this factor from matching',
@@ -3803,6 +3827,7 @@ const I18N_EXACT = {
   '頭 8 分鐘 (0–480s) 平均電壓權重；設 0% 即不選取': 'First 8-min (0–480s) avg voltage weight; 0% = excluded',
   '全程放電 Full V_avg 權重；設 0% 即不選取': 'Full-run V_avg weight; 0% = excluded',
   '0% 代表不選取容量參與排列': '0% excludes capacity from matching',
+  '電池總能量 Energy (mWh = mAh × V_avg) 權重；設 0% 即不選取': 'Total cell energy (mWh = mAh × V_avg) weight; 0% = excluded',
   '容量 mAh 權重 (%)': 'Cap Weight (%)',
   '淘汰內阻上限 Max IR (mΩ)': 'Max IR Cutoff (mΩ)',
   '淘汰容量下限 Min (mAh)': 'Min Cap Cutoff (mAh)',
@@ -3862,7 +3887,7 @@ function initStaticI18nCatalog() {
     'vaultTableBody', 'matchedPacksContainer', 'leftoverCellsBox', 'hexStreamBox',
     'byteInspectorGrid', 'decodedSummaryBox', 'liveGattTreeLabel', 'discoveredOpcodesBox',
     'inspectorGrid', 'offsetEditorGrid', 'touchSuggestMsg',
-    'weightSumBadge', 'tWeightSumBadge',
+    'weightSumBadge', 'tWeightSumBadge', 'classicScatterTitle', 'tLblScatterTitle',
     'btnTopFleetMute', 'btnFleetNotifyMute', 'tBtnHdrMute', 'tBtnFleetNotifyMute',
     'tBtnToggleCmdDrawer', 'tBtnToggleVaultTools', 'tBtnToggleMatchAdv',
     'tAlertZone', 'tUnitFilterRail', 'tLiveSlotsGrid', 'tModelAddGrid', 'tFleetUnitsGrid',
@@ -8836,6 +8861,15 @@ function resolveCellV8m(c) {
   return Number(c.vAvg || c.vAvg3m || 0);
 }
 
+function resolveCellMwh(c) {
+  if (!c) return 0;
+  const stored = Number(c.energyMwh);
+  if (Number.isFinite(stored) && stored > 0) return Math.round(stored);
+  const cap = Number(c.capacity || 0);
+  const v = Number(c.vAvg || resolveCellV8m(c) || resolveCellV3m(c) || 1.22);
+  return cap > 0 ? Math.round(cap * v) : 0;
+}
+
 /**
  * Upsert into `state.vault` by normalized `cellId`:
  * - If a battery with the same `cellId` already exists, overwrites it with the latest
@@ -9525,12 +9559,13 @@ function readMatcherWeights() {
   const rawV8m   = rd('wV8mInput', 25);
   const rawVFull = rd('wVFullInput', 0);
   const rawCap   = rd('wCapInput', 30);
-  const rawSum   = +(rawIr + rawV3m + rawV8m + rawVFull + rawCap).toFixed(2);
-  return { rawIr, rawV3m, rawV8m, rawVFull, rawCap, rawSum };
+  const rawMwh   = rd('wMwhInput', 0);
+  const rawSum   = +(rawIr + rawV3m + rawV8m + rawVFull + rawCap + rawMwh).toFixed(2);
+  return { rawIr, rawV3m, rawV8m, rawVFull, rawCap, rawMwh, rawSum };
 }
 
 function updateMatcherWeightSumBadge() {
-  const { rawIr, rawV3m, rawV8m, rawVFull, rawCap, rawSum } = readMatcherWeights();
+  const { rawIr, rawV3m, rawV8m, rawVFull, rawCap, rawMwh, rawSum } = readMatcherWeights();
   const activeParts = [];
   const offParts = [];
   [
@@ -9538,7 +9573,8 @@ function updateMatcherWeightSumBadge() {
     { k: '3m', v: rawV3m },
     { k: '8m', v: rawV8m },
     { k: 'Full', v: rawVFull },
-    { k: 'Cap', v: rawCap }
+    { k: 'Cap', v: rawCap },
+    { k: 'mWh', v: rawMwh }
   ].forEach(it => {
     if (it.v > 0) activeParts.push(`${it.k}:${it.v}%`);
     else offParts.push(it.k);
@@ -9578,11 +9614,12 @@ function onMatcherWeightInput() {
 function applyMatchStrategyPreset() {
   const st = document.getElementById('matchStrategy').value;
   const map = {
-    TURBOMATCH_BUCKET: { ir: 35, v3m: 10, v8m: 25, vFull: 0,  cap: 30 },
-    TQ_QUAL_3M:        { ir: 50, v3m: 40, v8m: 0,  vFull: 0,  cap: 10 },
-    A_MAIN_8M:         { ir: 30, v3m: 0,  v8m: 35, vFull: 0,  cap: 35 },
-    RCP_SMOOTH:        { ir: 35, v3m: 0,  v8m: 25, vFull: 20, cap: 20 },
-    GLOBAL_TIGHT:      { ir: 35, v3m: 10, v8m: 15, vFull: 10, cap: 30 }
+    TURBOMATCH_BUCKET: { ir: 35, v3m: 10, v8m: 25, vFull: 0,  cap: 30, mwh: 0  },
+    TQ_QUAL_3M:        { ir: 50, v3m: 40, v8m: 0,  vFull: 0,  cap: 10, mwh: 0  },
+    A_MAIN_8M:         { ir: 30, v3m: 0,  v8m: 35, vFull: 0,  cap: 35, mwh: 0  },
+    ENERGY_MWH:        { ir: 30, v3m: 0,  v8m: 20, vFull: 0,  cap: 0,  mwh: 50 },
+    RCP_SMOOTH:        { ir: 35, v3m: 0,  v8m: 25, vFull: 20, cap: 20, mwh: 0  },
+    GLOBAL_TIGHT:      { ir: 30, v3m: 10, v8m: 15, vFull: 5,  cap: 20, mwh: 20 }
   };
   const cfg = map[st];
   if (!cfg) return;
@@ -9591,6 +9628,8 @@ function applyMatchStrategyPreset() {
   document.getElementById('wV8mInput').value = cfg.v8m;
   document.getElementById('wVFullInput').value = cfg.vFull;
   document.getElementById('wCapInput').value = cfg.cap;
+  const mwhEl = document.getElementById('wMwhInput');
+  if (mwhEl) mwhEl.value = cfg.mwh;
   updateMatcherWeightSumBadge();
   if (typeof syncClassicToTouchControls === 'function') syncClassicToTouchControls();
 }
@@ -9665,6 +9704,7 @@ function buildMergedCandidateFromGroup(g, useChargeAsPrimary = false) {
     ir: mergedIr,
     peakTemp: mergedTemp,
     capacity: primary.capacity,
+    energyMwh: resolveCellMwh(primary),
     vAvg: primary.vAvg,
     vAvg3m: resolveCellV3m(primary),
     vAvg8m: resolveCellV8m(primary),
@@ -9864,26 +9904,30 @@ function buildLeftoverSummaryHtml(leftovers, isTouch = false) {
   if (leftovers.length >= 2 && leftovers.length < pSize) {
     const measIrs = leftovers.filter(c => !c._missingIr).map(c => c.ir);
     const caps = leftovers.map(c => c.capacity);
+    const mwhs = leftovers.map(c => resolveCellMwh(c));
     const v8s = leftovers.map(c => resolveCellV8m(c));
     const dIrStr = measIrs.length >= 2 ? `${(Math.max(...measIrs) - Math.min(...measIrs)).toFixed(1)}mΩ` : '--';
     const dCap = Math.max(...caps) - Math.min(...caps);
+    const dMwh = Math.max(...mwhs) - Math.min(...mwhs);
     const dMv8 = Math.round((Math.max(...v8s) - Math.min(...v8s)) * 1000);
     const avgIrStr = measIrs.length ? `${(measIrs.reduce((a, b) => a + b, 0) / measIrs.length).toFixed(1)}mΩ` : '--';
     const avgCap = Math.round(caps.reduce((a, b) => a + b, 0) / caps.length);
+    const avgMwh = Math.round(mwhs.reduce((a, b) => a + b, 0) / mwhs.length);
     const avgV8 = (v8s.reduce((a, b) => a + b, 0) / v8s.length).toFixed(3);
     statsLine = `<div class="mono" style="font-size:${isTouch ? '11.5px' : '11px'}; color:${isTouch ? '#94a3b8' : 'var(--text-1)'}; margin-bottom:7px;">` +
       tr(
-        `此 ${leftovers.length} 粒目前互差：ΔIR <b>${dIrStr}</b> · ΔCap <b>${dCap}mAh</b> · Δ8m <b>${dMv8}mV</b> ｜ 建議再補 <b>${needMore}</b> 粒約 <span style="color:var(--cyan)">${avgIrStr} / ${avgCap}mAh / 8m:${avgV8}V</span> 即可多湊 1 組`,
-        `Current spread: ΔIR <b>${dIrStr}</b> · ΔCap <b>${dCap}mAh</b> · Δ8m <b>${dMv8}mV</b> ｜ Add <b>${needMore}</b> more cell(s) near <span style="color:var(--cyan)">${avgIrStr} / ${avgCap}mAh / 8m:${avgV8}V</span> to complete +1 pack`
+        `此 ${leftovers.length} 粒目前互差：ΔIR <b>${dIrStr}</b> · ΔCap <b>${dCap}mAh</b> · ΔmWh <b>${dMwh}mWh</b> · Δ8m <b>${dMv8}mV</b> ｜ 建議再補 <b>${needMore}</b> 粒約 <span style="color:var(--cyan)">${avgIrStr} / ${avgCap}mAh / ${avgMwh}mWh / 8m:${avgV8}V</span> 即可多湊 1 組`,
+        `Current spread: ΔIR <b>${dIrStr}</b> · ΔCap <b>${dCap}mAh</b> · ΔmWh <b>${dMwh}mWh</b> · Δ8m <b>${dMv8}mV</b> ｜ Add <b>${needMore}</b> more cell(s) near <span style="color:var(--cyan)">${avgIrStr} / ${avgCap}mAh / ${avgMwh}mWh / 8m:${avgV8}V</span> to complete +1 pack`
       ) +
       `</div>`;
   } else if (leftovers.length === 1) {
     const c0 = leftovers[0];
     const ir0 = c0._missingIr ? tr('待測', 'N/A') : `${c0.ir}mΩ`;
+    const mwh0 = resolveCellMwh(c0);
     statsLine = `<div class="mono" style="font-size:${isTouch ? '11.5px' : '11px'}; color:${isTouch ? '#94a3b8' : 'var(--text-1)'}; margin-bottom:7px;">` +
       tr(
-        `已將偏離最大的單數電池留作後備；再補 <b>${pSize - 1}</b> 粒約 <span style="color:var(--cyan)">${ir0} / ${c0.capacity}mAh / 8m:${resolveCellV8m(c0).toFixed(3)}V</span> 即可多湊 1 組`,
-        `Outlier cell held as spare; add <b>${pSize - 1}</b> more cell(s) near <span style="color:var(--cyan)">${ir0} / ${c0.capacity}mAh / 8m:${resolveCellV8m(c0).toFixed(3)}V</span> to complete +1 pack`
+        `已將偏離最大的單數電池留作後備；再補 <b>${pSize - 1}</b> 粒約 <span style="color:var(--cyan)">${ir0} / ${c0.capacity}mAh / ${mwh0}mWh / 8m:${resolveCellV8m(c0).toFixed(3)}V</span> 即可多湊 1 組`,
+        `Outlier cell held as spare; add <b>${pSize - 1}</b> more cell(s) near <span style="color:var(--cyan)">${ir0} / ${c0.capacity}mAh / ${mwh0}mWh / 8m:${resolveCellV8m(c0).toFixed(3)}V</span> to complete +1 pack`
       ) +
       `</div>`;
   }
@@ -9900,9 +9944,10 @@ function buildLeftoverSummaryHtml(leftovers, isTouch = false) {
   const pillsHtml = leftovers.map(c => {
     const irTxt = c._missingIr ? tr('IR待測', 'IR N/A') : `${c.ir}mΩ`;
     const srcTxt = c._sourceTag === 'C' ? ' [-C]' : '';
+    const mwhVal = resolveCellMwh(c);
     return isTouch
-      ? `<span class="pill" style="font-size:12px; padding:4px 10px;">${esc(c.cellId)}${srcTxt} (${irTxt} · ${c.capacity}mAh · 8m:${resolveCellV8m(c).toFixed(3)}V)</span>`
-      : `<span class="pill">${esc(c.cellId)}${srcTxt} (${irTxt} / ${c.capacity}mAh / 8m:${resolveCellV8m(c).toFixed(3)}V)</span>`;
+      ? `<span class="pill" style="font-size:12px; padding:4px 10px;">${esc(c.cellId)}${srcTxt} (${irTxt} · ${c.capacity}mAh · ${mwhVal}mWh · 8m:${resolveCellV8m(c).toFixed(3)}V)</span>`
+      : `<span class="pill">${esc(c.cellId)}${srcTxt} (${irTxt} / ${c.capacity}mAh / ${mwhVal}mWh / 8m:${resolveCellV8m(c).toFixed(3)}V)</span>`;
   }).join('');
 
   return `<div class="mono" style="font-size:${isTouch ? '13px' : '11.5px'}; font-weight:${isTouch ? '800' : '700'}; color:${isTouch ? '#fbbf24' : 'var(--amber)'}; margin-bottom:5px;">` +
@@ -9927,7 +9972,7 @@ function runMiniZMatcher() {
     : pools.qualifiedPool;
 
   updateMatcherWeightSumBadge();
-  const { rawIr, rawV3m, rawV8m, rawVFull, rawCap, rawSum } = readMatcherWeights();
+  const { rawIr, rawV3m, rawV8m, rawVFull, rawCap, rawMwh, rawSum } = readMatcherWeights();
   const container = document.getElementById('matchedPacksContainer');
   const sumLine = document.getElementById('matcherSummaryLine');
   const tSumLine = document.getElementById('tMatcherSummaryLine');
@@ -9946,6 +9991,7 @@ function runMiniZMatcher() {
   const wV8m   = rawV8m / rawSum;
   const wVFull = rawVFull / rawSum;
   const wCap   = rawCap / rawSum;
+  const wMwh   = rawMwh / rawSum;
   const wVTotal = wV3m + wV8m + wVFull;
 
   const vBasisParts = [
@@ -9980,37 +10026,41 @@ function runMiniZMatcher() {
     return;
   }
 
-  const getV3 = (c) => resolveCellV3m(c);
-  const getV8 = (c) => resolveCellV8m(c);
-  const getVf = (c) => Number(c.vAvg || resolveCellV8m(c) || resolveCellV3m(c) || 0);
+  const getV3  = (c) => resolveCellV3m(c);
+  const getV8  = (c) => resolveCellV8m(c);
+  const getVf  = (c) => Number(c.vAvg || resolveCellV8m(c) || resolveCellV3m(c) || 0);
+  const getMwh = (c) => resolveCellMwh(c);
   const mean = (arr, fn) => arr.reduce((s, x) => s + fn(x), 0) / Math.max(1, arr.length);
   const std  = (arr, fn, m) => Math.sqrt(arr.reduce((s, x) => s + Math.pow(fn(x) - m, 2), 0) / Math.max(1, arr.length)) || 1;
 
   function scoreSubPool(subPool) {
     if (!subPool.length) return [];
-    const mIr = mean(subPool, c => c.ir),       sIr = std(subPool, c => c.ir, mIr);
-    const mV3 = mean(subPool, getV3),           sV3 = std(subPool, getV3, mV3);
-    const mV8 = mean(subPool, getV8),           sV8 = std(subPool, getV8, mV8);
-    const mVf = mean(subPool, getVf),           sVf = std(subPool, getVf, mVf);
-    const mC  = mean(subPool, c => c.capacity), sC  = std(subPool, c => c.capacity, mC);
+    const mIr  = mean(subPool, c => c.ir),       sIr  = std(subPool, c => c.ir, mIr);
+    const mV3  = mean(subPool, getV3),           sV3  = std(subPool, getV3, mV3);
+    const mV8  = mean(subPool, getV8),           sV8  = std(subPool, getV8, mV8);
+    const mVf  = mean(subPool, getVf),           sVf  = std(subPool, getVf, mVf);
+    const mC   = mean(subPool, c => c.capacity), sC   = std(subPool, c => c.capacity, mC);
+    const mMwh = mean(subPool, getMwh),          sMwh = std(subPool, getMwh, mMwh);
 
     const list = subPool.map(c => {
-      const v3 = getV3(c);
-      const v8 = getV8(c);
-      const vf = getVf(c);
-      const zIr = (c.ir - mIr) / sIr;
-      const zV3 = (v3 - mV3) / sV3;
-      const zV8 = (v8 - mV8) / sV8;
-      const zVf = (vf - mVf) / sVf;
-      const zC  = (c.capacity - mC) / sC;
+      const v3  = getV3(c);
+      const v8  = getV8(c);
+      const vf  = getVf(c);
+      const mwh = getMwh(c);
+      const zIr  = (c.ir - mIr) / sIr;
+      const zV3  = (v3 - mV3) / sV3;
+      const zV8  = (v8 - mV8) / sV8;
+      const zVf  = (vf - mVf) / sVf;
+      const zC   = (c.capacity - mC) / sC;
+      const zMwh = (mwh - mMwh) / sMwh;
 
       const vMetric = wVTotal > 0
         ? ((wV3m * v3) + (wV8m * v8) + (wVFull * vf)) / wVTotal
         : v8;
 
-      // Scale paired C+D bonus by (wIr + wCap) so setting IR=0% & Cap=0% keeps pure-voltage sorting strictly 100% pure!
+      // Scale paired C+D bonus by (wIr + wCap + wMwh) so setting IR=0%, Cap=0% & mWh=0% keeps pure-voltage sorting strictly 100% pure!
       let cdBonus = 0;
-      const cdScale = Math.min(1, (wIr + wCap) * 1.5);
+      const cdScale = Math.min(1, (wIr + wCap + wMwh) * 1.5);
       if (cdScale > 0 && c._hasBothCD && !c._usedChargeFallback && c._pairedChargeCap && c._pairedChargeCap > 100) {
         const eff = Math.min(1.02, c.capacity / c._pairedChargeCap);
         cdBonus += (eff - 0.92) * 1.2 * cdScale;
@@ -10020,16 +10070,24 @@ function runMiniZMatcher() {
       const zVoltWeighted = (zV3 * wV3m) + (zV8 * wV8m) + (zVf * wVFull);
       const rcpVoltPenalty = (Math.abs(v3 - 1.240) * wV3m) + (Math.abs(v8 - 1.232) * wV8m) + (Math.abs(vf - 1.228) * wVFull);
       const perf = strategy === 'RCP_SMOOTH'
-        ? (-rcpVoltPenalty * 35) - (zIr * wIr) + (zC * wCap * 0.6) + cdBonus
-        : (-zIr * wIr) + zVoltWeighted + (zC * wCap) + cdBonus;
+        ? (-rcpVoltPenalty * 35) - (zIr * wIr) + (zC * wCap * 0.6) + (zMwh * wMwh * 0.65) + cdBonus
+        : (-zIr * wIr) + zVoltWeighted + (zC * wCap) + (zMwh * wMwh) + cdBonus;
 
-      return { cell: c, v3, v8, vf, zIr, zV3, zV8, zVf, zC, vMetric, perf };
+      return { cell: c, v3, v8, vf, mwh, zIr, zV3, zV8, zVf, zC, zMwh, vMetric, perf };
     });
 
-    if (strategy === 'TURBOMATCH_BUCKET' && wCap > 0) {
+    if (strategy === 'TURBOMATCH_BUCKET' && (wCap > 0 || wMwh > 0)) {
+      const useMwhBucket = wMwh > wCap;
       list.sort((a, b) => {
-        const bandA = Math.round(a.cell.capacity / 22);
-        const bandB = Math.round(b.cell.capacity / 22);
+        const bandA = useMwhBucket ? Math.round(a.mwh / 28) : Math.round(a.cell.capacity / 22);
+        const bandB = useMwhBucket ? Math.round(b.mwh / 28) : Math.round(b.cell.capacity / 22);
+        if (bandA !== bandB) return bandB - bandA;
+        return b.perf - a.perf;
+      });
+    } else if (strategy === 'ENERGY_MWH' && wMwh > 0) {
+      list.sort((a, b) => {
+        const bandA = Math.round(a.mwh / 28);
+        const bandB = Math.round(b.mwh / 28);
         if (bandA !== bandB) return bandB - bandA;
         return b.perf - a.perf;
       });
@@ -10040,26 +10098,33 @@ function runMiniZMatcher() {
   }
 
   function groupSpreadCost(grp, strictReversalGuard = true) {
-    const irs = grp.map(x => x.cell.ir);
-    const v3s = grp.map(x => x.v3 * 1000);
-    const v8s = grp.map(x => x.v8 * 1000);
-    const vfs = grp.map(x => x.vf * 1000);
-    const cs  = grp.map(x => x.cell.capacity);
+    const irs  = grp.map(x => x.cell.ir);
+    const v3s  = grp.map(x => x.v3 * 1000);
+    const v8s  = grp.map(x => x.v8 * 1000);
+    const vfs  = grp.map(x => x.vf * 1000);
+    const cs   = grp.map(x => x.cell.capacity);
+    const mwhs = grp.map(x => x.mwh);
     const dIr  = Math.max(...irs) - Math.min(...irs);
     const dMv3 = Math.max(...v3s) - Math.min(...v3s);
     const dMv8 = Math.max(...v8s) - Math.min(...v8s);
     const dMvf = Math.max(...vfs) - Math.min(...vfs);
     const dCap = Math.max(...cs) - Math.min(...cs);
+    const dMwh = Math.max(...mwhs) - Math.min(...mwhs);
 
-    const reversalGuard = strictReversalGuard && wCap > 0 && (strategy === 'TURBOMATCH_BUCKET' || strategy === 'A_MAIN_8M') && dCap > 20
+    const capReversalGuard = strictReversalGuard && wCap > 0 && (strategy === 'TURBOMATCH_BUCKET' || strategy === 'A_MAIN_8M') && dCap > 20
       ? Math.pow((dCap - 20) / 8.0, 2) * 1.6 * Math.min(1, wCap * 2.5)
+      : 0;
+    const mwhReversalGuard = strictReversalGuard && wMwh > 0 && (strategy === 'ENERGY_MWH' || strategy === 'TURBOMATCH_BUCKET' || strategy === 'A_MAIN_8M') && dMwh > 26
+      ? Math.pow((dMwh - 26) / 10.0, 2) * 1.6 * Math.min(1, wMwh * 2.5)
       : 0;
     return Math.pow(dIr / 1.6, 2) * wIr
       + Math.pow(dMv3 / 7.5, 2) * wV3m
       + Math.pow(dMv8 / 7.5, 2) * wV8m
       + Math.pow(dMvf / 7.5, 2) * wVFull
       + Math.pow(dCap / 14.0, 2) * wCap
-      + reversalGuard;
+      + Math.pow(dMwh / 18.0, 2) * wMwh
+      + capReversalGuard
+      + mwhReversalGuard;
   }
 
   function pairWeightedDistSq(a, b) {
@@ -10067,7 +10132,8 @@ function runMiniZMatcher() {
       + Math.pow(((a.v3 - b.v3) * 1000) / 7.5, 2) * wV3m
       + Math.pow(((a.v8 - b.v8) * 1000) / 7.5, 2) * wV8m
       + Math.pow(((a.vf - b.vf) * 1000) / 7.5, 2) * wVFull
-      + Math.pow((a.cell.capacity - b.cell.capacity) / 14.0, 2) * wCap;
+      + Math.pow((a.cell.capacity - b.cell.capacity) / 14.0, 2) * wCap
+      + Math.pow((a.mwh - b.mwh) / 18.0, 2) * wMwh;
   }
 
   // Exact C(n, pSize) combination search for small pools (e.g. 5..7 cells -> at most C(7,4)=35 subsets)
@@ -10379,12 +10445,16 @@ function runMiniZMatcher() {
     const v8s  = grp.map(g => g.v8);
     const vfs  = grp.map(g => g.vf);
     const caps = cells.map(c => c.capacity);
+    const mwhs = grp.map(g => g.mwh);
 
     const sumV = +vs.reduce((a, b) => a + b, 0).toFixed(3);
     const sumIr = +irs.reduce((a, b) => a + b, 0).toFixed(1);
     const avgIr = +(sumIr / cells.length).toFixed(1);
     const minCap = Math.min(...caps);
     const avgCap = Math.round(caps.reduce((a, b) => a + b, 0) / cells.length);
+    const sumMwh = Math.round(mwhs.reduce((a, b) => a + b, 0));
+    const avgMwh = Math.round(sumMwh / cells.length);
+    const minMwh = Math.round(Math.min(...mwhs));
 
     const dIr  = +(Math.max(...irs) - Math.min(...irs)).toFixed(1);
     const dMv  = Math.round((Math.max(...vs) - Math.min(...vs)) * 1000);
@@ -10392,34 +10462,40 @@ function runMiniZMatcher() {
     const dMv8 = Math.round((Math.max(...v8s) - Math.min(...v8s)) * 1000);
     const dMvf = Math.round((Math.max(...vfs) - Math.min(...vfs)) * 1000);
     const dCap = Math.max(...caps) - Math.min(...caps);
+    const dMwh = Math.round(Math.max(...mwhs) - Math.min(...mwhs));
 
     const penalty = (dIr / 2.0) * 14 * wIr
       + (dMv3 / 9.0) * 14 * wV3m
       + (dMv8 / 9.0) * 14 * wV8m
       + (dMvf / 9.0) * 14 * wVFull
-      + (dCap / 18.0) * 14 * wCap;
+      + (dCap / 18.0) * 14 * wCap
+      + (dMwh / 22.0) * 14 * wMwh;
     const matchPct = Math.max(15, Math.min(99.9, +(100 - penalty).toFixed(1)));
     const avgPerf = grp.reduce((s, g) => s + g.perf, 0) / grp.length;
 
     let tier = 'B';
     const irTight  = wIr === 0 || dIr <= 1.8;
     const capTight = wCap === 0 || dCap <= 16;
+    const mwhTight = wMwh === 0 || dMwh <= 20;
     const vTight   = wVTotal === 0 || dMv <= 9;
-    if (irTight && capTight && vTight) tier = 'S+';
+    if (irTight && capTight && mwhTight && vTight) tier = 'S+';
     else if (matchPct >= 91) tier = 'S';
     else if (matchPct >= 84) tier = 'A';
     else if (matchPct < 70) tier = 'C';
 
     const hasBeyondCutoff = cells.some(c => c._beyondCutoff);
     return {
-      cells, sumV, sumIr, avgIr, minCap, avgCap,
-      dIr, dMv, dMv3, dMv8, dMvf, dCap,
+      cells, sumV, sumIr, avgIr, minCap, avgCap, sumMwh, avgMwh, minMwh,
+      dIr, dMv, dMv3, dMv8, dMvf, dCap, dMwh,
       matchPct, avgPerf, tier,
       packStage,
       isClosestTailPack: packStage === 'CLOSEST_TAIL',
       isChargeOnlyPack: packStage === 'CHARGE_EXTRA',
       hasBeyondCutoff,
-      vBasisLabel, showFullOnChip: wVFull > 0, sortByVoltOnly: wIr === 0 && wVTotal > 0
+      vBasisLabel,
+      showFullOnChip: wVFull > 0,
+      sortByVoltOnly: wIr === 0 && wVTotal > 0 && wMwh === 0,
+      sortByMwhOnly: wIr === 0 && wVTotal === 0 && wMwh > 0
     };
   }
 
@@ -10443,7 +10519,8 @@ function runMiniZMatcher() {
     rawV3m > 0 ? `3m ${Math.round(wV3m * 100)}%` : '',
     rawV8m > 0 ? `8m ${Math.round(wV8m * 100)}%` : '',
     rawVFull > 0 ? `Full ${Math.round(wVFull * 100)}%` : '',
-    rawCap > 0 ? `Cap ${Math.round(wCap * 100)}%` : ''
+    rawCap > 0 ? `Cap ${Math.round(wCap * 100)}%` : '',
+    rawMwh > 0 ? `mWh ${Math.round(wMwh * 100)}%` : ''
   ].filter(Boolean).join(' + ');
 
   const mergedBothCnt = pool.filter(c => c._hasBothCD).length;
@@ -10499,9 +10576,17 @@ function renderMatchedPacksCards() {
         ? tr(`最接近配對 · ${pk.matchPct}%`, `CLOSEST · ${pk.matchPct}%`)
         : `${pk.tier} · ${pk.matchPct}% MATCH`;
     const vLblTag = pk.vBasisLabel || '8m';
-    const sortedCells = pk.cells.slice().sort((a, b) => pk.sortByVoltOnly ? (resolveCellV8m(b) - resolveCellV8m(a)) : (a.ir - b.ir));
+    const sortedCells = pk.cells.slice().sort((a, b) =>
+      pk.sortByMwhOnly
+        ? (resolveCellMwh(b) - resolveCellMwh(a))
+        : (pk.sortByVoltOnly ? (resolveCellV8m(b) - resolveCellV8m(a)) : (a.ir - b.ir))
+    );
     const hasMissingIr = pk.cells.some(c => c._missingIr);
     const sumIrTxt = hasMissingIr ? `~${pk.sumIr}mΩ` : `${pk.sumIr}mΩ`;
+    const sumMwhVal = pk.sumMwh ?? pk.cells.reduce((s, c) => s + resolveCellMwh(c), 0);
+    const avgMwhVal = pk.avgMwh ?? Math.round(sumMwhVal / Math.max(1, pk.cells.length));
+    const minMwhVal = pk.minMwh ?? Math.min(...pk.cells.map(c => resolveCellMwh(c)));
+    const dMwhVal = pk.dMwh ?? (Math.max(...pk.cells.map(c => resolveCellMwh(c))) - minMwhVal);
 
     return `
       <div class="pack-card" style="border-top:3px solid ${color};">
@@ -10513,7 +10598,7 @@ function renderMatchedPacksCards() {
           <span class="pill ${pillCls}">${pillTxt}</span>
         </div>
 
-        <div class="metric-grid-3">
+        <div class="metric-grid-4">
           <div class="m-box">
             <div class="m-lbl">${tr(`串聯總均壓 (${vLblTag})`, `SUM V (${vLblTag})`)}</div>
             <div class="m-val" style="color:var(--cyan)">${pk.sumV}V</div>
@@ -10526,11 +10611,16 @@ function renderMatchedPacksCards() {
             <div class="m-lbl">${tr('木桶下限容量', 'MIN CELL CAP')}</div>
             <div class="m-val" style="color:var(--green)">${pk.minCap}mAh</div>
           </div>
+          <div class="m-box" title="${tr(`車組總能量 ${sumMwhVal}mWh (${(sumMwhVal / 1000).toFixed(2)}Wh) · 單粒平均 ${avgMwhVal}mWh · 下限 ${minMwhVal}mWh`, `Pack Energy ${sumMwhVal}mWh (${(sumMwhVal / 1000).toFixed(2)}Wh) · Avg ${avgMwhVal}mWh · Min ${minMwhVal}mWh`)}">
+            <div class="m-lbl">${tr('車組總能量', 'PACK ENERGY')}</div>
+            <div class="m-val" style="color:var(--purple)">${sumMwhVal}mWh</div>
+          </div>
         </div>
 
-        <div class="mono" style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-1);">
+        <div class="mono" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:11px; color:var(--text-1);">
           <span>ΔIR: <b style="color:${pk.dIr <= 2.0 ? 'var(--green)' : 'var(--amber)'}">${pk.dIr}mΩ</b></span>
           <span>ΔCap: <b style="color:${pk.dCap <= 16 ? 'var(--green)' : 'var(--amber)'}">${pk.dCap}mAh</b></span>
+          <span>ΔmWh: <b style="color:${dMwhVal <= 20 ? 'var(--green)' : 'var(--amber)'}">${dMwhVal}mWh</b></span>
           <span>ΔV(${vLblTag}): <b style="color:${pk.dMv <= 9 ? 'var(--green)' : 'var(--amber)'}">${pk.dMv}mV</b></span>
         </div>
 
@@ -10541,6 +10631,7 @@ function renderMatchedPacksCards() {
             const v3Disp = resolveCellV3m(c).toFixed(3);
             const v8Disp = resolveCellV8m(c).toFixed(3);
             const vfDisp = Number(c.vAvg || 0).toFixed(3);
+            const cellMwh = resolveCellMwh(c);
             const irCellTxt = c._missingIr ? tr('IR待測', 'IR N/A') : `${c.ir}mΩ`;
             const cutoffFlag = c._overIr ? ` · <span style="color:var(--amber)">${tr('高IR', 'Hi-IR')}</span>`
               : (c._underCap ? ` · <span style="color:var(--amber)">${tr('低Cap', 'Lo-Cap')}</span>` : '');
@@ -10553,11 +10644,12 @@ function renderMatchedPacksCards() {
               : '';
             const fullLine = pk.showFullOnChip ? `<div style="color:var(--text-1); font-size:9.5px;">Full:${vfDisp}V</div>` : '';
             return `
-            <div class="cell-chip" title="${esc(bId)} (${c._sourceTag || 'D'}) · 3m:${v3Disp}V · 8m:${v8Disp}V · Full:${vfDisp}V${c._pairedChargeIr ? ' · C-IR:' + c._pairedChargeIr + 'mΩ' : ''}">
+            <div class="cell-chip" title="${esc(bId)} (${c._sourceTag || 'D'}) · ${cellMwh}mWh · 3m:${v3Disp}V · 8m:${v8Disp}V · Full:${vfDisp}V${c._pairedChargeIr ? ' · C-IR:' + c._pairedChargeIr + 'mΩ' : ''}">
               <div style="font-size:9.5px; color:var(--text-2);">#${sIdx + 1} ${srcBadge}${isWeakest ? ` · <span style="color:var(--rose)">${tr('瓶頸', 'Weak')}</span>` : ''}${cutoffFlag}</div>
               <div style="color:var(--yellow); font-weight:800; font-size:12px;">${esc(bId)}</div>
               <div style="color:var(--amber); font-size:10.5px;">${irCellTxt}</div>
               <div style="color:var(--green); font-size:10.5px;">${capPrefix}${c.capacity}mAh</div>
+              <div style="color:var(--yellow); font-size:10px;">${cellMwh}mWh</div>
               <div style="color:var(--cyan); font-size:9.8px;">3m:${v3Disp}V</div>
               <div style="color:#90B8F8; font-size:9.8px;">8m:${v8Disp}V</div>
               ${fullLine}
@@ -10632,26 +10724,35 @@ function unlockAllPacks() {
 
 function exportMatchedCsv() {
   if (!state.lastMatchedPacks.length) { showToast('請先執行配對！', 'warn'); return; }
-  const rows = ['Pack,Tier,MatchPct,VoltBasis,Pack_SumV,Pack_SumIR,MinCap_mAh,DeltaIR_mOhm,DeltaCap_mAh,DeltaV_mV,Cells'];
+  const rows = ['Pack,Tier,MatchPct,VoltBasis,Pack_SumV,Pack_SumIR,MinCap_mAh,Pack_SumEnergy_mWh,AvgCell_mWh,MinCell_mWh,DeltaIR_mOhm,DeltaCap_mAh,DeltaEnergy_mWh,DeltaV_mV,Cells'];
   state.lastMatchedPacks.forEach((pk, i) => {
-    const cellsStr = pk.cells.map(c => `${c.cellId}[${c.ir}mOhm/${c.capacity}mAh/3m:${resolveCellV3m(c).toFixed(3)}V/8m:${resolveCellV8m(c).toFixed(3)}V/Full:${c.vAvg}V]`).join(' | ');
-    rows.push(`"PACK-${String.fromCharCode(65 + i)}","${pk.tier}",${pk.matchPct},"${pk.vBasisLabel || '8m'}",${pk.sumV},${pk.sumIr},${pk.minCap},${pk.dIr},${pk.dCap},${pk.dMv},"${cellsStr}"`);
+    const sumMwhVal = pk.sumMwh ?? pk.cells.reduce((s, c) => s + resolveCellMwh(c), 0);
+    const avgMwhVal = pk.avgMwh ?? Math.round(sumMwhVal / Math.max(1, pk.cells.length));
+    const minMwhVal = pk.minMwh ?? Math.min(...pk.cells.map(c => resolveCellMwh(c)));
+    const dMwhVal = pk.dMwh ?? (Math.max(...pk.cells.map(c => resolveCellMwh(c))) - minMwhVal);
+    const cellsStr = pk.cells.map(c => `${c.cellId}[${c.ir}mOhm/${c.capacity}mAh/${resolveCellMwh(c)}mWh/3m:${resolveCellV3m(c).toFixed(3)}V/8m:${resolveCellV8m(c).toFixed(3)}V/Full:${c.vAvg}V]`).join(' | ');
+    rows.push(`"PACK-${String.fromCharCode(65 + i)}","${pk.tier}",${pk.matchPct},"${pk.vBasisLabel || '8m'}",${pk.sumV},${pk.sumIr},${pk.minCap},${sumMwhVal},${avgMwhVal},${minMwhVal},${pk.dIr},${pk.dCap},${dMwhVal},${pk.dMv},"${cellsStr}"`);
   });
   downloadText('\uFEFF' + rows.join('\n'), `miniz-800hv-packs-${dateTag()}.csv`, 'text/csv;charset=utf-8');
 }
 
 function exportPrintablePitSheet() {
   if (!state.lastMatchedPacks.length) { showToast('請先執行配對！', 'warn'); return; }
-  const cards = state.lastMatchedPacks.map((pk, i) => `
+  const cards = state.lastMatchedPacks.map((pk, i) => {
+    const sumMwhVal = pk.sumMwh ?? pk.cells.reduce((s, c) => s + resolveCellMwh(c), 0);
+    const avgMwhVal = pk.avgMwh ?? Math.round(sumMwhVal / Math.max(1, pk.cells.length));
+    const dMwhVal = pk.dMwh ?? (Math.max(...pk.cells.map(c => resolveCellMwh(c))) - Math.min(...pk.cells.map(c => resolveCellMwh(c))));
+    return `
     <div class="card">
       <div class="hd"><span>PACK-${String.fromCharCode(65 + i)}</span><span>Tier ${pk.tier} (${pk.matchPct}%)</span></div>
-      <div class="sum">總電壓(${esc(pk.vBasisLabel || '8m')}): ${pk.sumV}V | 總內阻: ${pk.sumIr}mΩ (Δ${pk.dIr}) | 下限容量: ${pk.minCap}mAh (Δ${pk.dCap})</div>
+      <div class="sum">總電壓(${esc(pk.vBasisLabel || '8m')}): ${pk.sumV}V | 總內阻: ${pk.sumIr}mΩ (Δ${pk.dIr}) | 下限容量: ${pk.minCap}mAh (Δ${pk.dCap}) | 總能量: ${sumMwhVal}mWh (均${avgMwhVal} / Δ${dMwhVal})</div>
       <table>
-        <tr><th>Cell ID</th><th>IR (mΩ)</th><th>Cap (mAh)</th><th>3m V_avg</th><th>8m V_avg</th><th>Full V_avg</th></tr>
-        ${pk.cells.map(c => `<tr><td><b>${esc(c.cellId)}</b></td><td>${c.ir}</td><td>${c.capacity}</td><td>${resolveCellV3m(c).toFixed(3)}V</td><td>${resolveCellV8m(c).toFixed(3)}V</td><td>${c.vAvg}V</td></tr>`).join('')}
+        <tr><th>Cell ID</th><th>IR (mΩ)</th><th>Cap (mAh)</th><th>Energy (mWh)</th><th>3m V_avg</th><th>8m V_avg</th><th>Full V_avg</th></tr>
+        ${pk.cells.map(c => `<tr><td><b>${esc(c.cellId)}</b></td><td>${c.ir}</td><td>${c.capacity}</td><td>${resolveCellMwh(c)}</td><td>${resolveCellV3m(c).toFixed(3)}V</td><td>${resolveCellV8m(c).toFixed(3)}V</td><td>${c.vAvg}V</td></tr>`).join('')}
       </table>
     </div>
-  `).join('');
+  `;
+  }).join('');
 
   const html = `<!DOCTYPE html><html lang="zh-Hant-HK"><head><meta charset="UTF-8"><title>HRC MINI-Z BATTERIES STUDIO — Pit Sheet</title>
   <style>body{font-family:monospace;padding:20px;color:#111}h1{font-size:18px;border-bottom:2px solid #111;padding-bottom:6px}
@@ -12147,12 +12248,20 @@ function drawPackScatterCanvas() {
   if (state.uiEdition === 'touch' && typeof drawTouchPackScatterCanvas === 'function') {
     drawTouchPackScatterCanvas();
   }
+  const { rawCap, rawMwh } = readMatcherWeights();
+  const useMwhAxis = rawMwh > 0 && rawMwh >= rawCap;
+  const scTitleEl = document.getElementById('classicScatterTitle');
+  if (scTitleEl) {
+    scTitleEl.textContent = useMwhAxis
+      ? tr('IR (mΩ) vs 能量 (mWh) 分群散點圖', 'IR (mΩ) vs Energy (mWh) Scatter')
+      : tr('IR (mΩ) vs 容量 (mAh) 分群散點圖', 'IR (mΩ) vs Capacity (mAh) Scatter');
+  }
   const c = document.getElementById('packScatterCanvas');
   if (!c) return;
   const ctx = c.getContext('2d');
   ctx.clearRect(0, 0, c.width, c.height);
 
-  const padL = 50, padR = 20, padT = 22, padB = 26;
+  const padL = 54, padR = 20, padT = 22, padB = 26;
   const w = c.width - padL - padR, h = c.height - padT - padB;
 
   ctx.strokeStyle = 'rgba(144, 184, 248, 0.14)';
@@ -12165,18 +12274,20 @@ function drawPackScatterCanvas() {
   if (!all.length) {
     ctx.fillStyle = '#8791A3';
     ctx.font = '12px monospace';
-    ctx.fillText(tr('尚未產生配對分群散點圖...', 'Run Global Pack Matcher to generate IR vs Capacity scatter plot...'), padL + 16, c.height / 2);
+    ctx.fillText(tr('尚未產生配對分群散點圖...', 'Run Global Pack Matcher to generate scatter plot...'), padL + 16, c.height / 2);
     return;
   }
 
-  const irs = all.map(x => x.ir), caps = all.map(x => x.capacity);
+  const getY = (cell) => useMwhAxis ? resolveCellMwh(cell) : cell.capacity;
+  const yUnit = useMwhAxis ? 'mWh' : 'mAh';
+  const irs = all.map(x => x.ir), ys = all.map(getY);
   const minIr = Math.min(...irs) - 1, maxIr = Math.max(...irs) + 1;
-  const minC  = Math.min(...caps) - 12, maxC = Math.max(...caps) + 12;
+  const minY  = Math.min(...ys) - 14, maxY = Math.max(...ys) + 14;
 
   ctx.fillStyle = '#B4BECE';
   ctx.font = '10px monospace';
-  ctx.fillText(`${Math.round(maxC)}mAh`, 4, padT + 6);
-  ctx.fillText(`${Math.round(minC)}mAh`, 4, padT + h);
+  ctx.fillText(`${Math.round(maxY)}${yUnit}`, 3, padT + 6);
+  ctx.fillText(`${Math.round(minY)}${yUnit}`, 3, padT + h);
   ctx.fillText(tr(`← 低內阻強電 ${minIr.toFixed(1)}mΩ`, `← Low IR Punch ${minIr.toFixed(1)}mΩ`), padL, c.height - 6);
   ctx.fillText(`${maxIr.toFixed(1)}mΩ →`, c.width - 78, c.height - 6);
 
@@ -12184,7 +12295,7 @@ function drawPackScatterCanvas() {
     const col = CHART_PALETTE[pIdx % CHART_PALETTE.length];
     pk.cells.forEach(cell => {
       const x = padL + ((cell.ir - minIr) / Math.max(0.5, maxIr - minIr)) * w;
-      const y = padT + h - ((cell.capacity - minC) / Math.max(5, maxC - minC)) * h;
+      const y = padT + h - ((getY(cell) - minY) / Math.max(5, maxY - minY)) * h;
       ctx.fillStyle = col;
       ctx.beginPath();
       ctx.arc(x, y, 5.5, 0, Math.PI * 2);
@@ -12497,6 +12608,7 @@ function syncClassicToTouchControls() {
   copyVal('wV8mInput', 'tWV8m');
   copyVal('wVFullInput', 'tWVFull');
   copyVal('wCapInput', 'tWCap');
+  copyVal('wMwhInput', 'tWMwh');
   copyVal('filterMaxIr', 'tMaxIr');
   copyVal('filterMinCap', 'tMinCap');
   copyVal('filterTailMode', 'tTailMode');
@@ -13152,8 +13264,8 @@ function renderTouchVaultPane() {
     });
 
     mergedRows.sort((a, b) => {
-      const va = key === 'recordKind' ? a._sourceTag : (key === 'vAvg3m' ? resolveCellV3m(a) : (key === 'vAvg8m' ? resolveCellV8m(a) : (a[key] ?? '')));
-      const vb = key === 'recordKind' ? b._sourceTag : (key === 'vAvg3m' ? resolveCellV3m(b) : (key === 'vAvg8m' ? resolveCellV8m(b) : (b[key] ?? '')));
+      const va = key === 'recordKind' ? a._sourceTag : (key === 'vAvg3m' ? resolveCellV3m(a) : (key === 'vAvg8m' ? resolveCellV8m(a) : (key === 'energyMwh' ? resolveCellMwh(a) : (a[key] ?? ''))));
+      const vb = key === 'recordKind' ? b._sourceTag : (key === 'vAvg3m' ? resolveCellV3m(b) : (key === 'vAvg8m' ? resolveCellV8m(b) : (key === 'energyMwh' ? resolveCellMwh(b) : (b[key] ?? ''))));
       if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * mul;
       return String(va).localeCompare(String(vb), undefined, { numeric: true }) * mul;
     });
@@ -13207,7 +13319,7 @@ function renderTouchVaultPane() {
 
           <div class="mono" style="font-size:11.5px; color:#8fa3c4; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
             <span>${esc(m.unitNickname || m.chargerModel)} ${esc(m.slotChannel || '')} · ${esc(m.batchTag)}</span>
-            <span>Full ${m.vAvg.toFixed(3)}V · ${fmtTime(m.timestamp)}</span>
+            <span>Full ${m.vAvg.toFixed(3)}V · ${resolveCellMwh(m)}mWh · ${fmtTime(m.timestamp)}</span>
           </div>
 
           <div class="flex-row" style="justify-content:flex-end; gap:8px;">
@@ -13231,8 +13343,8 @@ function renderTouchVaultPane() {
   });
 
   list.sort((a, b) => {
-    const va = key === 'recordKind' ? inferRecordKind(a) : (key === 'vAvg3m' ? resolveCellV3m(a) : (key === 'vAvg8m' ? resolveCellV8m(a) : (a[key] ?? '')));
-    const vb = key === 'recordKind' ? inferRecordKind(b) : (key === 'vAvg3m' ? resolveCellV3m(b) : (key === 'vAvg8m' ? resolveCellV8m(b) : (b[key] ?? '')));
+    const va = key === 'recordKind' ? inferRecordKind(a) : (key === 'vAvg3m' ? resolveCellV3m(a) : (key === 'vAvg8m' ? resolveCellV8m(a) : (key === 'energyMwh' ? resolveCellMwh(a) : (a[key] ?? ''))));
+    const vb = key === 'recordKind' ? inferRecordKind(b) : (key === 'vAvg3m' ? resolveCellV3m(b) : (key === 'vAvg8m' ? resolveCellV8m(b) : (key === 'energyMwh' ? resolveCellMwh(b) : (b[key] ?? ''))));
     if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * mul;
     return String(va).localeCompare(String(vb), undefined, { numeric: true }) * mul;
   });
@@ -13326,9 +13438,17 @@ function renderTouchMatcherPane() {
           ? tr(`最接近 · ${pk.matchPct}%`, `CLOSEST · ${pk.matchPct}%`)
           : `${pk.tier} · ${pk.matchPct}%`;
       const vLblTag = pk.vBasisLabel || '8m';
-      const sortedCells = pk.cells.slice().sort((a, b) => pk.sortByVoltOnly ? (resolveCellV8m(b) - resolveCellV8m(a)) : (a.ir - b.ir));
+      const sortedCells = pk.cells.slice().sort((a, b) =>
+        pk.sortByMwhOnly
+          ? (resolveCellMwh(b) - resolveCellMwh(a))
+          : (pk.sortByVoltOnly ? (resolveCellV8m(b) - resolveCellV8m(a)) : (a.ir - b.ir))
+      );
       const hasMissingIr = pk.cells.some(c => c._missingIr);
       const sumIrTxt = hasMissingIr ? `~${pk.sumIr}mΩ` : `${pk.sumIr}mΩ`;
+      const sumMwhVal = pk.sumMwh ?? pk.cells.reduce((s, c) => s + resolveCellMwh(c), 0);
+      const avgMwhVal = pk.avgMwh ?? Math.round(sumMwhVal / Math.max(1, pk.cells.length));
+      const minMwhVal = pk.minMwh ?? Math.min(...pk.cells.map(c => resolveCellMwh(c)));
+      const dMwhVal = pk.dMwh ?? (Math.max(...pk.cells.map(c => resolveCellMwh(c))) - minMwhVal);
 
       return `
         <div class="t-pack-card" style="border-top:4px solid ${color};">
@@ -13340,24 +13460,29 @@ function renderTouchMatcherPane() {
             <span class="pill ${pillCls}" style="font-size:11.5px; padding:3px 9px;">${pillTxt}</span>
           </div>
 
-          <div class="t-vault-metrics">
+          <div class="t-vault-metrics-4">
             <div class="t-mbox">
               <div class="t-mlbl">${tr(`串聯總均壓 (${vLblTag})`, `SUM V (${vLblTag})`)}</div>
-              <div class="t-mval" style="color:#90B8F8; font-size:16.5px;">${pk.sumV}V</div>
+              <div class="t-mval" style="color:#90B8F8; font-size:16px;">${pk.sumV}V</div>
             </div>
             <div class="t-mbox">
               <div class="t-mlbl">${tr('串聯總內阻', 'SUM IR')}</div>
-              <div class="t-mval" style="color:#DEC078; font-size:16.5px;">${sumIrTxt}</div>
+              <div class="t-mval" style="color:#DEC078; font-size:16px;">${sumIrTxt}</div>
             </div>
             <div class="t-mbox">
               <div class="t-mlbl">${tr('下限容量', 'MIN CAP')}</div>
-              <div class="t-mval" style="color:#B8D4FC; font-size:16.5px;">${pk.minCap}mAh</div>
+              <div class="t-mval" style="color:#B8D4FC; font-size:16px;">${pk.minCap}mAh</div>
+            </div>
+            <div class="t-mbox" title="${tr(`單粒均 ${avgMwhVal}mWh · 下限 ${minMwhVal}mWh`, `Avg ${avgMwhVal}mWh · Min ${minMwhVal}mWh`)}">
+              <div class="t-mlbl">${tr('車組總能量', 'PACK ENERGY')}</div>
+              <div class="t-mval" style="color:#90B8F8; font-size:16px;">${sumMwhVal}mWh</div>
             </div>
           </div>
 
-          <div class="mono" style="display:flex; justify-content:space-between; font-size:12.5px; color:#cbd5e1; background:#26282B; padding:7px 11px; border-radius:9px; border:1px solid rgba(144,184,248,0.16);">
+          <div class="mono" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:12px; color:#cbd5e1; background:#26282B; padding:7px 11px; border-radius:9px; border:1px solid rgba(144,184,248,0.16);">
             <span>ΔIR: <b style="color:${pk.dIr <= 2.0 ? '#90B8F8' : '#DEC078'}">${pk.dIr}mΩ</b></span>
             <span>ΔCap: <b style="color:${pk.dCap <= 16 ? '#90B8F8' : '#DEC078'}">${pk.dCap}mAh</b></span>
+            <span>ΔmWh: <b style="color:${dMwhVal <= 20 ? '#90B8F8' : '#DEC078'}">${dMwhVal}mWh</b></span>
             <span>ΔV(${vLblTag}): <b style="color:${pk.dMv <= 9 ? '#90B8F8' : '#DEC078'}">${pk.dMv}mV</b></span>
           </div>
 
@@ -13367,6 +13492,7 @@ function renderTouchMatcherPane() {
               const bId = c.baseCellId || extractBaseCellId(c.cellId);
               const srcTag = c._hasBothCD ? 'D+C' : (c._sourceTag === 'C' ? '-C' : '-D');
               const capPfx = c._usedChargeFallback ? 'C:' : 'D:';
+              const cellMwh = resolveCellMwh(c);
               const irCellTxt = c._missingIr ? tr('IR待測', 'IR N/A') : `${c.ir}mΩ`;
               const cutoffFlag = c._overIr ? ` · <span style="color:#DEC078">${tr('高IR', 'Hi-IR')}</span>`
                 : (c._underCap ? ` · <span style="color:#DEC078">${tr('低Cap', 'Lo-Cap')}</span>` : '');
@@ -13377,6 +13503,7 @@ function renderTouchMatcherPane() {
                   <div style="color:#F2F5FC; font-weight:900; font-size:15px; margin:2px 0;">${esc(bId)}</div>
                   <div style="color:#DEC078; font-size:12.5px; font-weight:700;">${irCellTxt}</div>
                   <div style="color:#B8D4FC; font-size:12.5px; font-weight:700;">${capPfx}${c.capacity}mAh</div>
+                  <div style="color:#F2F5FC; font-size:11.5px; font-weight:700;">${cellMwh}mWh</div>
                   <div style="color:#90B8F8; font-size:11px;">3m:${resolveCellV3m(c).toFixed(3)}V</div>
                   <div style="color:#90B8F8; font-size:11px;">8m:${resolveCellV8m(c).toFixed(3)}V</div>
                   ${fullLine}
@@ -13474,11 +13601,19 @@ function drawTouchPackOverlayCanvas(packIdx = 0) {
 
 function drawTouchPackScatterCanvas() {
   if (state.uiEdition !== 'touch' || state.touchTab !== 'matcher') return;
+  const { rawCap, rawMwh } = readMatcherWeights();
+  const useMwhAxis = rawMwh > 0 && rawMwh >= rawCap;
+  setTextIfChanged(
+    'tLblScatterTitle',
+    useMwhAxis
+      ? tr('IR vs 能量 (mWh) 分群散點圖', 'IR vs Energy (mWh) Scatter')
+      : tr('IR vs 容量 (mAh) 分群散點圖', 'IR vs Capacity (mAh) Scatter')
+  );
   const prep = prepareTouchCanvas('touchPackScatterCanvas', 210);
   if (!prep) return;
   const { ctx, wCss, hCss } = prep;
 
-  const padL = 52, padR = 16, padT = 20, padB = 24;
+  const padL = 56, padR = 16, padT = 20, padB = 24;
   const w = Math.max(80, wCss - padL - padR);
   const h = Math.max(60, hCss - padT - padB);
 
@@ -13492,18 +13627,20 @@ function drawTouchPackScatterCanvas() {
   if (!all.length) {
     ctx.fillStyle = '#8791A3';
     ctx.font = '12px monospace';
-    ctx.fillText(tr('執行配對後顯示 IR vs 容量分群散點圖…', 'Run Pack Matcher to view IR vs Capacity scatter…'), padL + 8, hCss / 2 + 4);
+    ctx.fillText(tr('執行配對後顯示分群散點圖…', 'Run Pack Matcher to view scatter…'), padL + 8, hCss / 2 + 4);
     return;
   }
 
-  const irs = all.map(x => x.ir), caps = all.map(x => x.capacity);
+  const getY = (cell) => useMwhAxis ? resolveCellMwh(cell) : cell.capacity;
+  const yUnit = useMwhAxis ? 'mWh' : 'mAh';
+  const irs = all.map(x => x.ir), ys = all.map(getY);
   const minIr = Math.min(...irs) - 1, maxIr = Math.max(...irs) + 1;
-  const minC  = Math.min(...caps) - 12, maxC = Math.max(...caps) + 12;
+  const minY  = Math.min(...ys) - 14, maxY = Math.max(...ys) + 14;
 
   ctx.fillStyle = '#B4BECE';
   ctx.font = '10.5px monospace';
-  ctx.fillText(`${Math.round(maxC)}mAh`, 3, padT + 6);
-  ctx.fillText(`${Math.round(minC)}mAh`, 3, padT + h);
+  ctx.fillText(`${Math.round(maxY)}${yUnit}`, 2, padT + 6);
+  ctx.fillText(`${Math.round(minY)}${yUnit}`, 2, padT + h);
   ctx.fillText(tr(`← 低內阻 ${minIr.toFixed(1)}mΩ`, `← Low IR ${minIr.toFixed(1)}mΩ`), padL, hCss - 6);
   ctx.fillText(`${maxIr.toFixed(1)}mΩ →`, wCss - 72, hCss - 6);
 
@@ -13511,7 +13648,7 @@ function drawTouchPackScatterCanvas() {
     const col = CHART_PALETTE[pIdx % CHART_PALETTE.length];
     pk.cells.forEach(cell => {
       const x = padL + ((cell.ir - minIr) / Math.max(0.5, maxIr - minIr)) * w;
-      const y = padT + h - ((cell.capacity - minC) / Math.max(5, maxC - minC)) * h;
+      const y = padT + h - ((getY(cell) - minY) / Math.max(5, maxY - minY)) * h;
       ctx.fillStyle = col;
       ctx.beginPath();
       ctx.arc(x, y, 6, 0, Math.PI * 2);

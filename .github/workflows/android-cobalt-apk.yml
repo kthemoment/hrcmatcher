@@ -46,25 +46,25 @@ jobs:
         working-directory: android-cobalt
         run: |
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/HRC-MINI-Z-COBALT-v6.7.3-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/HRC-MINI-Z-COBALT-v6.7.4-debug.apk
 
       - name: Upload Cobalt APK artifact
         uses: actions/upload-artifact@v7
         with:
           name: HRC-MINI-Z-COBALT-debug-apk
-          path: android-cobalt/app/build/outputs/apk/debug/HRC-MINI-Z-COBALT-v6.7.3-debug.apk
+          path: android-cobalt/app/build/outputs/apk/debug/HRC-MINI-Z-COBALT-v6.7.4-debug.apk
           if-no-files-found: error
 
       - name: Publish Cobalt APK to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          APK_PATH="android-cobalt/app/build/outputs/apk/debug/HRC-MINI-Z-COBALT-v6.7.3-debug.apk"
-          TAG="cobalt-v6.7.3"
+          APK_PATH="android-cobalt/app/build/outputs/apk/debug/HRC-MINI-Z-COBALT-v6.7.4-debug.apk"
+          TAG="cobalt-v6.7.4"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK_PATH" --clobber
           else
             gh release create "$TAG" "$APK_PATH" \
-              --title "HRC MINI-Z COBALT (v6.7.3) — Standalone Android App" \
+              --title "HRC MINI-Z COBALT (v6.7.4) — Standalone Android App" \
               --notes "Standalone Cobalt 4-Color & macOS Monochrome Icons Edition Android App (\`com.kthemoment.hrcmatcher.cobalt\`). Can be installed side-by-side alongside the original HRC MINI-Z BATTERIES STUDIO app without overwriting it."
           fi
